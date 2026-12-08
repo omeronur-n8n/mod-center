@@ -1,78 +1,1263 @@
 {
-  "version": 1,
-  "updated": "2026-12-09",
-  "notes": {
-    "diet": "Öğünler kilo planının hedeflerine göre (günde ~1700–1750 kcal, her öğünde protein) ve 4 öğün düzenine göre kuruldu. Diyalizde tuz susatır ve seanslar arası sıvı birikimini artırır; tuzu yüksek seçenekler işaretli. Protein, sıvı ve tuz hedefini nefroloji diyetisyeninle doğrula.",
-    "moves": "Vücut ağırlığıyla, ekipmansız ve yormayan hareketler. İlke: kademeli artış, düzenlilik, toparlanma; her seti 3–4 tekrar daha yapabilecekken bırak. Göğüste kateter varken kolu ve üst gövdeyi zorlayan hareketlerden kaçın; yüzüstü yatma ve ağır kol hareketi yok. Seans günü sadece seans günü işaretli hareketler.",
-    "outfits": "Bağımsız öneriler 2026 kış stil kaynaklarından derlendi ve senin renk ailene (haki/koyu yeşil, bordo, lacivert, siyah, beyaz) uyarlandı. 'Alınacak' işaretli parçalar dolabında yok."
-  },
-  "meals": {
-    "breakfast": [
-      {"id":"b1","name":"Klasik kahvaltı","items":["3 haşlanmış yumurta","40 g Ezine peyniri","10 tuzsuz zeytin","Domates + salatalık","1 dilim tam buğday ekmek"],"kcal":470,"protein":31,"salt":"orta","tags":["ev"]},
-      {"id":"b2","name":"Menemen + yoğurt","items":["Menemen: 3 yumurta, domates, biber, 1 tatlı kaşığı zeytinyağı","100 g süzme yoğurt","1 dilim tam buğday ekmek"],"kcal":480,"protein":30,"salt":"düşük","tags":["ev"]},
-      {"id":"b3","name":"Lorlu omlet","items":["2 yumurta + 2 yumurta akı","60 g lor, maydanoz","Domates","1 dilim tam buğday ekmek"],"kcal":400,"protein":35,"salt":"düşük","tags":["ev","hızlı"]},
-      {"id":"b4","name":"Yoğurt-yulaf kasesi","items":["200 g süzme yoğurt","40 g yulaf","1 küçük elma, tarçın","10 çiğ badem"],"kcal":450,"protein":30,"salt":"düşük","tags":["seans","hızlı"]},
-      {"id":"b5","name":"Seans çantası","items":["2 haşlanmış yumurta","Tam buğday sandviç: lor + salatalık + domates","200 ml ayran"],"kcal":430,"protein":32,"salt":"orta","tags":["seans"]},
-      {"id":"b6","name":"Ton balıklı omlet","items":["2 yumurta + 1 küçük kutu ton (suda, süzülmüş)","Roka, maydanoz","1 dilim tam buğday ekmek"],"kcal":400,"protein":38,"salt":"orta","tags":["ev","hızlı"]},
-      {"id":"b7","name":"Peynirli tost + yumurta","items":["2 dilim tam buğday ekmek + 30 g kaşar","2 haşlanmış yumurta","Salatalık"],"kcal":500,"protein":32,"salt":"orta","tags":["ev"]}
+ "version": 2,
+ "updated": "2026-12-09",
+ "notes": {
+  "diet": "Öğünler kilo planının hedeflerine göre (günde ~1700–1750 kcal, her öğünde protein) ve 4 öğün düzenine göre kuruldu. Diyalizde tuz susatır ve seanslar arası sıvı birikimini artırır; tuzu yüksek seçenekler işaretli. Protein, sıvı ve tuz hedefini nefroloji diyetisyeninle doğrula. Liste her öğünde 15 sade ev yemeğine genişletildi; dışarıda yenecek seçeneklerde tuz yüksek işaretli.",
+  "moves": "Vücut ağırlığıyla, ekipmansız ve yormayan hareketler. İlke: kademeli artış, düzenlilik, toparlanma; her seti 3–4 tekrar daha yapabilecekken bırak. Göğüste kateter varken kolu ve üst gövdeyi zorlayan hareketlerden kaçın; yüzüstü yatma ve ağır kol hareketi yok. Seans günü sadece seans günü işaretli hareketler.",
+  "outfits": "Bağımsız öneriler 2026 kış stil kaynaklarından derlendi ve senin renk ailene (haki/koyu yeşil, bordo, lacivert, siyah, beyaz) uyarlandı. 'Alınacak' işaretli parçalar dolabında yok."
+ },
+ "meals": {
+  "breakfast": [
+   {
+    "id": "b1",
+    "name": "Klasik kahvaltı",
+    "items": [
+     "3 haşlanmış yumurta",
+     "40 g Ezine peyniri",
+     "10 tuzsuz zeytin",
+     "Domates + salatalık",
+     "1 dilim tam buğday ekmek"
     ],
-    "lunch": [
-      {"id":"l1","name":"Izgara tavuk + bulgur","items":["150 g ızgara tavuk göğsü","4 yemek kaşığı bulgur pilavı","Büyük çoban salata (1 tatlı kaşığı zeytinyağı)"],"kcal":560,"protein":50,"salt":"düşük","tags":["aile"]},
-      {"id":"l2","name":"Aile tencere yemeği","items":["1 kepçe etli kuru fasulye / nohut","150 g yoğurt","1 dilim ekmek","Salata (önce bunu ye)"],"kcal":580,"protein":35,"salt":"orta","tags":["aile"]},
-      {"id":"l3","name":"Mercimek + yumurta","items":["1 kase mercimek çorbası","2 haşlanmış yumurta","1 dilim ekmek","Yeşil salata"],"kcal":520,"protein":30,"salt":"orta","tags":["aile","hızlı"]},
-      {"id":"l4","name":"Köfte tabağı","items":["4 ızgara köfte (120 g)","Közlenmiş biber-patlıcan","4 yemek kaşığı pilav","Cacık"],"kcal":600,"protein":36,"salt":"orta","tags":["aile"]},
-      {"id":"l5","name":"Fırın somon","items":["150 g fırın somon","1 orta haşlanmış patates","Roka salatası, limon"],"kcal":600,"protein":35,"salt":"düşük","tags":["ev"]},
-      {"id":"l6","name":"Tavuk sote","items":["150 g tavuk, biber, mantar, domates","100 g yoğurt","1 dilim ekmek"],"kcal":520,"protein":45,"salt":"düşük","tags":["ev"]},
-      {"id":"l7","name":"Makarna günü","items":["1 kepçe makarna (~150 g pişmiş)","1 kutu ton balığı (suda) veya 2 haşlanmış yumurta","Büyük salata, ekmek yok"],"kcal":560,"protein":35,"salt":"orta","tags":["aile"]},
-      {"id":"l8","name":"Etli sebze + yoğurt","items":["1 kepçe etli taze fasulye / türlü","150 g yoğurt","1 haşlanmış yumurta","1 dilim ekmek"],"kcal":540,"protein":32,"salt":"orta","tags":["aile"]}
-    ],
-    "snack": [
-      {"id":"s1","name":"Süzme yoğurt","items":["200 g süzme yoğurt","Tarçın"],"kcal":140,"protein":20,"salt":"düşük","tags":["seans","hızlı"]},
-      {"id":"s2","name":"Yumurta + salatalık","items":["2 haşlanmış yumurta","1 salatalık"],"kcal":160,"protein":12,"salt":"düşük","tags":["seans","hızlı"]},
-      {"id":"s3","name":"Ayran + badem","items":["250 ml ayran","10 çiğ badem"],"kcal":170,"protein":10,"salt":"orta","tags":["seans"]},
-      {"id":"s4","name":"Lor + domates","items":["100 g lor peyniri","1 domates, kekik"],"kcal":115,"protein":12,"salt":"düşük","tags":["hızlı"]},
-      {"id":"s5","name":"Ton salatası","items":["1 küçük kutu ton (suda, süzülmüş)","Limon, salatalık, maydanoz"],"kcal":100,"protein":20,"salt":"orta","tags":["seans","hızlı"]},
-      {"id":"s6","name":"Elma + fındık","items":["1 elma","15 çiğ fındık"],"kcal":180,"protein":3,"salt":"düşük","tags":["seans"]},
-      {"id":"s7","name":"Yoğurtlu yulaf","items":["150 g yoğurt","1 yemek kaşığı yulaf","Yarım muz"],"kcal":180,"protein":10,"salt":"düşük","tags":["hızlı"]},
-      {"id":"s8","name":"Haşlanmış nohut","items":["½ su bardağı haşlanmış nohut","Kimyon, limon"],"kcal":130,"protein":7,"salt":"düşük","tags":["seans"]}
-    ],
-    "dinner": [
-      {"id":"d1","name":"Sebze çorbası + tavuk","items":["1 kase sebze çorbası","150 g ızgara tavuk","Salata","İshal olursa 1 dilim ekmek ekle"],"kcal":450,"protein":40,"salt":"düşük","tags":["aile"]},
-      {"id":"d2","name":"Fırın tavuk but","items":["2 derisiz tavuk but","Yoğurtlu semizotu","4 yemek kaşığı bulgur"],"kcal":550,"protein":40,"salt":"düşük","tags":["aile"]},
-      {"id":"d3","name":"Izgara balık","items":["200 g levrek / çupra","Roka-soğan salatası","1 dilim ekmek"],"kcal":480,"protein":40,"salt":"düşük","tags":["ev"]},
-      {"id":"d4","name":"Ispanaklı omlet","items":["3 yumurta + ıspanak + mantar","100 g lor","Salata"],"kcal":430,"protein":35,"salt":"düşük","tags":["hızlı"]},
-      {"id":"d5","name":"Kıymalı sebze + yoğurt","items":["1 kepçe kıymalı ıspanak / pırasa","200 g yoğurt","1 dilim ekmek"],"kcal":500,"protein":30,"salt":"orta","tags":["aile"]},
-      {"id":"d6","name":"Tavuk şiş","items":["150 g tavuk şiş","Közlenmiş biber-domates","Cacık"],"kcal":450,"protein":42,"salt":"düşük","tags":["aile"]},
-      {"id":"d7","name":"Etli nohut + cacık","items":["1 kepçe etli nohut","Cacık","Salata"],"kcal":520,"protein":30,"salt":"orta","tags":["aile"]}
+    "kcal": 470,
+    "protein": 31,
+    "salt": "orta",
+    "tags": [
+     "ev"
     ]
-  },
-  "moves": [
-    {"id":"m1","name":"Sandalyeden kalk-otur","area":"Bacak","dose":"2 × 8","how":["Sağlam bir sandalyenin önüne otur, ayaklar kalça genişliğinde.","Göğsü dik tut, topuklardan iterek kalk.","3 saniyede yavaşça geri otur."],"easier":"Kolçaktan destek al","harder":"İnişi 5 saniyeye çıkar","session":false},
-    {"id":"m2","name":"Parmak ucunda yükselme","area":"Baldır","dose":"2 × 10","how":["Bir elinle duvara ya da tezgaha hafifçe tutun.","Topukları kaldır, 1 saniye bekle.","Yavaşça indir."],"easier":"Yükselişi küçült","harder":"Tek ayakla 2 × 6","session":false},
-    {"id":"m3","name":"Kalça köprüsü","area":"Kalça, bel","dose":"2 × 8","how":["Sırtüstü yat, dizler bükülü, ayaklar yerde.","Kalçayı sıkarak yukarı kaldır, omuzlar yerde kalsın.","2 saniye tut, yavaşça indir."],"easier":"Daha az yükselt","harder":"Üstte 5 saniye bekle","session":false},
-    {"id":"m4","name":"Yerinde yürüyüş","area":"Kondisyon","dose":"3 × 40 sn","how":["Dik dur, dizleri kalça hizasına yakın kaldır.","Kollar doğal sallansın, zorlama yok.","Konuşabileceğin tempoda kal."],"easier":"Dizleri daha az kaldır","harder":"Süreyi 60 saniyeye çıkar","session":false},
-    {"id":"m5","name":"Yana bacak açma","area":"Kalça yanı","dose":"2 × 8 / taraf","how":["Duvara ya da sandalye sırtına tutun.","Bir bacağı düz şekilde yana aç, gövde eğilmesin.","Yavaşça geri getir."],"easier":"Hareketi küçült","harder":"Üstte 2 saniye tut","session":false},
-    {"id":"m6","name":"Oturarak diz uzatma","area":"Ön bacak","dose":"2 × 10 / taraf","how":["Sandalyede dik otur.","Bir dizi düzleştir, ayak bileğini kendine çek.","2 saniye tut, indir."],"easier":"Tutmadan yap","harder":"Tutmayı 5 saniyeye çıkar","session":true},
-    {"id":"m7","name":"Ayak bileği pompası","area":"Dolaşım","dose":"20 tekrar + 10 daire","how":["Oturur ya da yatarken ayak uçlarını kendine çek, sonra uzat.","Ardından bilekle iki yöne daire çiz."],"easier":"Tek ayak sırayla","harder":"Tekrarı 30'a çıkar","session":true},
-    {"id":"m8","name":"Oturarak diz çekme","area":"Karın, kalça","dose":"2 × 8 / taraf","how":["Sandalyede dik otur, ellerin kenarda.","Bir dizi göğsüne doğru hafifçe kaldır.","Yavaşça indir, sırt dik."],"easier":"Daha az kaldır","harder":"İki dizi birlikte","session":true},
-    {"id":"m9","name":"Topuk-parmak yürüyüşü","area":"Denge","dose":"2 × 10 adım","how":["Duvarın yanında dur.","Bir ayağın topuğunu diğerinin parmak ucuna değdirerek düz bir çizgide yürü.","Gerekirse duvara dokun."],"easier":"Adımları açık at","harder":"Geri geri yürü","session":false},
-    {"id":"m10","name":"Oturarak gövde döndürme","area":"Esneklik","dose":"2 × 6 / taraf","how":["Sandalyede dik otur, kollar göğüste çapraz.","Gövdeyi yavaşça bir yana döndür, 2 saniye bekle.","Ortaya dön, diğer taraf."],"easier":"Daha az döndür","harder":"3 saniye bekle","session":true},
-    {"id":"m11","name":"Sırtüstü bacak indirme","area":"Karın","dose":"2 × 6 / taraf","how":["Sırtüstü yat, kollar yanda yerde, dizler 90 derece havada.","Bir topuğu yavaşça yere dokundur, bel yerden kalkmasın.","Geri getir, diğer bacak."],"easier":"Ayaklar yerde, sırayla diz kaldır","harder":"Bacağı biraz daha uzat","session":false},
-    {"id":"m12","name":"Duvarda yarım oturuş","area":"Bacak","dose":"2 × 15 sn","how":["Sırtını duvara yasla, ayaklar bir adım önde.","Dizleri hafifçe bük, yarım çömelme yeter.","Nefes almaya devam et."],"easier":"Daha az bük, 10 sn","harder":"25 saniyeye çıkar","session":false}
+   },
+   {
+    "id": "b2",
+    "name": "Menemen + yoğurt",
+    "items": [
+     "Menemen: 3 yumurta, domates, biber, 1 tatlı kaşığı zeytinyağı",
+     "100 g süzme yoğurt",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 480,
+    "protein": 30,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "b3",
+    "name": "Lorlu omlet",
+    "items": [
+     "2 yumurta + 2 yumurta akı",
+     "60 g lor, maydanoz",
+     "Domates",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 400,
+    "protein": 35,
+    "salt": "düşük",
+    "tags": [
+     "ev",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "b4",
+    "name": "Yoğurt-yulaf kasesi",
+    "items": [
+     "200 g süzme yoğurt",
+     "40 g yulaf",
+     "1 küçük elma, tarçın",
+     "10 çiğ badem"
+    ],
+    "kcal": 450,
+    "protein": 30,
+    "salt": "düşük",
+    "tags": [
+     "seans",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "b5",
+    "name": "Seans çantası",
+    "items": [
+     "2 haşlanmış yumurta",
+     "Tam buğday sandviç: lor + salatalık + domates",
+     "200 ml ayran"
+    ],
+    "kcal": 430,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "seans"
+    ]
+   },
+   {
+    "id": "b6",
+    "name": "Ton balıklı omlet",
+    "items": [
+     "2 yumurta + 1 küçük kutu ton (suda, süzülmüş)",
+     "Roka, maydanoz",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 400,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "ev",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "b7",
+    "name": "Peynirli tost + yumurta",
+    "items": [
+     "2 dilim tam buğday ekmek + 30 g kaşar",
+     "2 haşlanmış yumurta",
+     "Salatalık"
+    ],
+    "kcal": 500,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "b8",
+    "name": "Yumurta + beyaz peynir",
+    "items": [
+     "2 haşlanmış yumurta",
+     "50 g beyaz peynir (suda bekletilmiş)",
+     "Domates, salatalık, yeşil biber",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 420,
+    "protein": 28,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "b9",
+    "name": "Kaşarlı omlet",
+    "items": [
+     "3 yumurta",
+     "30 g kaşar",
+     "Maydanoz",
+     "1 dilim tam buğday ekmek",
+     "Domates"
+    ],
+    "kcal": 480,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "ev",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "b10",
+    "name": "Patatesli yumurta + yoğurt",
+    "items": [
+     "2 yumurta + 1 yumurta beyazı",
+     "1 küçük haşlanmış patates",
+     "1 tatlı kaşığı zeytinyağı",
+     "100 g yoğurt"
+    ],
+    "kcal": 470,
+    "protein": 28,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "b11",
+    "name": "Lorlu kahvaltı",
+    "items": [
+     "100 g lor peyniri",
+     "2 haşlanmış yumurta",
+     "Domates, salatalık",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 430,
+    "protein": 34,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "b12",
+    "name": "Sütlü yulaf + yumurta",
+    "items": [
+     "250 ml süt",
+     "4 yemek kaşığı yulaf",
+     "Yarım muz",
+     "1 haşlanmış yumurta"
+    ],
+    "kcal": 460,
+    "protein": 26,
+    "salt": "düşük",
+    "tags": [
+     "ev",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "b13",
+    "name": "Simit + ayran + yumurta",
+    "items": [
+     "Yarım simit",
+     "2 haşlanmış yumurta (evden)",
+     "1 ayran"
+    ],
+    "kcal": 440,
+    "protein": 25,
+    "salt": "orta",
+    "tags": [
+     "seans"
+    ]
+   },
+   {
+    "id": "b14",
+    "name": "Sahanda yumurta",
+    "items": [
+     "2 yumurta (1 tatlı kaşığı tereyağı)",
+     "30 g beyaz peynir",
+     "5 zeytin",
+     "Söğüş sebze",
+     "1 dilim ekmek"
+    ],
+    "kcal": 500,
+    "protein": 26,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "b15",
+    "name": "Yoğurt + elma + yumurta",
+    "items": [
+     "200 g yoğurt",
+     "1 elma",
+     "2 haşlanmış yumurta"
+    ],
+    "kcal": 400,
+    "protein": 27,
+    "salt": "düşük",
+    "tags": [
+     "hızlı",
+     "seans"
+    ]
+   }
   ],
-  "routines": [
-    {"id":"r_light","name":"Hafif gün · 10 dk","when":"Seans olmayan günler","moves":["m1","m2","m3","m4","m11"]},
-    {"id":"r_balance","name":"Denge ve esneklik · 8 dk","when":"Yorgun hissettiğin gün","moves":["m5","m9","m10","m7"]},
-    {"id":"r_session","name":"Seans günü · 5 dk","when":"Sadece ekibin onayıyla, oturarak","moves":["m6","m7","m8","m10"]}
+  "lunch": [
+   {
+    "id": "l1",
+    "name": "Izgara tavuk + bulgur",
+    "items": [
+     "150 g ızgara tavuk göğsü",
+     "4 yemek kaşığı bulgur pilavı",
+     "Büyük çoban salata (1 tatlı kaşığı zeytinyağı)"
+    ],
+    "kcal": 560,
+    "protein": 50,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l2",
+    "name": "Aile tencere yemeği",
+    "items": [
+     "1 kepçe etli kuru fasulye / nohut",
+     "150 g yoğurt",
+     "1 dilim ekmek",
+     "Salata (önce bunu ye)"
+    ],
+    "kcal": 580,
+    "protein": 35,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l3",
+    "name": "Mercimek + yumurta",
+    "items": [
+     "1 kase mercimek çorbası",
+     "2 haşlanmış yumurta",
+     "1 dilim ekmek",
+     "Yeşil salata"
+    ],
+    "kcal": 520,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "l4",
+    "name": "Köfte tabağı",
+    "items": [
+     "4 ızgara köfte (120 g)",
+     "Közlenmiş biber-patlıcan",
+     "4 yemek kaşığı pilav",
+     "Cacık"
+    ],
+    "kcal": 600,
+    "protein": 36,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l5",
+    "name": "Fırın somon",
+    "items": [
+     "150 g fırın somon",
+     "1 orta haşlanmış patates",
+     "Roka salatası, limon"
+    ],
+    "kcal": 600,
+    "protein": 35,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "l6",
+    "name": "Tavuk sote",
+    "items": [
+     "150 g tavuk, biber, mantar, domates",
+     "100 g yoğurt",
+     "1 dilim ekmek"
+    ],
+    "kcal": 520,
+    "protein": 45,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "l7",
+    "name": "Makarna günü",
+    "items": [
+     "1 kepçe makarna (~150 g pişmiş)",
+     "1 kutu ton balığı (suda) veya 2 haşlanmış yumurta",
+     "Büyük salata, ekmek yok"
+    ],
+    "kcal": 560,
+    "protein": 35,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l8",
+    "name": "Etli sebze + yoğurt",
+    "items": [
+     "1 kepçe etli taze fasulye / türlü",
+     "150 g yoğurt",
+     "1 haşlanmış yumurta",
+     "1 dilim ekmek"
+    ],
+    "kcal": 540,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l9",
+    "name": "Tavuk haşlama + pilav",
+    "items": [
+     "150 g haşlanmış tavuk göğsü",
+     "4 yemek kaşığı pirinç pilavı",
+     "Mevsim salata"
+    ],
+    "kcal": 540,
+    "protein": 45,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l10",
+    "name": "Taze fasulye + yoğurt",
+    "items": [
+     "1 tabak zeytinyağlı taze fasulye",
+     "150 g yoğurt",
+     "2 haşlanmış yumurta",
+     "1 dilim ekmek"
+    ],
+    "kcal": 520,
+    "protein": 28,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l11",
+    "name": "Fırın tavuk + patates",
+    "items": [
+     "150 g tavuk göğsü",
+     "1 orta boy fırın patates",
+     "Salata"
+    ],
+    "kcal": 560,
+    "protein": 45,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l12",
+    "name": "Yeşil mercimek + yoğurt",
+    "items": [
+     "1 tabak kıymalı yeşil mercimek",
+     "150 g yoğurt",
+     "Salata"
+    ],
+    "kcal": 540,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l13",
+    "name": "Tavuklu sandviç + ayran",
+    "items": [
+     "2 dilim tam buğday ekmek",
+     "100 g haşlanmış tavuk",
+     "Marul, domates",
+     "1 ayran"
+    ],
+    "kcal": 500,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "seans",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "l14",
+    "name": "Etli bezelye + yoğurt",
+    "items": [
+     "1 tabak etli bezelye",
+     "150 g yoğurt",
+     "1 dilim ekmek"
+    ],
+    "kcal": 530,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "l15",
+    "name": "Ton balıklı salata",
+    "items": [
+     "1 kutu ton balığı (suyu süzülmüş)",
+     "Bol yeşillik, domates",
+     "2 yemek kaşığı mısır",
+     "1 yemek kaşığı zeytinyağı",
+     "1 dilim ekmek"
+    ],
+    "kcal": 480,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "l16",
+    "name": "Tavuk dürüm (dışarıda)",
+    "items": [
+     "1 tavuk dürüm (az soslu, turşusuz)",
+     "1 ayran",
+     "Patates kızartması yok"
+    ],
+    "kcal": 620,
+    "protein": 40,
+    "salt": "yüksek",
+    "tags": [
+     "seans"
+    ]
+   }
   ],
-  "outfits": [
-    {"id":"o1","name":"Ton sür ton lacivert","season":"winter","top":"Lacivert kazak","bottom":"Koyu lacivert / koyu kot","shoes":"Beyaz spor","outer":"Siyah mont","why":"Tek bir rengin yakın tonlarıyla giyinmek bu kış öne çıkan, en kolay şık görünüm.","buy":[],"source":"https://www.ralphlauren.com/rlmag/ralph-lauren-tone-on-tone.html"},
-    {"id":"o2","name":"Bordo + kahverengi","season":"winter","top":"Bordo kazak + beyaz gömlek yakası","bottom":"Antrasit kumaş pantolon","shoes":"Siyah bot","outer":"","why":"Bordo, koyu nötrlerle birleşince kışa derinlik katar; tek renkli vurgu kuralına uyar.","buy":["Antrasit kumaş pantolon"],"source":"https://www.marksandspencer.com/ie/content/winter-outfits-for-men"},
-    {"id":"o3","name":"Gömlek + kazak, kumaş pantolon","season":"winter","top":"Beyaz gömlek (yaka dışarıda) + lacivert kazak","bottom":"Antrasit kumaş pantolon (gömlek içeride + kemer)","shoes":"Siyah bot","outer":"","why":"Oxford gömlek, kazak ve kumaş pantolon üçlüsü klasik 'şık rahat' kış formülü; toplantılar için.","buy":["Antrasit kumaş pantolon"],"source":"https://www.menswearhouse.com/o/mens-dressy-casual-winter-outfits-for-cold-days"},
-    {"id":"o4","name":"Tek vurgu","season":"winter","top":"Siyah tişört + siyah gömlek (önü açık)","bottom":"Kot","shoes":"Beyaz spor","outer":"Bordo atkı ya da bere","why":"Siyah, lacivert, gri ve beyaz tabanı tek bir renkli parçayla canlandırmak en güvenli renk kullanımı.","buy":["Bordo atkı veya bere"],"source":"https://www.fashionbeans.com/article/how-to-wear-colour-winter-men/"},
-    {"id":"o5","name":"Orman yeşili katman","season":"winter","top":"Koyu yeşil gömlek (önü açık) + beyaz tişört","bottom":"Siyah pantolon","shoes":"Siyah bot","outer":"","why":"Orman yeşili kışın siyah ve laciverde alternatif ikinci nötr; beyazla yüz aydınlanır.","buy":[],"source":"https://effortlessgent.com/mens-winter-fashion/"},
-    {"id":"o6","name":"Koyu taban, açık üst","season":"winter","top":"Beyaz gömlek + bordo kazak","bottom":"Kot","shoes":"Siyah bot","outer":"Kahverengi kemer (bot siyahsa siyah)","why":"Bordo; lacivert, zeytin yeşili ve krem ile çok iyi çalışır, nötr kombine sıcaklık verir.","buy":[],"source":"https://www.apetogentleman.com/mens-fashion-autumn-colours/"},
-    {"id":"o7","name":"Hafta sonu sade","season":"winter","top":"Beyaz sweatshirt","bottom":"Koyu yeşil kot","shoes":"Beyaz spor","outer":"Siyah mont","why":"Rahat parçayı koyu ve sade bir altla dengele: senin rehberinin yöntemi, kış katmanıyla.","buy":[],"source":"https://www.themodestman.com/winter-style-guide/"},
-    {"id":"o8","name":"Akşam koyu","season":"winter","top":"Lacivert kazak + siyah gömlek yakası","bottom":"Siyah pantolon","shoes":"Siyah bot","outer":"Siyah mont","why":"Tamamen siyah yerine arada lacivert bir katman: rehberindeki kuralla uyumlu, akşam için derin.","buy":[],"source":"https://www.thetiebar.com/blogs/news/how-to-dress-up-in-winter-mens-style-guide"}
+  "snack": [
+   {
+    "id": "s1",
+    "name": "Süzme yoğurt",
+    "items": [
+     "200 g süzme yoğurt",
+     "Tarçın"
+    ],
+    "kcal": 140,
+    "protein": 20,
+    "salt": "düşük",
+    "tags": [
+     "seans",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s2",
+    "name": "Yumurta + salatalık",
+    "items": [
+     "2 haşlanmış yumurta",
+     "1 salatalık"
+    ],
+    "kcal": 160,
+    "protein": 12,
+    "salt": "düşük",
+    "tags": [
+     "seans",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s3",
+    "name": "Ayran + badem",
+    "items": [
+     "250 ml ayran",
+     "10 çiğ badem"
+    ],
+    "kcal": 170,
+    "protein": 10,
+    "salt": "orta",
+    "tags": [
+     "seans"
+    ]
+   },
+   {
+    "id": "s4",
+    "name": "Lor + domates",
+    "items": [
+     "100 g lor peyniri",
+     "1 domates, kekik"
+    ],
+    "kcal": 115,
+    "protein": 12,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s5",
+    "name": "Ton salatası",
+    "items": [
+     "1 küçük kutu ton (suda, süzülmüş)",
+     "Limon, salatalık, maydanoz"
+    ],
+    "kcal": 100,
+    "protein": 20,
+    "salt": "orta",
+    "tags": [
+     "seans",
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s6",
+    "name": "Elma + fındık",
+    "items": [
+     "1 elma",
+     "15 çiğ fındık"
+    ],
+    "kcal": 180,
+    "protein": 3,
+    "salt": "düşük",
+    "tags": [
+     "seans"
+    ]
+   },
+   {
+    "id": "s7",
+    "name": "Yoğurtlu yulaf",
+    "items": [
+     "150 g yoğurt",
+     "1 yemek kaşığı yulaf",
+     "Yarım muz"
+    ],
+    "kcal": 180,
+    "protein": 10,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s8",
+    "name": "Haşlanmış nohut",
+    "items": [
+     "½ su bardağı haşlanmış nohut",
+     "Kimyon, limon"
+    ],
+    "kcal": 130,
+    "protein": 7,
+    "salt": "düşük",
+    "tags": [
+     "seans"
+    ]
+   },
+   {
+    "id": "s9",
+    "name": "Kefir",
+    "items": [
+     "1 bardak sade kefir (200 ml)"
+    ],
+    "kcal": 120,
+    "protein": 7,
+    "salt": "düşük",
+    "tags": [
+     "hızlı",
+     "seans"
+    ]
+   },
+   {
+    "id": "s10",
+    "name": "Peynir + ceviz",
+    "items": [
+     "30 g beyaz peynir",
+     "2 ceviz"
+    ],
+    "kcal": 160,
+    "protein": 8,
+    "salt": "orta",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s11",
+    "name": "Süt + yarım muz",
+    "items": [
+     "1 bardak süt",
+     "Yarım muz"
+    ],
+    "kcal": 170,
+    "protein": 9,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s12",
+    "name": "Sade leblebi",
+    "items": [
+     "1 avuç sade leblebi (30 g)"
+    ],
+    "kcal": 110,
+    "protein": 6,
+    "salt": "düşük",
+    "tags": [
+     "seans"
+    ]
+   },
+   {
+    "id": "s13",
+    "name": "Mandalina + fındık",
+    "items": [
+     "1 mandalina",
+     "10 fındık"
+    ],
+    "kcal": 140,
+    "protein": 3,
+    "salt": "düşük",
+    "tags": [
+     "seans"
+    ]
+   },
+   {
+    "id": "s14",
+    "name": "Yoğurt + bal + ceviz",
+    "items": [
+     "150 g yoğurt",
+     "1 tatlı kaşığı bal",
+     "1 ceviz"
+    ],
+    "kcal": 180,
+    "protein": 10,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "s15",
+    "name": "Tavuk + salatalık",
+    "items": [
+     "60 g haşlanmış tavuk göğsü",
+     "1 salatalık"
+    ],
+    "kcal": 110,
+    "protein": 18,
+    "salt": "düşük",
+    "tags": [
+     "hızlı",
+     "seans"
+    ]
+   }
+  ],
+  "dinner": [
+   {
+    "id": "d1",
+    "name": "Sebze çorbası + tavuk",
+    "items": [
+     "1 kase sebze çorbası",
+     "150 g ızgara tavuk",
+     "Salata",
+     "İshal olursa 1 dilim ekmek ekle"
+    ],
+    "kcal": 450,
+    "protein": 40,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d2",
+    "name": "Fırın tavuk but",
+    "items": [
+     "2 derisiz tavuk but",
+     "Yoğurtlu semizotu",
+     "4 yemek kaşığı bulgur"
+    ],
+    "kcal": 550,
+    "protein": 40,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d3",
+    "name": "Izgara balık",
+    "items": [
+     "200 g levrek / çupra",
+     "Roka-soğan salatası",
+     "1 dilim ekmek"
+    ],
+    "kcal": 480,
+    "protein": 40,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "d4",
+    "name": "Ispanaklı omlet",
+    "items": [
+     "3 yumurta + ıspanak + mantar",
+     "100 g lor",
+     "Salata"
+    ],
+    "kcal": 430,
+    "protein": 35,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "d5",
+    "name": "Kıymalı sebze + yoğurt",
+    "items": [
+     "1 kepçe kıymalı ıspanak / pırasa",
+     "200 g yoğurt",
+     "1 dilim ekmek"
+    ],
+    "kcal": 500,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d6",
+    "name": "Tavuk şiş",
+    "items": [
+     "150 g tavuk şiş",
+     "Közlenmiş biber-domates",
+     "Cacık"
+    ],
+    "kcal": 450,
+    "protein": 42,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d7",
+    "name": "Etli nohut + cacık",
+    "items": [
+     "1 kepçe etli nohut",
+     "Cacık",
+     "Salata"
+    ],
+    "kcal": 520,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d8",
+    "name": "Tavuk çorbası + yoğurt",
+    "items": [
+     "1 kase bol tavuklu çorba",
+     "150 g yoğurt",
+     "Salata"
+    ],
+    "kcal": 420,
+    "protein": 32,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d9",
+    "name": "Mercimek çorbası + yumurta",
+    "items": [
+     "1 kase mercimek çorbası",
+     "2 haşlanmış yumurta",
+     "Salata"
+    ],
+    "kcal": 450,
+    "protein": 27,
+    "salt": "orta",
+    "tags": [
+     "hızlı",
+     "aile"
+    ]
+   },
+   {
+    "id": "d10",
+    "name": "Izgara köfte + közlenmiş sebze",
+    "items": [
+     "4 ızgara köfte",
+     "Közlenmiş biber ve domates",
+     "Cacık",
+     "Ekmek yok"
+    ],
+    "kcal": 520,
+    "protein": 36,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d11",
+    "name": "Zeytinyağlı kabak + lor",
+    "items": [
+     "1 tabak zeytinyağlı kabak",
+     "50 g lor",
+     "2 haşlanmış yumurta"
+    ],
+    "kcal": 460,
+    "protein": 30,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d12",
+    "name": "Fırın köfte patates",
+    "items": [
+     "4 fırın köfte",
+     "Yarım patates",
+     "Salata"
+    ],
+    "kcal": 550,
+    "protein": 35,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   },
+   {
+    "id": "d13",
+    "name": "Akşam menemeni + cacık",
+    "items": [
+     "3 yumurtalı menemen",
+     "1 kase cacık"
+    ],
+    "kcal": 420,
+    "protein": 28,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ]
+   },
+   {
+    "id": "d14",
+    "name": "Fırın mevsim balığı",
+    "items": [
+     "200 g hamsi / istavrit / levrek (fırında)",
+     "Roka salatası",
+     "1 dilim ekmek"
+    ],
+    "kcal": 480,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ]
+   },
+   {
+    "id": "d15",
+    "name": "Kıymalı kabak + yoğurt",
+    "items": [
+     "1 tabak kıymalı kabak yemeği",
+     "150 g yoğurt",
+     "1 dilim ekmek"
+    ],
+    "kcal": 450,
+    "protein": 28,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ]
+   }
   ]
+ },
+ "moves": [
+  {
+   "id": "m1",
+   "name": "Sandalyeden kalk-otur",
+   "area": "Bacak",
+   "dose": "2 × 8",
+   "how": [
+    "Sağlam bir sandalyenin önüne otur, ayaklar kalça genişliğinde.",
+    "Göğsü dik tut, topuklardan iterek kalk.",
+    "3 saniyede yavaşça geri otur."
+   ],
+   "easier": "Kolçaktan destek al",
+   "harder": "İnişi 5 saniyeye çıkar",
+   "session": false
+  },
+  {
+   "id": "m2",
+   "name": "Parmak ucunda yükselme",
+   "area": "Baldır",
+   "dose": "2 × 10",
+   "how": [
+    "Bir elinle duvara ya da tezgaha hafifçe tutun.",
+    "Topukları kaldır, 1 saniye bekle.",
+    "Yavaşça indir."
+   ],
+   "easier": "Yükselişi küçült",
+   "harder": "Tek ayakla 2 × 6",
+   "session": false
+  },
+  {
+   "id": "m3",
+   "name": "Kalça köprüsü",
+   "area": "Kalça, bel",
+   "dose": "2 × 8",
+   "how": [
+    "Sırtüstü yat, dizler bükülü, ayaklar yerde.",
+    "Kalçayı sıkarak yukarı kaldır, omuzlar yerde kalsın.",
+    "2 saniye tut, yavaşça indir."
+   ],
+   "easier": "Daha az yükselt",
+   "harder": "Üstte 5 saniye bekle",
+   "session": false
+  },
+  {
+   "id": "m4",
+   "name": "Yerinde yürüyüş",
+   "area": "Kondisyon",
+   "dose": "3 × 40 sn",
+   "how": [
+    "Dik dur, dizleri kalça hizasına yakın kaldır.",
+    "Kollar doğal sallansın, zorlama yok.",
+    "Konuşabileceğin tempoda kal."
+   ],
+   "easier": "Dizleri daha az kaldır",
+   "harder": "Süreyi 60 saniyeye çıkar",
+   "session": false
+  },
+  {
+   "id": "m5",
+   "name": "Yana bacak açma",
+   "area": "Kalça yanı",
+   "dose": "2 × 8 / taraf",
+   "how": [
+    "Duvara ya da sandalye sırtına tutun.",
+    "Bir bacağı düz şekilde yana aç, gövde eğilmesin.",
+    "Yavaşça geri getir."
+   ],
+   "easier": "Hareketi küçült",
+   "harder": "Üstte 2 saniye tut",
+   "session": false
+  },
+  {
+   "id": "m6",
+   "name": "Oturarak diz uzatma",
+   "area": "Ön bacak",
+   "dose": "2 × 10 / taraf",
+   "how": [
+    "Sandalyede dik otur.",
+    "Bir dizi düzleştir, ayak bileğini kendine çek.",
+    "2 saniye tut, indir."
+   ],
+   "easier": "Tutmadan yap",
+   "harder": "Tutmayı 5 saniyeye çıkar",
+   "session": true
+  },
+  {
+   "id": "m7",
+   "name": "Ayak bileği pompası",
+   "area": "Dolaşım",
+   "dose": "20 tekrar + 10 daire",
+   "how": [
+    "Oturur ya da yatarken ayak uçlarını kendine çek, sonra uzat.",
+    "Ardından bilekle iki yöne daire çiz."
+   ],
+   "easier": "Tek ayak sırayla",
+   "harder": "Tekrarı 30'a çıkar",
+   "session": true
+  },
+  {
+   "id": "m8",
+   "name": "Oturarak diz çekme",
+   "area": "Karın, kalça",
+   "dose": "2 × 8 / taraf",
+   "how": [
+    "Sandalyede dik otur, ellerin kenarda.",
+    "Bir dizi göğsüne doğru hafifçe kaldır.",
+    "Yavaşça indir, sırt dik."
+   ],
+   "easier": "Daha az kaldır",
+   "harder": "İki dizi birlikte",
+   "session": true
+  },
+  {
+   "id": "m9",
+   "name": "Topuk-parmak yürüyüşü",
+   "area": "Denge",
+   "dose": "2 × 10 adım",
+   "how": [
+    "Duvarın yanında dur.",
+    "Bir ayağın topuğunu diğerinin parmak ucuna değdirerek düz bir çizgide yürü.",
+    "Gerekirse duvara dokun."
+   ],
+   "easier": "Adımları açık at",
+   "harder": "Geri geri yürü",
+   "session": false
+  },
+  {
+   "id": "m10",
+   "name": "Oturarak gövde döndürme",
+   "area": "Esneklik",
+   "dose": "2 × 6 / taraf",
+   "how": [
+    "Sandalyede dik otur, kollar göğüste çapraz.",
+    "Gövdeyi yavaşça bir yana döndür, 2 saniye bekle.",
+    "Ortaya dön, diğer taraf."
+   ],
+   "easier": "Daha az döndür",
+   "harder": "3 saniye bekle",
+   "session": true
+  },
+  {
+   "id": "m11",
+   "name": "Sırtüstü bacak indirme",
+   "area": "Karın",
+   "dose": "2 × 6 / taraf",
+   "how": [
+    "Sırtüstü yat, kollar yanda yerde, dizler 90 derece havada.",
+    "Bir topuğu yavaşça yere dokundur, bel yerden kalkmasın.",
+    "Geri getir, diğer bacak."
+   ],
+   "easier": "Ayaklar yerde, sırayla diz kaldır",
+   "harder": "Bacağı biraz daha uzat",
+   "session": false
+  },
+  {
+   "id": "m12",
+   "name": "Duvarda yarım oturuş",
+   "area": "Bacak",
+   "dose": "2 × 15 sn",
+   "how": [
+    "Sırtını duvara yasla, ayaklar bir adım önde.",
+    "Dizleri hafifçe bük, yarım çömelme yeter.",
+    "Nefes almaya devam et."
+   ],
+   "easier": "Daha az bük, 10 sn",
+   "harder": "25 saniyeye çıkar",
+   "session": false
+  }
+ ],
+ "routines": [
+  {
+   "id": "r_light",
+   "name": "Hafif gün · 10 dk",
+   "when": "Seans olmayan günler",
+   "moves": [
+    "m1",
+    "m2",
+    "m3",
+    "m4",
+    "m11"
+   ]
+  },
+  {
+   "id": "r_balance",
+   "name": "Denge ve esneklik · 8 dk",
+   "when": "Yorgun hissettiğin gün",
+   "moves": [
+    "m5",
+    "m9",
+    "m10",
+    "m7"
+   ]
+  },
+  {
+   "id": "r_session",
+   "name": "Seans günü · 5 dk",
+   "when": "Sadece ekibin onayıyla, oturarak",
+   "moves": [
+    "m6",
+    "m7",
+    "m8",
+    "m10"
+   ]
+  }
+ ],
+ "outfits": [
+  {
+   "id": "o1",
+   "name": "Ton sür ton lacivert",
+   "season": "winter",
+   "top": "Lacivert kazak",
+   "bottom": "Koyu lacivert / koyu kot",
+   "shoes": "Beyaz spor",
+   "outer": "Siyah mont",
+   "why": "Tek bir rengin yakın tonlarıyla giyinmek bu kış öne çıkan, en kolay şık görünüm.",
+   "buy": [],
+   "source": "https://www.ralphlauren.com/rlmag/ralph-lauren-tone-on-tone.html"
+  },
+  {
+   "id": "o2",
+   "name": "Bordo + kahverengi",
+   "season": "winter",
+   "top": "Bordo kazak + beyaz gömlek yakası",
+   "bottom": "Antrasit kumaş pantolon",
+   "shoes": "Siyah bot",
+   "outer": "",
+   "why": "Bordo, koyu nötrlerle birleşince kışa derinlik katar; tek renkli vurgu kuralına uyar.",
+   "buy": [
+    "Antrasit kumaş pantolon"
+   ],
+   "source": "https://www.marksandspencer.com/ie/content/winter-outfits-for-men"
+  },
+  {
+   "id": "o3",
+   "name": "Gömlek + kazak, kumaş pantolon",
+   "season": "winter",
+   "top": "Beyaz gömlek (yaka dışarıda) + lacivert kazak",
+   "bottom": "Antrasit kumaş pantolon (gömlek içeride + kemer)",
+   "shoes": "Siyah bot",
+   "outer": "",
+   "why": "Oxford gömlek, kazak ve kumaş pantolon üçlüsü klasik 'şık rahat' kış formülü; toplantılar için.",
+   "buy": [
+    "Antrasit kumaş pantolon"
+   ],
+   "source": "https://www.menswearhouse.com/o/mens-dressy-casual-winter-outfits-for-cold-days"
+  },
+  {
+   "id": "o4",
+   "name": "Tek vurgu",
+   "season": "winter",
+   "top": "Siyah tişört + siyah gömlek (önü açık)",
+   "bottom": "Kot",
+   "shoes": "Beyaz spor",
+   "outer": "Bordo atkı ya da bere",
+   "why": "Siyah, lacivert, gri ve beyaz tabanı tek bir renkli parçayla canlandırmak en güvenli renk kullanımı.",
+   "buy": [
+    "Bordo atkı veya bere"
+   ],
+   "source": "https://www.fashionbeans.com/article/how-to-wear-colour-winter-men/"
+  },
+  {
+   "id": "o5",
+   "name": "Orman yeşili katman",
+   "season": "winter",
+   "top": "Koyu yeşil gömlek (önü açık) + beyaz tişört",
+   "bottom": "Siyah pantolon",
+   "shoes": "Siyah bot",
+   "outer": "",
+   "why": "Orman yeşili kışın siyah ve laciverde alternatif ikinci nötr; beyazla yüz aydınlanır.",
+   "buy": [],
+   "source": "https://effortlessgent.com/mens-winter-fashion/"
+  },
+  {
+   "id": "o6",
+   "name": "Koyu taban, açık üst",
+   "season": "winter",
+   "top": "Beyaz gömlek + bordo kazak",
+   "bottom": "Kot",
+   "shoes": "Siyah bot",
+   "outer": "Kahverengi kemer (bot siyahsa siyah)",
+   "why": "Bordo; lacivert, zeytin yeşili ve krem ile çok iyi çalışır, nötr kombine sıcaklık verir.",
+   "buy": [],
+   "source": "https://www.apetogentleman.com/mens-fashion-autumn-colours/"
+  },
+  {
+   "id": "o7",
+   "name": "Hafta sonu sade",
+   "season": "winter",
+   "top": "Beyaz sweatshirt",
+   "bottom": "Koyu yeşil kot",
+   "shoes": "Beyaz spor",
+   "outer": "Siyah mont",
+   "why": "Rahat parçayı koyu ve sade bir altla dengele: senin rehberinin yöntemi, kış katmanıyla.",
+   "buy": [],
+   "source": "https://www.themodestman.com/winter-style-guide/"
+  },
+  {
+   "id": "o8",
+   "name": "Akşam koyu",
+   "season": "winter",
+   "top": "Lacivert kazak + siyah gömlek yakası",
+   "bottom": "Siyah pantolon",
+   "shoes": "Siyah bot",
+   "outer": "Siyah mont",
+   "why": "Tamamen siyah yerine arada lacivert bir katman: rehberindeki kuralla uyumlu, akşam için derin.",
+   "buy": [],
+   "source": "https://www.thetiebar.com/blogs/news/how-to-dress-up-in-winter-mens-style-guide"
+  }
+ ]
 }
