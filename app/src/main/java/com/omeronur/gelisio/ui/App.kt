@@ -291,6 +291,8 @@ private fun ScreenFor(s: Screen) {
         Screen.Body -> com.omeronur.gelisio.ui.screens.BodyScreen()
         Screen.Idle -> com.omeronur.gelisio.ui.screens.IdleScreen()
         Screen.Style -> com.omeronur.gelisio.ui.screens.StyleScreen()
+        Screen.Nutrition -> com.omeronur.gelisio.ui.screens.NutritionScreen()
+        Screen.Moves -> com.omeronur.gelisio.ui.screens.MovesScreen()
     }
 }
 

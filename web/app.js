@@ -6,7 +6,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp,
 } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/firestore/+esm";
-import { StyleGuide, BodyGuide, seedBody, seedStyle, suggestions } from "./guides.js";
+import { StyleGuide, BodyGuide, seedBody, seedStyle, seedMoves, suggestions } from "./guides.js";
 import * as T from "./transform.js";
 
 const app = initializeApp({
@@ -36,8 +36,19 @@ const TABS = [
 /* ---------- Durum ---------- */
 const S = {
   user: null, profile: {}, identities: [], habits: [], logs: {}, projects: [], sessions: [], outputs: [], weeks: {}, error: null,
-  standards: [], sidx: {}, weights: [], bodyDays: {}, outfits: {}, loaded: false,
+  standards: [], sidx: {}, weights: [], bodyDays: {}, outfits: {}, loaded: false, cat: null,
 };
+
+/* İçerik kataloğu: internetten (GitHub), olmazsa bu klasördeki kopya. */
+const CATALOG_URL = "https://raw.githubusercontent.com/omeronur-n8n/mod-center/main/content/catalog.json";
+(async () => {
+  for (const [url, origin] of [[CATALOG_URL, "internet"], ["catalog.json", "yerel kopya"]]) {
+    try {
+      const r = await fetch(url, { cache: "no-store" });
+      if (r.ok) { S.cat = { ...(await r.json()), origin }; scheduleRender(); return; }
+    } catch { /* sıradaki kaynak */ }
+  }
+})();
 window.__S = S;
 let unsubs = [];
 let renderQueued = false;
@@ -272,7 +283,7 @@ function startListening(uid) {
     S.sidx = I;
   });
   on(col("weights"), (s) => { S.weights = s.docs.map((d) => ({ date: d.id, kg: Number(d.data().kg), note: d.data().note || "" })).filter((w) => w.kg > 0).sort((a, b) => a.date.localeCompare(b.date)); });
-  on(col("bodyDays"), (s) => { S.bodyDays = {}; s.docs.forEach((d) => { const x = d.data(); S.bodyDays[d.id] = { idle: x.idle || [], snackKcal: Number(x.snackKcal) || 0, offPlan: Number(x.offPlan) || 0, treat: !!x.treat }; }); });
+  on(col("bodyDays"), (s) => { S.bodyDays = {}; s.docs.forEach((d) => { const x = d.data(); S.bodyDays[d.id] = { idle: x.idle || [], snackKcal: Number(x.snackKcal) || 0, offPlan: Number(x.offPlan) || 0, treat: !!x.treat, meals: x.meals || {}, eaten: x.eaten || [], moves: x.moves || [], steps: Number(x.steps) || 0 }; }); });
   on(col("outfits"), (s) => { S.outfits = {}; s.docs.forEach((d) => { const x = d.data(); S.outfits[d.id] = { season: x.season || "winter", idx: Number(x.idx) || 0 }; }); });
   on(col("outputs"), (s) => { S.outputs = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || "")); });
 }
@@ -405,10 +416,7 @@ function viewToday() {
   </section>
   ${dueStds.length ? `<section class="section"><div class="hr"><h3 style="margin:0">O kişi bugün</h3><a class="linkish" href="#/transform">Tümü ›</a></div>
     ${dueStds.map((s) => stdRow(s, t)).join("")}</section>` : ""}
-  <div class="row2" style="margin-top:14px">
-    <a class="glass item" href="#/idle"><span style="font-size:22px">🍽️</span><div><strong>Boşta kaldım</strong><p class="faint">Su + 10 dk kalk</p></div></a>
-    <a class="glass item" href="#/style"><span style="font-size:22px">👔</span><div><strong>Kombin #${oi + 1}${S.outfits[t] ? " ✓" : ""}</strong><p class="faint">${esc(olist[oi].top)}</p></div></a>
-  </div>`;
+  <section class="section"><h3>Bölümler</h3>${sectionTiles(t)}</section>`;
 }
 
 function viewHabits() {
@@ -881,11 +889,11 @@ let seeding = false;
 async function maybeSeed() {
   const p = S.profile;
   if (seeding || !S.user || !p.fromServer || !S.stdFromServer || !p.onboarded) return;
-  const missing = ["kilo", "stil"].filter((x) => !p.seeded.includes(x));
+  const missing = ["kilo", "stil", "hareket"].filter((x) => !p.seeded.includes(x));
   if (!missing.length) return;
   seeding = true;
   const today = todayKey();
-  const list = [...(missing.includes("kilo") ? seedBody(p) : []), ...(missing.includes("stil") ? seedStyle() : [])];
+  const list = [...(missing.includes("kilo") ? seedBody(p) : []), ...(missing.includes("stil") ? seedStyle() : []), ...(missing.includes("hareket") ? seedMoves() : [])];
   for (const s of list) {
     if (S.standards.some((x) => x.id === s.id)) continue;
     const { id, ...rest } = s;
@@ -925,13 +933,9 @@ function viewTransform() {
     </div>
   </div>
 
-  <section class="section"><h3>Bölümler</h3>
-    <a class="glass item" href="#/body"><span style="font-size:22px">⚖️</span><div class="grow"><h2 style="margin:0;font-size:16px">Beden · Kilo planı</h2>
-      <span class="muted">${last ? fmtKg(last.kg) + " kg · " : "Tartı yok · "}${BodyGuide.phases[T.phaseIndex(p.bodyStart, t)][0]}</span></div><span class="faint">›</span></a>
-    <a class="glass item" href="#/style"><span style="font-size:22px">👔</span><div class="grow"><h2 style="margin:0;font-size:16px">Stil · Kombin ve bakım</h2>
-      <span class="muted">Bugün #${oi + 1}: ${esc(list[oi].top)}</span></div><span class="faint">›</span></a>
-    <a class="glass item" href="#/me"><span style="font-size:22px">🔔</span><div class="grow"><h2 style="margin:0;font-size:16px">Bildirim yoğunluğu</h2>
-      <span class="muted">${T.level(p.nagLevel).label}${typeof Notification !== "undefined" && Notification.permission === "granted" ? " · tarayıcı bildirimi açık" : " · tarayıcı bildirimi kapalı"}</span></div><span class="faint">›</span></a>
+  <section class="section"><h3>Bölümler</h3>${sectionTiles(t)}
+    <a class="glass item" href="#/me"><span style="font-size:20px">🔔</span><div class="grow"><strong>Bildirim yoğunluğu</strong>
+      <p class="faint">${T.level(p.nagLevel).label}${typeof Notification !== "undefined" && Notification.permission === "granted" ? " · tarayıcı bildirimi açık" : " · tarayıcı bildirimi kapalı"}</p></div><span class="faint">›</span></a>
   </section>
 
   <section class="section"><h3>O ne yapar, ne yapmaz</h3>
@@ -1165,6 +1169,7 @@ function viewStyle() {
       <span class="grow"><strong>${esc(x.top)} + ${esc(x.bottom)}</strong><br><span class="faint">${esc([x.shoes, x.place].filter(Boolean).join(" · "))}</span></span>${prev ? `<span class="tag warn">${fmtShort(prev)}</span>` : ""}</button>`;
   }).join("")}</div>` : ""}
 
+  ${ideasBlock(season)}
   <section class="section"><h3>Son 14 gün</h3><div class="glass card"><div style="display:flex;gap:4px">${strip}</div>
     <p class="faint">Kutudaki sayı giyilen kombin. Aynı sayı 14 gün içinde iki kez görünmemeli.</p></div></section>
 
@@ -1262,6 +1267,99 @@ function notifyTick() {
 setInterval(notifyTick, 60000);
 setTimeout(notifyTick, 5000);
 
+/* ---------- Beslenme, Hareket, bölüm kutuları ---------- */
+const isSession = (t) => (S.profile.dialysisDays || []).includes(dow(t));
+const saltTag = (x) => `<span class="tag ${x === "yüksek" ? "crit" : x === "orta" ? "warn" : "lav"}">tuz: ${esc(x)}</span>`;
+
+function sectionTiles(t) {
+  const bd = S.bodyDays[t] || {};
+  const last = S.weights[S.weights.length - 1];
+  const season = T.seasonOf(t), list = StyleGuide[season];
+  const oi = S.outfits[t]?.idx ?? T.suggestOutfit(season, list.length, S.outfits, t);
+  const plan = S.cat ? T.dayPlan(t, S.cat, bd, isSession(t)) : {};
+  const next = T.MEAL_SLOTS.find(([s]) => !(bd.eaten || []).includes(s));
+  const tile = (href, ico, title, sub) => `<a class="glass tile" href="${href}"><span class="ico">${ico}</span><strong>${esc(title)}</strong><span class="faint">${esc(sub)}</span></a>`;
+  return `<div class="tiles">
+    ${tile("#/body", "⚖️", "Beden", (last ? fmtKg(last.kg) + " kg" : "Tartı yok") + (bd.steps ? ` · ${bd.steps.toLocaleString("tr")} adım` : ""))}
+    ${tile("#/meals", "🍽️", next ? next[1] : "Öğünler tamam", next && plan[next[0]] ? plan[next[0]].name : `${(bd.eaten || []).length}/4 yendi`)}
+    ${tile("#/moves", "🚶", "Hareket", (bd.moves || []).length ? `${bd.moves.length} hareket yapıldı` : isSession(t) ? "Seans günü · 5 dk" : "Hafif gün · 10 dk")}
+    ${tile("#/style", "👔", `Kombin #${oi + 1}${S.outfits[t] ? " ✓" : ""}`, list[oi].top)}
+  </div>`;
+}
+
+function viewMeals() {
+  const t = todayKey();
+  if (!S.cat) return `<a class="back" href="#/transform">‹ Dönüşüm</a><div class="glass empty"><p class="muted">Katalog yükleniyor…</p></div>`;
+  const bd = S.bodyDays[t] || { eaten: [], meals: {} };
+  const eaten = bd.eaten || [];
+  const plan = T.dayPlan(t, S.cat, bd, isSession(t));
+  const kcal = Object.values(plan).reduce((a, m) => a + m.kcal, 0);
+  const prot = Object.values(plan).reduce((a, m) => a + m.protein, 0);
+  const ate = T.MEAL_SLOTS.filter(([s]) => eaten.includes(s)).reduce((a, [s]) => a + (plan[s]?.protein || 0), 0);
+  return `<a class="back" href="#/transform">‹ Dönüşüm</a>
+  <header class="head"><div><p class="eyebrow">${isSession(t) ? "Seans günü · taşınabilir seçenekler önde" : "Bugünün 4 öğünü"}</p><h1>Beslenme</h1></div></header>
+  <div class="glass card strong"><div class="stats">
+    <div class="stat"><span class="faint">Plan</span><span class="big">${kcal}</span><span class="faint">kcal</span></div>
+    <div class="stat"><span class="faint">Protein</span><span class="big" style="${prot >= T.PROTEIN_TARGET ? "color:var(--mint)" : ""}">${prot} g</span></div>
+    <div class="stat"><span class="faint">Yendi</span><span class="big">${eaten.length}/4</span></div></div>
+    <p class="faint">Yenen protein: ${ate} g / hedef ${T.PROTEIN_TARGET} g</p></div>
+  ${T.MEAL_SLOTS.map(([slot, label]) => {
+    const m = plan[slot]; if (!m) return "";
+    const done = eaten.includes(slot);
+    return `<section class="section"><div class="glass card meal ${done ? "strong" : ""}">
+      <div class="hr"><p class="eyebrow" style="color:var(--lavender)">${label}</p>${saltTag(m.salt)}</div>
+      <h2 style="font-size:21px">${esc(m.name)}</h2>
+      <ul>${m.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+      <p class="faint">~${m.kcal} kcal · ${m.protein} g protein</p>
+      <div class="row2"><button class="${done ? "ghost" : "primary"}" data-a="mealEat" data-slot="${slot}" data-id="${m.id}">${done ? "Yendi ✓" : "Yedim"}</button>
+        <button class="ghost" data-a="mealSwap" data-slot="${slot}" data-id="${m.id}">↻ Değiştir</button></div>
+      <button class="linkish" data-a="mealPick" data-slot="${slot}">${U.mealPick === slot ? "Seçenekleri kapat" : `Tüm seçenekler (${S.cat.meals[slot].length})`}</button>
+      ${U.mealPick === slot ? S.cat.meals[slot].map((o) => `<button class="glass item" style="width:100%;text-align:left" data-a="mealSet" data-slot="${slot}" data-id="${o.id}">
+        <span class="grow"><strong style="${o.id === m.id ? "color:var(--mint)" : ""}">${esc(o.name)}</strong><br><span class="faint">${esc(o.items.join(" · "))}</span></span><span class="faint">${o.protein} g</span></button>`).join("") : ""}
+    </div></section>`;
+  }).join("")}
+  <section class="section"><h3>Notlar</h3><div class="glass card"><p class="muted">⚠️ ${esc(S.cat.notes?.diet || "")}</p>
+    <a class="linkish" href="#/body">Tabak kuralı ve plan → Beden</a></div>
+    <p class="faint">Katalog: ${esc(S.cat.origin)} · ${esc(S.cat.updated || "")}</p></section>`;
+}
+
+function viewMoves() {
+  const t = todayKey();
+  if (!S.cat) return `<a class="back" href="#/transform">‹ Dönüşüm</a><div class="glass empty"><p class="muted">Katalog yükleniyor…</p></div>`;
+  const bd = S.bodyDays[t] || { moves: [] };
+  const done = bd.moves || [];
+  const r = S.cat.routines.find((x) => x.id === U.routine) || S.cat.routines.find((x) => x.id === (isSession(t) ? "r_session" : "r_light")) || S.cat.routines[0];
+  const moves = r.moves.map((id) => S.cat.moves.find((m) => m.id === id)).filter(Boolean);
+  const std = S.standards.find((x) => x.metric === "move" && !x.archived);
+  const finished = std && T.kept(S.sidx, std.id, t) === true;
+  return `<a class="back" href="#/transform">‹ Dönüşüm</a>
+  <header class="head"><div><p class="eyebrow">${isSession(t) ? "Seans günü · sadece oturarak" : "Yormayan vücut ağırlığı rutini"}</p><h1>Hareket</h1></div></header>
+  ${bd.steps ? `<div class="glass card"><div class="hr"><span class="big">${bd.steps.toLocaleString("tr")}</span><span class="faint">adım (telefondan)</span></div>${bar(bd.steps / (S.profile.stepGoal || 6000))}</div>` : ""}
+  <div class="checks" style="margin:12px 0">${S.cat.routines.map((x) => `<button class="tag ${x.id === r.id ? "mint" : ""}" data-a="routineSel" data-id="${x.id}">${esc(x.name)}</button>`).join("")}</div>
+  <div class="glass card strong"><h2>${esc(r.name)}</h2><p class="muted">${esc(r.when)}</p><p class="faint" style="color:var(--lavender)">${moves.filter((m) => done.includes(m.id)).length}/${moves.length} hareket</p>
+    ${finished ? `<span class="tag mint">Bugünün rutini tamam ✓</span>` : `<button class="primary block" data-a="routineDone" data-ids="${moves.map((m) => m.id).join(",")}">Rutini bitirdim</button>`}</div>
+  ${moves.map((m) => `<details class="glass card" style="margin-top:12px"><summary style="cursor:pointer;list-style:none" class="hr">
+      <span class="hr" style="gap:12px"><button class="seg ${done.includes(m.id) ? "on" : ""}" data-s="full" data-a="moveToggle" data-id="${m.id}" style="min-width:40px">${done.includes(m.id) ? "✓" : "○"}</button>
+      <span><strong>${esc(m.name)}</strong><br><span class="faint">${esc(m.area)} · ${esc(m.dose)}</span></span></span>
+      ${m.session ? `<span class="tag lav">seans günü uygun</span>` : isSession(t) ? `<span class="tag warn">seans günü değil</span>` : ""}</summary>
+      <ol style="margin:10px 0 0;padding-left:20px;line-height:1.6">${m.how.map((h) => `<li>${esc(h)}</li>`).join("")}</ol>
+      <p class="faint">Kolay: ${esc(m.easier)} · Zor: ${esc(m.harder)}</p></details>`).join("")}
+  <section class="section"><h3>Güvenlik</h3><div class="glass card"><p class="muted">⚠️ ${esc(S.cat.notes?.moves || "")}</p>
+    <p class="faint">İlham: Mark Lauren, You Are Your Own Gym — ekipmansız vücut ağırlığı çalışması. Hareketler bu ilkeyle en hafif sürümlerinden seçildi; kitaptaki programın kendisi değil.</p></div></section>`;
+}
+
+function ideasBlock(season) {
+  const ideas = (S.cat?.outfits || []).filter((x) => x.season === season);
+  if (!ideas.length) return "";
+  const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return "kaynak"; } };
+  return `<section class="section"><h3>Yeni öneriler · internetten</h3><p class="faint">${esc(S.cat.notes?.outfits || "")}</p>
+    ${ideas.map((x) => `<div class="glass card"><h2>${esc(x.name)}</h2>
+      ${[["Üst", x.top], ["Alt", x.bottom], ["Ayakkabı", x.shoes], ["Ek", x.outer]].filter(([, v]) => v).map(([l, v]) => `<div class="hr" style="justify-content:flex-start"><span class="faint" style="width:80px;color:var(--lavender)">${l.toLocaleUpperCase("tr")}</span><span>${esc(v)}</span></div>`).join("")}
+      <p class="muted">${esc(x.why)}</p>
+      ${x.buy.length ? `<div class="checks">${x.buy.map((b) => `<span class="tag warn">Alınacak: ${esc(b)}</span>`).join("")}</div>` : ""}
+      ${x.source ? `<a class="linkish" href="${esc(x.source)}" target="_blank" rel="noopener">Kaynak: ${esc(host(x.source))}</a>` : ""}</div>`).join("")}</section>`;
+}
+
 /* ---------- Yönlendirme ---------- */
 const parts = () => location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 
@@ -1297,6 +1395,8 @@ function render() {
     case "body": active = "transform"; body = viewBody(); break;
     case "idle": active = "transform"; body = viewIdle(); break;
     case "style": active = "transform"; body = viewStyle(); break;
+    case "meals": active = "transform"; body = viewMeals(); break;
+    case "moves": active = "transform"; body = viewMoves(); break;
     case "me": active = "me"; body = viewMe(); break;
     default: body = viewToday();
   }
@@ -1384,6 +1484,29 @@ const A = {
     await setDoc(ref, { standardId: id, date: d, kept: v, at: serverTimestamp() });
     toast(v ? (S.profile.futureSelf ? `+1 oy: ${S.profile.futureSelf}` : "Yapıldı") : "Dürüst kayıt. Yarın yeniden.");
   },
+  mealEat: async (el) => {
+    const bd = bodyDay(), slot = el.dataset.slot;
+    if (bd.eaten.includes(slot)) bd.eaten = bd.eaten.filter((x) => x !== slot);
+    else { bd.eaten.push(slot); bd.meals[slot] = el.dataset.id; }
+    await saveBodyDay(bd);
+    const s = S.standards.find((x) => x.metric === "meals" && !x.archived);
+    if (s && bd.eaten.length >= 4) { await setDoc(doc(colRef("standardLogs"), `${s.id}_${todayKey()}`), { standardId: s.id, date: todayKey(), kept: true, at: serverTimestamp() }); toast("4 öğün plandan. +1 oy"); }
+  },
+  mealSet: (el) => { const bd = bodyDay(); bd.meals[el.dataset.slot] = el.dataset.id; U.mealPick = null; return saveBodyDay(bd); },
+  mealSwap: (el) => {
+    const list = S.cat.meals[el.dataset.slot], i = list.findIndex((m) => m.id === el.dataset.id);
+    const bd = bodyDay(); bd.meals[el.dataset.slot] = list[(i + 1) % list.length].id; return saveBodyDay(bd);
+  },
+  mealPick: (el) => { U.mealPick = U.mealPick === el.dataset.slot ? null : el.dataset.slot; render(); },
+  moveToggle: (el) => { const bd = bodyDay(), id = el.dataset.id; bd.moves = bd.moves.includes(id) ? bd.moves.filter((x) => x !== id) : [...bd.moves, id]; return saveBodyDay(bd); },
+  routineSel: (el) => { U.routine = el.dataset.id; render(); },
+  routineDone: async (el) => {
+    const bd = bodyDay(); bd.moves = [...new Set([...bd.moves, ...el.dataset.ids.split(",")])];
+    await saveBodyDay(bd);
+    const s = S.standards.find((x) => x.metric === "move" && !x.archived);
+    if (s) await setDoc(doc(colRef("standardLogs"), `${s.id}_${todayKey()}`), { standardId: s.id, date: todayKey(), kept: true, at: serverTimestamp() });
+    toast("Hareket yapıldı. +1 oy");
+  },
   futureEdit: () => { U.futureEdit = !U.futureEdit; render(); },
   area: (el) => { U.area = el.dataset.k || null; render(); },
   sugg: async (el) => {
@@ -1454,8 +1577,8 @@ const A = {
 
 function bodyDay() {
   const t = todayKey();
-  const b = S.bodyDays[t] || { idle: [], snackKcal: 0, offPlan: 0, treat: false };
-  return { idle: [...b.idle], snackKcal: b.snackKcal, offPlan: b.offPlan, treat: b.treat };
+  const b = S.bodyDays[t] || { idle: [], snackKcal: 0, offPlan: 0, treat: false, meals: {}, eaten: [], moves: [], steps: 0 };
+  return { idle: [...b.idle], snackKcal: b.snackKcal, offPlan: b.offPlan, treat: b.treat, meals: { ...(b.meals || {}) }, eaten: [...(b.eaten || [])], moves: [...(b.moves || [])], steps: b.steps || 0 };
 }
 const saveBodyDay = (bd) => setDoc(doc(colRef("bodyDays"), todayKey()), bd);
 

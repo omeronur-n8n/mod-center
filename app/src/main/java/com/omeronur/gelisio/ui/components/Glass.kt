@@ -217,7 +217,7 @@ fun PrimaryButton(
             .padding(horizontal = 22.dp, vertical = 15.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val fg = if (enabled) G.bgBottom else G.textTertiary
+        val fg = if (enabled) G.onAccent else G.textTertiary
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (icon != null) {
                 GIcon(icon, size = 16.sp, color = fg)
@@ -285,7 +285,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifie
         (if (selected) m.clip(shape).background(G.accentH) else m.glass(shape)).padding(horizontal = 14.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val fg = if (selected) G.bgBottom else G.text
+        val fg = if (selected) G.onAccent else G.text
         if (icon != null) {
             GIcon(icon, size = 13.sp, color = fg)
             Spacer(Modifier.width(7.dp))
@@ -386,7 +386,7 @@ fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, subt
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = G.bgBottom,
+                checkedThumbColor = G.onAccent,
                 checkedTrackColor = G.mint,
                 checkedBorderColor = Color.Transparent,
                 uncheckedThumbColor = G.textSecondary,

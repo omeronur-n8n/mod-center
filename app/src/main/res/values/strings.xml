@@ -2,4 +2,7 @@
 <resources>
     <string name="app_name">Gelisio</string>
     <string name="widget_desc">Bugün o kişi miydin? Skor, kalan işler ve tek dokunuşla işaretleme.</string>
+    <string name="widget_meals_desc">Sıradaki öğün: ne yiyeceğin, protein ve tek dokunuşla Yedim.</string>
+    <string name="widget_steps_desc">Bugünkü adım, hedef ve yormayan hareket rutini.</string>
+    <string name="widget_style_desc">Günün kombini ve tek dokunuşla Giydim.</string>
 </resources>

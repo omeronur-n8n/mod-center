@@ -152,7 +152,7 @@ fun HabitDetailScreen(habitId: String) {
                             contentAlignment = Alignment.Center,
                         ) {
                             Text("${date.dayOfMonth}", style = MaterialTheme.typography.labelSmall,
-                                color = if (c == Cell.FULL || c == Cell.MISS || c == Cell.MISS_TWICE) G.bgBottom else G.textTertiary)
+                                color = if (c == Cell.FULL) G.onAccent else if (c == Cell.MISS || c == Cell.MISS_TWICE) G.bgBottom else G.textTertiary)
                         }
                     }
                 }

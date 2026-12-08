@@ -152,6 +152,8 @@ object Notifier {
         }
         val days = JSONObject()
         val outfit = JSONObject()
+        val outfitX = JSONObject()
+        val meals = JSONObject()
         for (o in 0..1) {
             val d = today.plusDays(o.toLong())
             days.put(d.toString(), dayItems(d))
@@ -159,16 +161,30 @@ object Notifier {
             val list = StyleGuide.list(season)
             val worn = Store.outfits.value[d]
             val idx = worn?.idx ?: suggestOutfit(season, list.size, Store.outfits.value, d)
-            list.getOrNull(idx)?.let { outfit.put(d.toString(), "#${idx + 1} ${it.top} + ${it.bottom} · ${it.shoes}") }
+            list.getOrNull(idx)?.let {
+                outfit.put(d.toString(), "#${idx + 1} ${it.top} + ${it.bottom} · ${it.shoes}")
+                outfitX.put(d.toString(), JSONObject().put("season", season).put("idx", idx).put("top", it.top).put("bottom", it.bottom).put("shoes", it.shoes))
+            }
+            val dp = com.omeronur.gelisio.data.dayPlan(d, com.omeronur.gelisio.data.Catalog.data.value, Store.bodyDays.value[d], d.dayOfWeek.value in p.dialysisDays)
+            val arr = JSONArray()
+            com.omeronur.gelisio.data.MEAL_SLOTS.forEach { (slot, label) ->
+                dp[slot]?.let { m ->
+                    arr.put(JSONObject().put("slot", slot).put("label", label).put("id", m.id).put("name", m.name)
+                        .put("items", JSONArray(m.items)).put("kcal", m.kcal).put("protein", m.protein))
+                }
+            }
+            meals.put(d.toString(), arr)
         }
         return JSONObject()
-            .put("blocks", blocks).put("days", days).put("outfit", outfit)
+            .put("blocks", blocks).put("days", days).put("outfit", outfit).put("outfitX", outfitX).put("meals", meals)
             .put("budget", p.notifBudget).put("quietStart", p.quietStart).put("quietEnd", p.quietEnd)
             .put("evening", p.eveningTime).put("sunday", p.sundayPlanning)
             .put("level", p.nagLevel).put("sticky", p.sticky).put("wake", p.wakeTime)
             .put("future", p.futureSelf).put("dialysis", JSONArray(p.dialysisDays))
             .put("idleTimes", JSONArray(p.idleTimes))
     }
+
+    fun planJson(ctx: Context): JSONObject? = plan(ctx)
 
     private fun plan(ctx: Context): JSONObject? =
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("plan", null)?.let { runCatching { JSONObject(it) }.getOrNull() }
@@ -374,7 +390,7 @@ object Notifier {
         val text = if (next == null) "Yarın aynı kişi ol." else "Sıradaki: ${listOf(next.time, next.name).filter { it.isNotBlank() }.joinToString(" · ")}"
         val n = NotificationCompat.Builder(ctx, CH_STICKY)
             .setSmallIcon(R.drawable.ic_stat_gelisio)
-            .setColor(0xFF7CF5D2.toInt())
+            .setColor(0xFFE5425E.toInt())
             .setContentTitle(title)
             .setContentText(text)
             .setOngoing(true)
@@ -408,7 +424,7 @@ object Notifier {
     private fun base(ctx: Context, ch: String, title: String, text: String) =
         NotificationCompat.Builder(ctx, ch)
             .setSmallIcon(R.drawable.ic_stat_gelisio)
-            .setColor(0xFF7CF5D2.toInt())
+            .setColor(0xFFE5425E.toInt())
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -418,6 +434,7 @@ object Notifier {
 
     fun handleAlarm(ctx: Context, intent: Intent, done: () -> Unit) {
         ensureChannels(ctx)
+        com.omeronur.gelisio.steps.Steps.read(ctx) // her alarmda adımları güncelle (arka planda)
         val type = intent.getStringExtra("type") ?: return done()
         val id = intent.getStringExtra("id").orEmpty()
         val date = intent.getStringExtra("date")?.let { LocalDate.parse(it) } ?: LocalDate.now()

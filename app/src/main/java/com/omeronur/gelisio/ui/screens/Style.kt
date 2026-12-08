@@ -125,6 +125,38 @@ fun StyleScreen() {
             }
         }
 
+        val cat by com.omeronur.gelisio.data.Catalog.data.collectAsState()
+        val ideas = cat.outfits.filter { it.season == season }
+        if (ideas.isNotEmpty()) {
+            SectionTitle("Yeni öneriler · internetten")
+            Text(cat.notes["outfits"].orEmpty(), style = MaterialTheme.typography.bodySmall)
+            val uri = androidx.compose.ui.platform.LocalUriHandler.current
+            ideas.forEach { x ->
+                GlassCard(padding = 16.dp) {
+                    Text(x.name, style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(6.dp))
+                    listOf("Üst" to x.top, "Alt" to x.bottom, "Ayakkabı" to x.shoes, "Ek" to x.outer).filter { it.second.isNotBlank() }.forEach { (l, v) ->
+                        Row(Modifier.padding(vertical = 3.dp)) {
+                            Text(l.uppercase(com.omeronur.gelisio.ui.components.TR), Modifier.width(78.dp).padding(top = 2.dp), style = MaterialTheme.typography.labelSmall, color = G.lavender)
+                            Text(v, style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(x.why, style = MaterialTheme.typography.bodySmall)
+                    if (x.buy.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { x.buy.forEach { Tag("Alınacak: $it", G.warning) } }
+                    }
+                    if (x.source.isNotBlank()) {
+                        com.omeronur.gelisio.ui.components.TextAction(
+                            "Kaynak: " + (runCatching { java.net.URI(x.source).host.removePrefix("www.") }.getOrNull() ?: "bağlantı"),
+                            { runCatching { uri.openUri(x.source) } }, color = G.textSecondary,
+                        )
+                    }
+                }
+            }
+        }
+
         SectionTitle("Son 14 gün")
         GlassCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -201,7 +233,7 @@ fun StyleScreen() {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(24.dp).clip(CircleShape).background(if (done) G.mint else Color(0x14FFFFFF)), contentAlignment = Alignment.Center) {
-                        if (done) GIcon(GelisioIcons.check, size = 11.sp, color = G.bgBottom)
+                        if (done) GIcon(GelisioIcons.check, size = 11.sp, color = G.onAccent)
                     }
                     Spacer(Modifier.width(12.dp))
                     Text(item.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, color = if (done) G.textTertiary else G.text)

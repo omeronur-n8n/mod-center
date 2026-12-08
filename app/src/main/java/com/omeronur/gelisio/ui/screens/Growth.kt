@@ -453,7 +453,7 @@ fun ProjectDetailScreen(projectId: String) {
         AlertDialog(
             onDismissRequest = { practiceOpen = false },
             shape = RoundedCornerShape(28.dp),
-            containerColor = Color(0xFF161B28),
+            containerColor = Color(0xFF1E0A11),
             title = { Text("Bugünkü pratik", style = MaterialTheme.typography.titleLarge) },
             text = { Stepper("$mins dk", { mins = (mins - 5).coerceAtLeast(5) }, { mins = (mins + 5).coerceAtMost(600) }) },
             confirmButton = {

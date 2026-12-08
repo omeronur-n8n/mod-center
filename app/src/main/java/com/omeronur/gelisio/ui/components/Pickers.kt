@@ -49,7 +49,7 @@ fun LocalDate.trLong(): String = format(DateTimeFormatter.ofPattern("d MMMM EEEE
 fun LocalDate.trShort(): String = format(DateTimeFormatter.ofPattern("d MMM", TR))
 
 private val dialogShape = RoundedCornerShape(28.dp)
-private val dialogColor = Color(0xFF161B28)
+private val dialogColor = Color(0xFF1E0A11)
 
 /** Saat seçici alanı: "HH:mm" metni tutar, dokununca 24 saatlik seçici açılır. */
 @Composable
@@ -92,7 +92,7 @@ fun TimeField(label: String, value: String, onChange: (String) -> Unit, modifier
                         timeSelectorUnselectedContainerColor = Color(0x14FFFFFF),
                         timeSelectorSelectedContentColor = G.text,
                         timeSelectorUnselectedContentColor = G.textSecondary,
-                        clockDialSelectedContentColor = G.bgBottom,
+                        clockDialSelectedContentColor = G.onAccent,
                         clockDialUnselectedContentColor = G.text,
                     ),
                 )
@@ -136,7 +136,7 @@ fun DateField(label: String, value: LocalDate?, onChange: (LocalDate?) -> Unit, 
                 colors = DatePickerDefaults.colors(
                     containerColor = dialogColor,
                     selectedDayContainerColor = G.mint,
-                    selectedDayContentColor = G.bgBottom,
+                    selectedDayContentColor = G.onAccent,
                     todayDateBorderColor = G.lavender,
                     todayContentColor = G.lavender,
                 ),

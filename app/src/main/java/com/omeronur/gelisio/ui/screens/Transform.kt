@@ -158,19 +158,22 @@ fun TransformTab() {
         }
 
         SectionTitle("Bölümler")
+        val last = weights.lastOrNull()
+        val season = seasonOf(today)
+        val list = StyleGuide.list(season)
+        val idx = outfits[today]?.idx ?: suggestOutfit(season, list.size, outfits, today)
+        val bodyDays by Store.bodyDays.collectAsState()
+        val bdT = bodyDays[today]
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionTile(GelisioIcons.scale, "Beden", (if (last != null) "%.1f kg".format(last.kg).replace('.', ',') else "Tartı yok") + " · " + phaseOf(profile.bodyStart, today).label.substringAfter("· "), Modifier.weight(1f)) { Nav.push(Screen.Body) }
+            SectionTile(GelisioIcons.utensils, "Beslenme", "${bdT?.eaten?.size ?: 0}/4 öğün yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val stepsNow by com.omeronur.gelisio.steps.Steps.today.collectAsState()
+            SectionTile(GelisioIcons.walk, "Hareket", (if (stepsNow > 0) "${"%,d".format(stepsNow).replace(',', '.')} adım · " else "") + if ((bdT?.moves?.size ?: 0) > 0) "rutin ✓" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }
+            SectionTile(GelisioIcons.shirt, "Stil", "Kombin #${idx + 1}" + if (outfits[today] != null) " ✓" else "", Modifier.weight(1f)) { Nav.push(Screen.Style) }
+        }
         GlassCard(padding = 10.dp) {
-            val last = weights.lastOrNull()
-            NavRow(
-                GelisioIcons.scale, "Beden · Kilo planı",
-                (if (last != null) "%.1f kg · ".format(last.kg).replace('.', ',') else "Tartı yok · ") + phaseOf(profile.bodyStart, today).label,
-                onClick = { Nav.push(Screen.Body) },
-            )
-            Divider()
-            val season = seasonOf(today)
-            val list = StyleGuide.list(season)
-            val idx = outfits[today]?.idx ?: suggestOutfit(season, list.size, outfits, today)
-            NavRow(GelisioIcons.shirt, "Stil · Kombin ve bakım", "Bugün #${idx + 1}: ${list[idx].top}", onClick = { Nav.push(Screen.Style) })
-            Divider()
             NavRow(GelisioIcons.bellRing, "Bildirim yoğunluğu", levelLabel(profile.nagLevel) + if (profile.sticky) " · sabit bildirim açık" else "", onClick = { Nav.push(Screen.Notifications) })
         }
         WidgetCard()
@@ -206,13 +209,23 @@ fun TransformTab() {
 }
 
 @Composable
+fun SectionTile(icon: Char, title: String, sub: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    GlassCard(modifier, onClick = onClick, padding = 14.dp) {
+        IconBadge(icon, G.mint, size = 36.dp)
+        Spacer(Modifier.height(12.dp))
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        Text(sub, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
 private fun FutureSelfDialog(initial: String, initialWhy: String, onDismiss: () -> Unit) {
     var v by remember { mutableStateOf(initial) }
     var why by remember { mutableStateOf(initialWhy) }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),
-        containerColor = Color(0xFF161B28),
+        containerColor = Color(0xFF1E0A11),
         title = { Text("Olmak istediğim kişi", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -243,7 +256,7 @@ private fun WidgetCard() {
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text("Ana ekrana koy", style = MaterialTheme.typography.titleSmall)
-                Text("Widget her telefonu açışında skoru ve kalan işi gösterir; tek dokunuşla işaretlersin.", style = MaterialTheme.typography.bodySmall)
+                Text("4 widget var: Bugün, Beslenme, Adım ve Kombin. Her biri kendi bölümünü gösterir, tek dokunuşla işaretlersin.", style = MaterialTheme.typography.bodySmall)
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -290,7 +303,7 @@ fun StandardRow(s: Standard, sidx: StdIndex, date: LocalDate, showChain: Boolean
     ) {
         val m = Modifier.size(30.dp).clip(CircleShape)
         when {
-            k == true -> Box(m.background(G.accent), contentAlignment = Alignment.Center) { GIcon(GelisioIcons.check, size = 13.sp, color = G.bgBottom) }
+            k == true -> Box(m.background(G.accent), contentAlignment = Alignment.Center) { GIcon(GelisioIcons.check, size = 13.sp, color = G.onAccent) }
             k == false -> Box(m.background(G.critical.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) { GIcon(GelisioIcons.close, size = 13.sp, color = G.critical) }
             !dueToday -> Box(m.background(Color(0x08FFFFFF)), contentAlignment = Alignment.Center) { GIcon(GelisioIcons.clock, size = 12.sp, color = G.textTertiary) }
             s.isDont -> Box(m.background(Color(0x14FFFFFF)), contentAlignment = Alignment.Center) { GIcon(GelisioIcons.ban, size = 13.sp, color = G.textSecondary) }

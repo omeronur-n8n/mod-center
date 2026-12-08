@@ -138,6 +138,8 @@ class ScreensTest {
         Store.weights.value = listOf(82.0, 81.6, 81.5, 80.9, 80.6, 80.1, 79.8).mapIndexed { i, kg -> WeightEntry(start.plusDays(i * 4L), kg, "Seans sonrası") }
         Store.outfits.value = (0..10).associate { i -> today.minusDays(i + 1L) to OutfitLog(today.minusDays(i + 1L), "winter", (i * 2) % 6) }
         Store.bodyDays.value = mapOf(today to BodyDay(today, listOf(IdleEvent("15:40", "Can sıkıntısı", "geçti")), snackKcal = 150, offPlan = 1))
+        com.omeronur.gelisio.data.Catalog.data.value = com.omeronur.gelisio.data.Catalog.parse(java.io.File("src/main/assets/catalog.json").readText(), "test")
+        Store.bodyDays.value = mapOf(today to BodyDay(today, listOf(IdleEvent("15:40", "Can sıkıntısı", "geçti")), snackKcal = 150, offPlan = 1, eaten = setOf("breakfast"), moves = setOf("m1", "m2")))
         Store.loaded.value = true
     }
 
@@ -160,6 +162,8 @@ class ScreensTest {
     @Test fun t3_focus() = tab(3)
     @Test fun t4_growth() = tab(4)
     @Test fun t5_me() = tab(5)
+    @Test fun s_nutrition() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.NutritionScreen() } }
+    @Test fun s_moves() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.MovesScreen() } }
     @Test fun s_body() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.BodyScreen() } }
     @Test fun s_style() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.StyleScreen() } }
     @Test fun s_idle() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.IdleScreen() } }

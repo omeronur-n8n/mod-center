@@ -122,3 +122,38 @@ export const LEVELS = {
   brutal: { label: "Acımasız", interval: 30, repeats: 8, sweeps: ["10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "21:30", "22:45"] },
 };
 export const level = (k) => LEVELS[k] || LEVELS.brutal;
+
+export const MEAL_SLOTS = [["breakfast", "Kahvaltı"], ["lunch", "Öğle"], ["snack", "Ara öğün"], ["dinner", "Akşam"]];
+export const PROTEIN_TARGET = 130;
+const MIN_P = { breakfast: 30, lunch: 35, snack: 12, dinner: 35 };
+const epochDay = (d) => Math.round((Date.UTC(...d.split("-").map((x, i) => (i === 1 ? x - 1 : +x)))) / 86400000);
+
+/** Android'deki dayPlan ile aynı: döngü + protein hedefi; kullanıcının seçtiğine dokunmaz. */
+export function dayPlan(date, cat, bd, session) {
+  const plan = {}, fixed = new Set();
+  const pref = (slot, list) => (session && (slot === "breakfast" || slot === "snack") ? (list.filter((m) => m.tags.includes("seans")).length ? list.filter((m) => m.tags.includes("seans")) : list) : list);
+  MEAL_SLOTS.forEach(([slot], off) => {
+    const list = cat?.meals?.[slot] || [];
+    if (!list.length) return;
+    const picked = bd?.meals?.[slot] && list.find((m) => m.id === bd.meals[slot]);
+    if (picked) { plan[slot] = picked; fixed.add(slot); return; }
+    let pool = list.filter((m) => m.protein >= (MIN_P[slot] || 0));
+    if (!pool.length) pool = list;
+    pool = pref(slot, pool);
+    plan[slot] = pool[(epochDay(date) + off * 3) % pool.length];
+  });
+  for (let g = 0; g < 4; g++) {
+    const sum = Object.values(plan).reduce((a, m) => a + m.protein, 0);
+    if (sum >= PROTEIN_TARGET) break;
+    let best = null;
+    Object.keys(plan).filter((s) => !fixed.has(s)).forEach((slot) => {
+      const opts = pref(slot, cat.meals[slot]);
+      const top = opts.reduce((a, b) => (b.protein > a.protein ? b : a));
+      const gain = top.protein - plan[slot].protein;
+      if (gain > 0 && (!best || gain > best[2])) best = [slot, top, gain];
+    });
+    if (!best) break;
+    plan[best[0]] = best[1]; fixed.add(best[0]);
+  }
+  return plan;
+}

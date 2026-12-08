@@ -52,7 +52,20 @@ Cihaz üzerinde AlarmManager ile; sunucu yok. Üç yoğunluk (varsayılan **Acı
 Bildirim düğmeleri: Yaptım / Yapamadım / 15 dk (alışkanlıkta Tam / 2 dk / 15 dk). İşaretlenen iş bir daha dürtülmez.
 Sessiz saatlere her modda uyulur. Uygulama kapalıyken durum Firestore yerel önbelleğinden okunur.
 
+### Beslenme, Hareket, kombin önerileri
+`content/catalog.json` içerik kataloğudur: öğün seçenekleri (4 öğün, protein hedefli günlük plan, tuz etiketi),
+yormayan vücut ağırlığı hareketleri ve rutinler, internetten derlenen kombin önerileri. Uygulama ve PC sürümü bu dosyayı
+GitHub'dan çeker; dosya güncellenince yeni APK gerekmez. Bağlantı yoksa önbellek, o da yoksa uygulamadaki kopya kullanılır
+(`app/src/main/assets/catalog.json`, `web/catalog.json` — kaynakla aynı tutulmalı).
+
+### Adım sayar
+Telefonun adım sensörü (izin: Fiziksel aktivite). Uygulama açılınca, her bildirim alarmında ve widget'taki Yenile ile okunur;
+günlük toplam `bodyDays/{tarih}.steps` alanına yazılır, hedefe ulaşınca adım standardı işaretlenir.
+
 ## Widget
+Dört ayrı widget: **Bugün** (skor ve kalan işler), **Beslenme** (sıradaki öğün + Yedim), **Adım ve hareket** (adım, hedef, rutin),
+**Kombin** (günün kombini + Giydim).
+
 "Gelisio · Bugün" (yeniden boyutlanır): o kişi skoru, ilerleme çubuğu, kalan işler, tek dokunuşla işaretleme.
 Küçük boyutta sadece skor ve sıradaki iş. Sabit bildirimle aynı veriyi kullanır.
 

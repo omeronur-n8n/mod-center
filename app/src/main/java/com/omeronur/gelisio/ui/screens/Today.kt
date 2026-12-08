@@ -162,23 +162,24 @@ fun TodayTab() {
             }
         }
 
-        // Beden ve stil kısayolları
+        // Beden, beslenme, hareket, stil kısayolları
+        val cat by com.omeronur.gelisio.data.Catalog.data.collectAsState()
+        val bodyDays by Store.bodyDays.collectAsState()
+        val bdT = bodyDays[today]
+        val sessionDay = today.dayOfWeek.value in profile.dialysisDays
+        val nextSlot = com.omeronur.gelisio.data.MEAL_SLOTS.firstOrNull { it.first !in (bdT?.eaten ?: emptySet()) }
+        val nextMeal = nextSlot?.let { com.omeronur.gelisio.data.mealFor(it.first, today, cat, bdT, sessionDay) }
+        val season = com.omeronur.gelisio.data.seasonOf(today)
+        val list = com.omeronur.gelisio.data.StyleGuide.list(season)
+        val oi = outfits[today]?.idx ?: com.omeronur.gelisio.data.suggestOutfit(season, list.size, outfits, today)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlassCard(Modifier.weight(1f), onClick = { Nav.push(Screen.Idle) }, padding = 14.dp) {
-                IconBadge(GelisioIcons.utensils, G.warning, size = 34.dp)
-                Spacer(Modifier.height(10.dp))
-                Text("Boşta kaldım", style = MaterialTheme.typography.titleSmall)
-                Text("Su + 10 dk kalk", style = MaterialTheme.typography.bodySmall)
-            }
-            val season = com.omeronur.gelisio.data.seasonOf(today)
-            val list = com.omeronur.gelisio.data.StyleGuide.list(season)
-            val oi = outfits[today]?.idx ?: com.omeronur.gelisio.data.suggestOutfit(season, list.size, outfits, today)
-            GlassCard(Modifier.weight(1f), onClick = { Nav.push(Screen.Style) }, padding = 14.dp) {
-                IconBadge(GelisioIcons.shirt, G.lavender, size = 34.dp)
-                Spacer(Modifier.height(10.dp))
-                Text(if (outfits[today] != null) "Kombin #${oi + 1} ✓" else "Kombin #${oi + 1}", style = MaterialTheme.typography.titleSmall)
-                Text(list.getOrNull(oi)?.top ?: "", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
+            SectionTile(GelisioIcons.utensils, nextSlot?.second ?: "Öğünler tamam", nextMeal?.name ?: "4/4 yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
+            val stepsNow by com.omeronur.gelisio.steps.Steps.today.collectAsState()
+            SectionTile(GelisioIcons.walk, "Hareket", (if (stepsNow > 0) "${"%,d".format(stepsNow).replace(',', '.')} adım · " else "") + if ((bdT?.moves?.size ?: 0) > 0) "rutin ✓" else if (sessionDay) "seans günü" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionTile(GelisioIcons.bolt, "Boşta kaldım", "Su + 10 dk kalk", Modifier.weight(1f)) { Nav.push(Screen.Idle) }
+            SectionTile(GelisioIcons.shirt, "Kombin #${oi + 1}" + if (outfits[today] != null) " ✓" else "", list.getOrNull(oi)?.top ?: "", Modifier.weight(1f)) { Nav.push(Screen.Style) }
         }
 
         // Sıradaki derin blok
@@ -371,7 +372,7 @@ fun StatusDot(st: LogStatus?, size: androidx.compose.ui.unit.Dp = 30.dp) {
     val m = Modifier.size(size).clip(CircleShape)
     when (st) {
         LogStatus.FULL -> Box(m.background(G.accent), contentAlignment = Alignment.Center) {
-            GIcon(GelisioIcons.check, size = (size.value * 0.45f).sp, color = G.bgBottom)
+            GIcon(GelisioIcons.check, size = (size.value * 0.45f).sp, color = G.onAccent)
         }
         LogStatus.MIN -> Box(m.background(G.mint.copy(alpha = 0.28f)), contentAlignment = Alignment.Center) {
             Text("2'", style = MaterialTheme.typography.labelSmall, color = G.mint)

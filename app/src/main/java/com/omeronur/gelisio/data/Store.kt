@@ -96,7 +96,13 @@ object Store {
                 val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
                 @Suppress("UNCHECKED_CAST")
                 val idle = (d.get("idle") as? List<Map<String, Any?>>).orEmpty().map { m -> IdleEvent(m.s("time"), m.s("feel"), m.s("choice")) }
-                date to BodyDay(date, idle, d.int("snackKcal"), d.int("offPlan"), d.getBoolean("treat") ?: false)
+                @Suppress("UNCHECKED_CAST")
+                val meals = (d.get("meals") as? Map<String, Any?>).orEmpty().mapValues { (_, v) -> v as? String ?: "" }.filterValues { v -> v.isNotBlank() }
+                @Suppress("UNCHECKED_CAST")
+                val eaten = (d.get("eaten") as? List<String>).orEmpty().toSet()
+                @Suppress("UNCHECKED_CAST")
+                val moves = (d.get("moves") as? List<String>).orEmpty().toSet()
+                date to BodyDay(date, idle, d.int("snackKcal"), d.int("offPlan"), d.getBoolean("treat") ?: false, meals, eaten, moves, d.int("steps"))
             }.toMap()
         }
         listen("outfits") {
@@ -354,11 +360,12 @@ object Store {
     fun seedIfNeeded() {
         val p = profile.value
         if (!loaded.value) return
-        val missing = listOf("kilo", "stil").filter { it !in p.seeded }
+        val missing = listOf("kilo", "stil", "hareket").filter { it !in p.seeded }
         if (missing.isEmpty()) return
         val today = LocalDate.now()
         if ("kilo" in missing) Seeds.body(p).forEach { saveStandard(it.copy(createdAt = today)) }
         if ("stil" in missing) Seeds.style().forEach { saveStandard(it.copy(createdAt = today)) }
+        if ("hareket" in missing) Seeds.moves().forEach { saveStandard(it.copy(createdAt = today)) }
         // Israrcı mod: akşam standartları susmasın diye sessiz saat başlangıcı 23:30'a alınır (bir kez).
         val quiet = if (p.quietStart == "22:00") "23:30" else p.quietStart
         saveProfile(p.copy(seeded = (p.seeded + missing).distinct(), quietStart = quiet, bodyStart = p.bodyStart ?: today))
@@ -376,7 +383,9 @@ object Store {
             mapOf(
                 "idle" to b.idle.map { mapOf("time" to it.time, "feel" to it.feel, "choice" to it.choice) },
                 "snackKcal" to b.snackKcal, "offPlan" to b.offPlan, "treat" to b.treat,
+                "meals" to b.meals, "eaten" to b.eaten.toList(), "moves" to b.moves.toList(),
             ),
+            SetOptions.merge(), // adım alanı (steps) sadece adım sayarından yazılır, ezilmesin
         )
     }
 

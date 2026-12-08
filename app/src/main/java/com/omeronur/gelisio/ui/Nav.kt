@@ -58,6 +58,8 @@ sealed interface Screen {
     data object Body : Screen
     data object Idle : Screen
     data object Style : Screen
+    data object Nutrition : Screen
+    data object Moves : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */

@@ -228,3 +228,10 @@ export const suggestions = [
   ["20 sayfa okur", "mind", "do"],
   ["Şikâyet etmez; kontrol edebildiğine odaklanır", "mind", "dont"],
 ];
+
+export function seedMoves() {
+  return [
+    st("seed_m_routine", "Yormayan hareket rutini (5–10 dk)", "Seans olmayan gün hafif rutin; seans günü sadece oturarak, ekibin onayıyla.", "body", { time: "18:30", metric: "move", source: "hareket", order: 11 }),
+    st("seed_m_meals", "4 öğünü plandan ye", "Kahvaltı, öğle, ara, akşam: Beslenme'deki günün seçenekleri.", "body", { time: "21:15", metric: "meals", source: "kilo", order: 12 }),
+  ];
+}

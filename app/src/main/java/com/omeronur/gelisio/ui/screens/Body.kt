@@ -368,7 +368,7 @@ private fun WeightDialog(suggest: Double, onDismiss: () -> Unit) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),
-        containerColor = Color(0xFF161B28),
+        containerColor = Color(0xFF1E0A11),
         title = { Text("Bugünün tartısı", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -408,7 +408,7 @@ private fun BodySettingsDialog(onDismiss: () -> Unit) {
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(28.dp),
-        containerColor = Color(0xFF161B28),
+        containerColor = Color(0xFF1E0A11),
         title = { Text("Beden ayarları", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {

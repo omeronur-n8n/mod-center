@@ -461,7 +461,7 @@ fun DeepBlocksScreen() {
         AlertDialog(
             onDismissRequest = { editing = null },
             shape = RoundedCornerShape(28.dp),
-            containerColor = Color(0xFF161B28),
+            containerColor = Color(0xFF1E0A11),
             title = { Text("Derin blok", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

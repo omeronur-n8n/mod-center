@@ -19,21 +19,24 @@ import com.omeronur.gelisio.R
 
 /** Gelisio tasarım tokenları (spec: Arayüz tablosu). */
 object G {
-    val bgTop = Color(0xFF1A1F2E)
-    val bgBottom = Color(0xFF07090F)
-    val mint = Color(0xFF7CF5D2)
-    val lavender = Color(0xFF8B7CFF)
+    // Premium vişne: koyu şarap zemin, vişne ana renk, gül kurusu ikincil.
+    val bgTop = Color(0xFF2A0C17)
+    val bgBottom = Color(0xFF0B0407)
+    val mint = Color(0xFFE5425E) // ana vurgu: vişne (eski adı korunur, tüm ekranlar buradan okur)
+    val lavender = Color(0xFFF4A7B9) // ikincil vurgu: gül kurusu
+    val cherryDeep = Color(0xFF9E1A3B)
     val warning = Color(0xFFFFC56B)
-    val critical = Color(0xFFFF6B81)
-    val text = Color(0xFFF2F4F8)
-    val textSecondary = Color(0x99F2F4F8)
-    val textTertiary = Color(0x59F2F4F8)
+    val critical = Color(0xFFFF8A4C)
+    val onAccent = Color(0xFFFFFFFF)
+    val text = Color(0xFFF8EEF1)
+    val textSecondary = Color(0x99F8EEF1)
+    val textTertiary = Color(0x59F8EEF1)
     val glass = Color(0x0FFFFFFF) // beyaz %6
     val glassStrong = Color(0x1AFFFFFF)
     val stroke = Color(0x1AFFFFFF) // beyaz %10
     val strokeHighlight = Color(0x40FFFFFF)
-    val accent = Brush.linearGradient(listOf(mint, lavender))
-    val accentH = Brush.horizontalGradient(listOf(mint, lavender))
+    val accent = Brush.linearGradient(listOf(mint, cherryDeep))
+    val accentH = Brush.horizontalGradient(listOf(Color(0xFFEF5470), cherryDeep))
 
     val cardRadius = 24.dp
     val buttonRadius = 16.dp
@@ -74,16 +77,16 @@ private val GelisioTypography = Typography(
 
 private val GelisioScheme = darkColorScheme(
     primary = G.mint,
-    onPrimary = G.bgBottom,
+    onPrimary = G.onAccent,
     secondary = G.lavender,
-    onSecondary = G.bgBottom,
+    onSecondary = G.onAccent,
     background = G.bgBottom,
     onBackground = G.text,
     surface = G.bgTop,
     onSurface = G.text,
-    surfaceVariant = Color(0xFF242A3B),
+    surfaceVariant = Color(0xFF3A1622),
     onSurfaceVariant = G.textSecondary,
-    surfaceContainerHigh = Color(0xFF1F2433),
+    surfaceContainerHigh = Color(0xFF2A1019),
     error = G.critical,
     onError = G.bgBottom,
     outline = G.stroke,

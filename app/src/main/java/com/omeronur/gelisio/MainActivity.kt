@@ -19,9 +19,15 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         Notifier.ensureChannels(this)
+        com.omeronur.gelisio.data.Catalog.load(applicationContext)
         Notifier.reschedule(applicationContext)
         route(intent)
         setContent { GelisioApp() }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.omeronur.gelisio.steps.Steps.read(applicationContext) { Notifier.refreshSurfaces(applicationContext) }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -38,6 +44,8 @@ class MainActivity : ComponentActivity() {
             "today" -> { Nav.stack.clear(); Nav.tab.intValue = 0 }
             "idle" -> { Nav.stack.clear(); Nav.tab.intValue = 0; Nav.push(Screen.Idle) }
             "transform" -> { Nav.stack.clear(); Nav.tab.intValue = 1 }
+            "meals" -> { Nav.stack.clear(); Nav.tab.intValue = 1; Nav.push(Screen.Nutrition) }
+            "moves" -> { Nav.stack.clear(); Nav.tab.intValue = 1; Nav.push(Screen.Moves) }
         }
         intent?.removeExtra("open")
     }

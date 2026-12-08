@@ -127,6 +127,10 @@ data class BodyDay(
     val snackKcal: Int = 0,
     val offPlan: Int = 0,
     val treat: Boolean = false,
+    val meals: Map<String, String> = emptyMap(), // öğün → seçilen seçenek (değiştirilmişse)
+    val eaten: Set<String> = emptySet(), // yenen öğünler
+    val moves: Set<String> = emptySet(), // bugün yapılan hareketler
+    val steps: Int = 0, // telefondaki adım sayarından (yalnızca Steps yazar)
 )
 
 const val SNACK_BUDGET = 200

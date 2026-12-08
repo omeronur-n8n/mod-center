@@ -291,6 +291,11 @@ object Seeds {
         Standard("seed_s_brow", "Kaş arası temizliği", "Ayda bir.", Area.STYLE, days = all, everyDays = 30, time = "10:30", source = "stil", order = 12),
     )
 
+    fun moves(): List<Standard> = listOf(
+        Standard("seed_m_routine", "Yormayan hareket rutini (5–10 dk)", "Seans olmayan gün hafif rutin; seans günü sadece oturarak, ekibin onayıyla.", Area.BODY, days = all, time = "18:30", metric = "move", source = "hareket", order = 11),
+        Standard("seed_m_meals", "4 öğünü plandan ye", "Kahvaltı, öğle, ara, akşam: Beslenme'deki günün seçenekleri.", Area.BODY, days = all, time = "21:15", metric = "meals", source = "kilo", order = 12),
+    )
+
     /** "O kişi" için hazır öneriler (kitaplardan türetilmiş ilkeler). */
     val suggestions = listOf(
         Triple("Sabah ilk 1 saat telefona bakmaz", Area.MIND, "dont"),
