@@ -489,7 +489,7 @@ object Store {
                 )
             },
             badges = (get("badges") as? Map<String, String>).orEmpty(),
-            avatar = map("avatar").let { a -> if (a.isEmpty()) AvatarCfg() else AvatarCfg(a.s("skin", "#E8BFA3"), a.s("hair", "#3B2A22"), a.b("glasses", true), a.b("beard", true)) },
+            avatar = map("avatar").let { a -> if (a.isEmpty()) AvatarCfg() else AvatarCfg(a.s("skin", "#E6BC9E"), a.s("hair", "#241A16"), a.b("glasses", true), a.b("beard", true)) },
         )
     }
 

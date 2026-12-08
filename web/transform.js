@@ -185,8 +185,14 @@ export function langStreak(logs, lang, today) {
 const CLOTH = [["koyu yeşil", "#2F3B2B"], ["haki", "#5E6544"], ["zeytin", "#55603A"], ["yeşil", "#3E5A3A"], ["bordo", "#6A1C2C"], ["lacivert", "#1E2A47"], ["siyah", "#1A1A1D"], ["beyaz", "#ECEAE6"],
   ["açık mavi", "#A9C8E6"], ["mavi", "#3B5B8A"], ["antrasit", "#3A3D42"], ["gri", "#6E7075"], ["pembe", "#E6A2B2"], ["lila", "#B6A3D6"], ["sarı", "#E2C25B"], ["ekru", "#E7DEC8"], ["krem", "#E7DEC8"], ["kahverengi", "#5B3A29"], ["kot", "#3D5A80"]];
 const cloth = (t, fb = "#3A3D42") => (CLOTH.find(([k]) => t.toLocaleLowerCase("tr").includes(k)) || [0, fb])[1];
+/* 3D (Memoji tarzı) avatar: hacim gradyanlarla verilir. heavy: 0 = hedef kilo, 1 = başlangıç kilosu. */
+const hx = (c) => { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const mix = (c, t, k) => { const a = hx(c), b = hx(t); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
+const lite = (c, k) => mix(c, "#ffffff", k), dark = (c, k) => mix(c, "#000000", k);
+let avN = 0;
 export function avatarSVG(cfg, heavy, top, bottom, shoes, w = 140) {
-  const h = Math.max(0, Math.min(1, heavy)), body = 1 + 0.3 * h, face = 1 + 0.12 * h;
+  const id = "av" + (++avN);
+  const h = Math.max(0, Math.min(1.2, heavy || 0));
   const parts = top.split("+").map((s) => s.trim()).filter(Boolean);
   const openP = parts.find((p) => p.includes("önü açık") || p.includes("mont"));
   const colP = parts.find((p) => p.includes("yaka") && p !== openP);
@@ -194,36 +200,100 @@ export function avatarSVG(cfg, heavy, top, bottom, shoes, w = 140) {
   const base = cloth(baseP), open = openP ? cloth(openP) : null, collar = colP ? cloth(colP) : null;
   const turtle = /kazak|balıkçı/i.test(baseP);
   const legs = cloth(bottom, "#3D5A80"), shoe = /beyaz/i.test(shoes) ? "#F1F0EC" : cloth(shoes, "#1A1A1D");
-  const skin = cfg?.skin || "#E8BFA3", hair = cfg?.hair || "#3B2A22";
-  const cx = 50, tw = 46 * body, tl = cx - tw / 2, tr = cx + tw / 2, legW = 15 * (1 + 0.25 * h), armW = 11 * (1 + 0.2 * h);
-  const fw = 32 * face, hl = cx - fw / 2, hr = cx + fw / 2, hb = 52;
-  const sleeve = open || base, panel = tw * 0.34;
-  let s = `<svg viewBox="0 0 100 145" width="${w}" height="${w * 1.45}" role="img" aria-label="Avatar">`;
-  s += `<ellipse cx="${cx}" cy="144" rx="${34 * body}" ry="3" fill="rgba(0,0,0,.25)"/>`;
-  s += `<rect x="${cx - 1.5 - legW}" y="96" width="${legW}" height="42" rx="5" fill="${legs}"/><rect x="${cx + 1.5}" y="96" width="${legW}" height="42" rx="5" fill="${legs}"/>`;
-  s += `<rect x="${cx - 3.5 - legW}" y="136" width="${legW + 5}" height="7" rx="3.5" fill="${shoe}"/><rect x="${cx + 0.5}" y="136" width="${legW + 5}" height="7" rx="3.5" fill="${shoe}"/>`;
-  s += `<rect x="${tl - armW + 2}" y="60" width="${armW}" height="38" rx="5" fill="${sleeve}"/><rect x="${tr - 2}" y="60" width="${armW}" height="38" rx="5" fill="${sleeve}"/>`;
-  s += `<circle cx="${tl - armW / 2 + 2}" cy="99" r="${armW / 2.2}" fill="${skin}"/><circle cx="${tr + armW / 2 - 2}" cy="99" r="${armW / 2.2}" fill="${skin}"/>`;
-  s += `<rect x="${tl}" y="58" width="${tw}" height="44" rx="12" fill="${base}"/>`;
-  s += `<rect x="${cx - 6 * face}" y="50" width="${12 * face}" height="10" rx="3" fill="${skin}"/>`;
-  if (turtle) s += `<rect x="${cx - 8 * face}" y="54" width="${16 * face}" height="8" rx="3" fill="${base}"/>`;
-  if (collar) s += `<path d="M${cx - 9} 57 L${cx - 1} 64 L${cx - 10} 64Z M${cx + 9} 57 L${cx + 1} 64 L${cx + 10} 64Z" fill="${collar}"/>`;
+  const skin = cfg?.skin || "#E6BC9E", hair = cfg?.hair || "#241A16";
+  const beard = cfg?.beard !== false, glasses = cfg?.glasses !== false;
+  // Gradyan: sol üstten ışık, kenarlar koyu → hacim
+  const grads = [];
+  const g = (name, c, fx = 0.35, fy = 0.3, lk = 0.28, dk = 0.32) => {
+    grads.push(`<radialGradient id="${id}${name}" cx="${fx}" cy="${fy}" r="0.85" fx="${fx}" fy="${fy}"><stop offset="0" stop-color="${lite(c, lk)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${dark(c, dk)}"/></radialGradient>`);
+    return `url(#${id}${name})`;
+  };
+  const cx = 50;
+  // Gövde ölçüleri (kilo ile genişler, göbek öne çıkar)
+  const sw = 20 * (1 + 0.3 * h), ww = sw * (0.82 + 0.24 * h), bul = 0.5 + 6.5 * h;
+  const ty = 72, by = 112;
+  // Baş ölçüleri (kilo ile yanak/çene dolgunlaşır)
+  const hw = 21 * (1 + 0.1 * h), jaw = hw * (0.7 + 0.22 * h), chinY = 63.5 + 2.2 * h, hy = 12;
+  const legW = 11.5 * (1 + 0.22 * h), armW = 9.5 * (1 + 0.2 * h);
+  const fSkin = g("sk", skin, 0.38, 0.3, 0.22, 0.2), fLegs = g("lg", legs, 0.3, 0.2, 0.2, 0.4), fShoe = g("sh", shoe, 0.35, 0.2, 0.35, 0.45);
+  const fBase = g("bs", base, 0.32, 0.25, 0.25, 0.42), fArm = g("ar", open || base, 0.3, 0.2, 0.22, 0.45);
+  const fHair = g("hr", hair, 0.4, 0.15, 0.3, 0.35), fHand = g("hd", skin, 0.35, 0.3, 0.25, 0.25);
+  const torso = `M${cx - sw + 6} ${ty} Q${cx} ${ty - 4} ${cx + sw - 6} ${ty} Q${cx + sw + 1} ${ty + 1} ${cx + sw} ${ty + 10} C${cx + sw + bul} ${ty + 24} ${cx + ww + bul} ${by - 6} ${cx + ww} ${by} Q${cx} ${by + 5} ${cx - ww} ${by} C${cx - ww - bul} ${by - 6} ${cx - sw - bul} ${ty + 24} ${cx - sw} ${ty + 10} Q${cx - sw - 1} ${ty + 1} ${cx - sw + 6} ${ty}Z`;
+  let s = `<svg viewBox="0 0 100 132" width="${w}" height="${w * 1.32}" role="img" aria-label="3D avatar">`;
+  let b = "";
+  b += `<ellipse cx="${cx}" cy="128" rx="${26 + 6 * h}" ry="3" fill="rgba(0,0,0,.28)"/>`;
+  // Bacaklar + ayakkabılar
+  [-1, 1].forEach((d) => {
+    const lx = d < 0 ? cx - 1 - legW : cx + 1;
+    b += `<rect x="${lx}" y="${by - 4}" width="${legW}" height="${19}" rx="${legW / 2.4}" fill="${fLegs}"/>`;
+    const sx = d < 0 ? lx - 2.5 : lx - 0.5;
+    b += `<rect x="${sx}" y="${by + 11}" width="${legW + 3}" height="7" rx="3.5" fill="${fShoe}"/>`;
+    b += `<rect x="${sx + 1.5}" y="${by + 11.6}" width="${legW - 1}" height="1.6" rx=".8" fill="rgba(255,255,255,.25)"/>`;
+  });
+  // Kollar (gövdenin arkasında) + eller
+  [-1, 1].forEach((d) => {
+    const ax = d < 0 ? cx - sw - armW + 3.5 : cx + sw - 3.5;
+    b += `<rect x="${ax}" y="${ty + 2}" width="${armW}" height="${33}" rx="${armW / 2}" fill="${fArm}" transform="rotate(${d * 5} ${ax + armW / 2} ${ty + 2})"/>`;
+    b += `<circle cx="${ax + armW / 2 + d * 2.6}" cy="${ty + 35}" r="${armW / 2.1}" fill="${fHand}"/>`;
+  });
+  // Gövde
+  b += `<path d="${torso}" fill="${fBase}"/>`;
   if (open) {
-    s += `<rect x="${tl}" y="58" width="${panel}" height="44" rx="12" fill="${open}"/><rect x="${tr - panel}" y="58" width="${panel}" height="44" rx="12" fill="${open}"/>`;
-    [0, 1, 2].forEach((i) => { s += `<circle cx="${tl + panel - 3}" cy="${74 + i * 9}" r="1.1" fill="rgba(255,255,255,.4)"/>`; });
+    const fOpen = g("op", open, 0.3, 0.25, 0.22, 0.42);
+    const v = sw * 0.38;
+    b += `<clipPath id="${id}tc"><path d="${torso}"/></clipPath><g clip-path="url(#${id}tc)">`;
+    b += `<path d="M0 ${ty - 6} L${cx - 6} ${ty - 6} L${cx - v} ${by + 6} L0 ${by + 6}Z M100 ${ty - 6} L${cx + 6} ${ty - 6} L${cx + v} ${by + 6} L100 ${by + 6}Z" fill="${fOpen}"/>`;
+    b += `<path d="M${cx - 6} ${ty - 4} L${cx - 1} ${ty + 9} L${cx - 7.5} ${ty + 6}Z M${cx + 6} ${ty - 4} L${cx + 1} ${ty + 9} L${cx + 7.5} ${ty + 6}Z" fill="${dark(open, 0.25)}"/>`;
+    b += `<path d="M${cx - 6} ${ty - 6} L${cx - v} ${by + 6} M${cx + 6} ${ty - 6} L${cx + v} ${by + 6}" stroke="${dark(open, 0.45)}" stroke-width=".7"/>`;
+    [0, 1, 2].forEach((i) => { b += `<circle cx="${cx - v * (0.35 + i * 0.2) - 1.6}" cy="${ty + 13 + i * 9}" r="1" fill="${lite(open, 0.4)}"/>`; });
+    b += `</g>`;
   }
-  s += `<ellipse cx="${hl}" cy="35.5" rx="3" ry="4.5" fill="${skin}"/><ellipse cx="${hr}" cy="35.5" rx="3" ry="4.5" fill="${skin}"/>`;
-  s += `<ellipse cx="${cx}" cy="33" rx="${fw / 2}" ry="19" fill="${skin}"/>`;
-  if (cfg?.beard !== false) {
-    s += `<path d="M${hl + 1} 33 Q${hl + 1} ${hb + 4} ${cx} ${hb + 3} Q${hr - 1} ${hb + 4} ${hr - 1} 33 L${hr - 4} 34 Q${cx + 10} 43 ${cx} 44 Q${cx - 10} 43 ${hl + 4} 34Z" fill="${hair}" opacity=".92"/>`;
-    s += `<rect x="${cx - 7}" y="40" width="14" height="2.6" rx="1.3" fill="${hair}"/><line x1="${cx - 3.5}" y1="44.2" x2="${cx + 3.5}" y2="44.2" stroke="#B07A6A" stroke-width="1.2" stroke-linecap="round"/>`;
+  // Boyun (kiloyla kalınlaşır) + çene altı gölgesi
+  const nw = 7 * (1 + 0.35 * h);
+  b += `<rect x="${cx - nw}" y="${chinY - 6}" width="${nw * 2}" height="${ty - chinY + 8}" rx="4" fill="${fSkin}"/>`;
+  b += `<ellipse cx="${cx}" cy="${chinY + 1}" rx="${nw + 1}" ry="2.6" fill="${dark(skin, 0.3)}" opacity=".45"/>`;
+  if (turtle) b += `<rect x="${cx - nw - 2}" y="${ty - 7}" width="${(nw + 2) * 2}" height="9" rx="4.5" fill="${g("tn", base, 0.3, 0.2, 0.3, 0.4)}"/>`;
+  else b += `<path d="M${cx - nw - 1} ${ty - 2} Q${cx} ${ty + 6} ${cx + nw + 1} ${ty - 2}" stroke="${dark(base, 0.35)}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  if (collar) b += `<path d="M${cx - nw - 2} ${ty - 4} L${cx - 0.5} ${ty + 5} L${cx - nw - 3} ${ty + 4}Z M${cx + nw + 2} ${ty - 4} L${cx + 0.5} ${ty + 5} L${cx + nw + 3} ${ty + 4}Z" fill="${lite(collar, 0.1)}" stroke="${dark(collar, 0.25)}" stroke-width=".4"/>`;
+  // Kulaklar
+  [-1, 1].forEach((d) => {
+    b += `<ellipse cx="${cx + d * (hw + 0.8)}" cy="41" rx="4.3" ry="6.2" fill="${fSkin}"/><ellipse cx="${cx + d * (hw + 1.3)}" cy="41.4" rx="2" ry="3.6" fill="${dark(skin, 0.2)}"/>`;
+  });
+  // Yüz
+  const face = `M${cx} ${hy} C${cx + hw * 0.98} ${hy} ${cx + hw} ${hy + 14} ${cx + hw} ${hy + 27} C${cx + hw} ${hy + 40} ${cx + jaw} ${chinY - 3} ${cx} ${chinY} C${cx - jaw} ${chinY - 3} ${cx - hw} ${hy + 40} ${cx - hw} ${hy + 27} C${cx - hw} ${hy + 14} ${cx - hw * 0.98} ${hy} ${cx} ${hy}Z`;
+  b += `<path d="${face}" fill="${fSkin}"/>`;
+  // Yanak allığı (kiloyla belirginleşir)
+  b += `<ellipse cx="${cx - hw * 0.55}" cy="48" rx="${4 + 1.5 * h}" ry="2.6" fill="#E07A6A" opacity="${0.16 + 0.1 * h}"/><ellipse cx="${cx + hw * 0.55}" cy="48" rx="${4 + 1.5 * h}" ry="2.6" fill="#E07A6A" opacity="${0.16 + 0.1 * h}"/>`;
+  if (beard) {
+    const fBeard = g("bd", hair, 0.5, 0.2, 0.12, 0.3);
+    b += `<path d="M${cx - hw + 0.3} ${hy + 29} C${cx - hw + 0.3} ${hy + 41} ${cx - jaw} ${chinY - 2} ${cx} ${chinY + 0.8} C${cx + jaw} ${chinY - 2} ${cx + hw - 0.3} ${hy + 41} ${cx + hw - 0.3} ${hy + 29} L${cx + hw - 1.6} ${hy + 29.5} C${cx + hw - 2.5} ${hy + 40} ${cx + 9} ${hy + 44.5} ${cx} ${hy + 44.8} C${cx - 9} ${hy + 44.5} ${cx - hw + 2.5} ${hy + 40} ${cx - hw + 1.6} ${hy + 29.5}Z" fill="${fBeard}" opacity=".58"/>`;
+    b += `<path d="M${cx - 5.5} ${hy + 44} Q${cx} ${hy + 46} ${cx + 5.5} ${hy + 44} L${cx + 4} ${hy + 46.5} Q${cx} ${hy + 48.2} ${cx - 4} ${hy + 46.5}Z" fill="${fBeard}" opacity=".5"/>`;
+    b += `<path d="M${cx - 7.5} ${hy + 38.6} Q${cx - 4} ${hy + 35.4} ${cx} ${hy + 36.8} Q${cx + 4} ${hy + 35.4} ${cx + 7.5} ${hy + 38.6} Q${cx + 4} ${hy + 38} ${cx} ${hy + 38.6} Q${cx - 4} ${hy + 38} ${cx - 7.5} ${hy + 38.6}Z" fill="${hair}" opacity=".6"/>`;
   }
-  s += `<path d="M${hl - 0.5} 30 Q${hl - 1} 12 ${cx - 2} 10.5 Q${hr + 4} 10 ${hr + 0.5} 28 L${hr - 1.5} 22 Q${cx + 6} 17 ${cx - 8} 19.5 Q${hl + 4} 21 ${hl + 2} 30Z" fill="${hair}"/>`;
-  s += `<line x1="${cx - 11}" y1="25.5" x2="${cx - 4}" y2="24.8" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/><line x1="${cx + 4}" y1="24.8" x2="${cx + 11}" y2="25.5" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>`;
-  s += `<circle cx="${cx - 7}" cy="29.5" r="1.4" fill="#3A2A22"/><circle cx="${cx + 7}" cy="29.5" r="1.4" fill="#3A2A22"/>`;
-  if (cfg?.glasses !== false) {
-    s += `<g fill="rgba(255,255,255,.09)" stroke="#C9B79C" stroke-width=".9"><circle cx="${cx - 7}" cy="29.5" r="5.6"/><circle cx="${cx + 7}" cy="29.5" r="5.6"/></g>`;
-    s += `<g stroke="#C9B79C" stroke-width=".8"><line x1="${cx - 1.4}" y1="29" x2="${cx + 1.4}" y2="29"/><line x1="${cx - 12.6}" y1="29" x2="${hl + 0.5}" y2="28"/><line x1="${cx + 12.6}" y1="29" x2="${hr - 0.5}" y2="28"/></g>`;
+  // Ağız
+  b += `<path d="M${cx - 4.2} ${hy + 40.2} Q${cx} ${hy + 43.4} ${cx + 4.2} ${hy + 40.2} Q${cx} ${hy + 41.6} ${cx - 4.2} ${hy + 40.2}Z" fill="#9C4B45"/><path d="M${cx - 2.5} ${hy + 41.8} Q${cx} ${hy + 43} ${cx + 2.5} ${hy + 41.8}" stroke="#C97C72" stroke-width=".6" fill="none"/>`;
+  // Burun
+  b += `<ellipse cx="${cx}" cy="${hy + 31}" rx="2.9" ry="2.2" fill="${dark(skin, 0.12)}"/><ellipse cx="${cx - 0.7}" cy="${hy + 30.2}" rx="1.1" ry=".8" fill="${lite(skin, 0.5)}" opacity=".8"/>`;
+  // Gözler
+  [-1, 1].forEach((d) => {
+    const ex = cx + d * 8.2, ey = hy + 25;
+    b += `<ellipse cx="${ex}" cy="${ey}" rx="3.6" ry="2.9" fill="#fff"/><circle cx="${ex}" cy="${ey + 0.3}" r="2.3" fill="#3B2618"/><circle cx="${ex}" cy="${ey + 0.2}" r="1.2" fill="#1A0F0A"/><circle cx="${ex - 0.9}" cy="${ey - 0.8}" r=".75" fill="#fff"/>`;
+    b += `<path d="M${ex - 3.9} ${ey - 0.6} Q${ex} ${ey - 4.4} ${ex + 3.9} ${ey - 0.6}" stroke="${dark(skin, 0.45)}" stroke-width=".7" fill="none"/>`;
+    b += `<path d="M${ex - 4.2 * d} ${ey - 7.2} Q${ex + 0.5 * d} ${ey - 8.4} ${ex + 4.6 * d} ${ey - 6.9}" stroke="${dark(hair, 0.2)}" stroke-width="2.7" fill="none" stroke-linecap="round"/>`;
+  });
+  // Saç: kısa yanlar, önden yukarı ve geriye taranmış hacimli üst
+  b += `<path d="M${cx - hw - 0.4} ${hy + 24} C${cx - hw - 1.5} ${hy + 8} ${cx - hw + 2} ${hy - 2} ${cx - 8} ${hy - 6} C${cx - 6} ${hy - 11} ${cx + 4} ${hy - 11.5} ${cx + 10} ${hy - 7.5} C${cx + hw + 2} ${hy - 4} ${cx + hw + 2} ${hy + 10} ${cx + hw + 0.4} ${hy + 24} L${cx + hw - 1.2} ${hy + 17} C${cx + hw - 3} ${hy + 9} ${cx + 10} ${hy + 5.5} ${cx + 2} ${hy + 6.5} C${cx - 6} ${hy + 7.5} ${cx - hw + 3} ${hy + 9} ${cx - hw + 1.2} ${hy + 17}Z" fill="${fHair}"/>`;
+  b += `<g stroke="${lite(hair, 0.3)}" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".6"><path d="M${cx - 9} ${hy + 3} C${cx - 7} ${hy - 4} ${cx} ${hy - 8} ${cx + 8} ${hy - 6}"/><path d="M${cx - 3} ${hy + 3} C${cx - 1} ${hy - 2} ${cx + 6} ${hy - 4} ${cx + 13} ${hy - 1}"/></g>`;
+  // Gözlük: ince yuvarlak metal
+  if (glasses) {
+    const fr = "#4F4B47";
+    [-1, 1].forEach((d) => {
+      const ex = cx + d * 8.2, ey = hy + 25;
+      b += `<circle cx="${ex}" cy="${ey}" r="6.6" fill="rgba(220,235,255,.10)" stroke="${fr}" stroke-width=".9"/>`;
+      b += `<path d="M${ex - 4.2} ${ey - 3} Q${ex - 2.5} ${ey - 5} ${ex} ${ey - 5.2}" stroke="#fff" stroke-width=".7" fill="none" opacity=".55" stroke-linecap="round"/>`;
+      b += `<line x1="${cx + d * 14.8}" y1="${ey - 0.6}" x2="${cx + d * (hw + 0.5)}" y2="${ey - 1.5}" stroke="${fr}" stroke-width=".8"/>`;
+    });
+    b += `<path d="M${cx - 1.6} ${hy + 24.2} Q${cx} ${hy + 22.8} ${cx + 1.6} ${hy + 24.2}" stroke="${fr}" stroke-width=".8" fill="none"/>`;
   }
-  return s + "</svg>";
+  return s + `<defs>${grads.join("")}</defs>` + b + "</svg>";
 }

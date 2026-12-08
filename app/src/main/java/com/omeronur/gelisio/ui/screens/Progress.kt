@@ -121,11 +121,11 @@ fun AvatarEditScreen() {
         AvatarCard(compareTarget = true)
         SectionTitle("Ten")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf("#F2D0B8", "#E8BFA3", "#D9A889", "#C08A6A", "#9C6A4E").forEach { c -> Swatch(c, a.skin == c) { save(a.copy(skin = c)) } }
+            listOf("#F2D0B8", "#E6BC9E", "#D9A889", "#C08A6A", "#9C6A4E").forEach { c -> Swatch(c, a.skin == c) { save(a.copy(skin = c)) } }
         }
         SectionTitle("Saç ve sakal")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            listOf("#1E1714", "#3B2A22", "#5A4030", "#7A5A40", "#8F8A85").forEach { c -> Swatch(c, a.hair == c) { save(a.copy(hair = c)) } }
+            listOf("#241A16", "#3B2A22", "#5A4030", "#7A5A40", "#8F8A85").forEach { c -> Swatch(c, a.hair == c) { save(a.copy(hair = c)) } }
         }
         GlassCard {
             ToggleRow("Gözlük", a.glasses, { save(a.copy(glasses = it)) }, "İnce yuvarlak metal çerçeve")
