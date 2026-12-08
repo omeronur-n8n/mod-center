@@ -8,10 +8,22 @@ Yol haritası ve spesifikasyon: Claude Docs'taki "Gelisio — Yol Haritası ve S
 | Sekme | İçerik |
 |---|---|
 | Bugün | Tamamlanma halkası, alışkanlık kartları (dokun = tam, uzun bas = minimum, sola kaydır = atla), zincir, kurtarma, Goldilocks önerisi, Sadece başla (2 dk sürüm + 5 dk sayaç), sıradaki derin blok, günün cümlesi, Günlük Özel Zafer |
+| Dönüşüm | "Olmak istediğim kişi" cümlesi, bugünkü/30 günlük "o kişi" skoru, %80+ gün serisi, standartlar ("o ne yapar / ne yapmaz", günlük, belirli günler ya da N günde bir), bölümler: **Beden** (kilo planı) ve **Stil** (kombin ve bakım), widget kısayolu |
 | Hafta | Roller × hedefler, II. Kare yüzdesi, Pazar planlama sihirbazı, haftalık gözden geçirme, zaman yönetimi matrisi |
 | Odak | Çeyreğin hayati hedefi + kılavuz ölçüt, skor cetveli (8 hafta), ritüelli derin seans sayacı, çalışma felsefesi → derin blok planı |
 | Gelişim | Projeler (kilometre taşı % + haftalık derin saat), hobiler (seviye, ısı haritası, pratik, üretim kaydı, seviye atlama), gönüllü yalnızlık şablonları |
 | Ben | Kimlikler ve oylar, misyon, roller (≤7), değerler, skor kartı, bildirim bütçesi ve sessiz saatler, cümleler, Hakkında |
+
+### Beden (kilo planı belgesinden)
+Tartı kaydı + haftalık ortalama grafiği, BMI, hız ve bitiş tahmini; planın takip kuralları (plato, çok hızlı/yavaş) otomatik uyarı olur.
+Faz 0–3, haftalık davranış listesi (protein, adım, direnç, uyku, porsiyon, plan dışı öğün), 200 kcal ara öğün bütçesi,
+haftalık planlı keyif, **Boşta kaldım** protokolü (etiketle → su + 10 dk kalk → "razı mıyım" testi → Kademe 0/1),
+tabak kuralı, aile menüsü, porsiyon, serbest sanılanlar, ortam, direnç programı, tiroid ve doktor listeleri.
+
+### Stil (kombin ve bakım rehberinden)
+Kış/yaz 2 haftalık rotasyondan günün kombini (aynı kombin 14 gün içinde tekrar edilmez, bozulursa uyarır), son 14 gün şeridi,
+karışım kontrolü (üst → siyah pantolon / kot / koyu yeşil kot), giyim kuralları, stil dışı parçalar, alışveriş listesi,
+bakım rutini (seans olmayan günlere bağlı periyodik tıraş/kontur/berber görevleri), sağlık notları.
 
 ## Kurulum
 1. Firebase projesinde Android uygulaması: paket `com.plan.gelisio`, debug SHA-1 ekle.
@@ -22,11 +34,27 @@ Yol haritası ve spesifikasyon: Claude Docs'taki "Gelisio — Yol Haritası ve S
 
 ## Veri modeli
 Tümü `users/{uid}` altında: `identities`, `habits`, `habitLogs` (kimlik `habitId_yyyy-MM-dd`), `goals`, `projects`,
-`sessions`, `weeks` (`yyyy-Www`), `scorecard`, `outputs`, `quotes`, `days`.
+`sessions`, `weeks` (`yyyy-Www`), `scorecard`, `outputs`, `quotes`, `days`,
+`standards`, `standardLogs` (kimlik `standardId_yyyy-MM-dd`, `kept: bool`), `weights` (kimlik tarih), `bodyDays`, `outfits`.
+Tohum standartların kimlikleri sabittir (`seed_b_*`, `seed_s_*`): iki cihaz aynı anda kurulsa da çift kayıt olmaz.
 
 ## Bildirimler
-Cihaz üzerinde AlarmManager ile; sunucu yok. Günde en fazla 4 (ayarlanabilir), sessiz saatler 22:00–07:00,
-akşam kapanışından sonra sessizlik. Kayıp/utandırma dili yok.
+Cihaz üzerinde AlarmManager ile; sunucu yok. Üç yoğunluk (varsayılan **Acımasız**):
+
+| | Sakin | Israrcı | Acımasız |
+|---|---|---|---|
+| Saatli iş | 1 kez, günlük bütçe | +3 tekrar, 60 dk arayla | +8 tekrar, 30 dk arayla, her seferinde sertleşir |
+| Tarama (kalan her şey) | — | 4/gün | 8/gün, 21:00 sonrası "gün bitmeden" |
+| Sabit durum bildirimi | — | açık | açık |
+| Boşta kalma uyarısı | — | — | 2/gün |
+| Sabah brifingi | var | var | var (seans günü, bakım günü, kombin, ilk 5 iş) |
+
+Bildirim düğmeleri: Yaptım / Yapamadım / 15 dk (alışkanlıkta Tam / 2 dk / 15 dk). İşaretlenen iş bir daha dürtülmez.
+Sessiz saatlere her modda uyulur. Uygulama kapalıyken durum Firestore yerel önbelleğinden okunur.
+
+## Widget
+"Gelisio · Bugün" (yeniden boyutlanır): o kişi skoru, ilerleme çubuğu, kalan işler, tek dokunuşla işaretleme.
+Küçük boyutta sadece skor ve sıradaki iş. Sabit bildirimle aynı veriyi kullanır.
 
 ## Ekran görüntüleri
 `./gradlew :app:recordPaparazziDebug` sahte veriyle tüm sekmelerin görüntüsünü `app/src/test/snapshots/images/` altına üretir.

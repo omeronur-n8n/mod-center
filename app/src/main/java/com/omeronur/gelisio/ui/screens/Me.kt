@@ -108,7 +108,7 @@ fun MeTab() {
 
         SectionTitle("Bildirim ve cümleler")
         GlassCard(padding = 10.dp) {
-            NavRow(GelisioIcons.bell, "Bildirimler", "Günde en fazla ${profile.notifBudget} · sessiz ${profile.quietStart}–${profile.quietEnd}", onClick = { Nav.push(Screen.Notifications) })
+            NavRow(GelisioIcons.bell, "Bildirimler", "${levelLabel(profile.nagLevel)} · sessiz ${profile.quietStart}–${profile.quietEnd}", onClick = { Nav.push(Screen.Notifications) })
             Divider()
             NavRow(GelisioIcons.quote, "Motivasyon cümleleri", "Bağlama göre; kendi cümleni ekle", onClick = { Nav.push(Screen.Quotes) })
         }
@@ -194,22 +194,65 @@ fun NotificationsScreen() {
     val profile by Store.profile.collectAsState()
     var granted by remember { mutableStateOf(Notifier.canPost(ctx)) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted = it }
-    SubPage("Bildirimler", subtitle = "Hatırlatır, utandırmaz") {
+    val pm = remember { ctx.getSystemService(android.os.PowerManager::class.java) }
+    var batteryFree by remember { mutableStateOf(runCatching { pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true }.getOrDefault(true)) }
+    val lv = Notifier.level(profile.nagLevel)
+    SubPage("Bildirimler", subtitle = "Yoğunluk: ${levelLabel(profile.nagLevel)}") {
         if (!granted) {
             GlassCard {
                 Text("Bildirim izni kapalı", style = MaterialTheme.typography.titleSmall, color = G.warning)
-                Text("Niyet hatırlatmaları ve derin blok uyarıları için izin gerekli.", style = MaterialTheme.typography.bodySmall)
+                Text("İzin olmadan hiçbir hatırlatma gelmez.", style = MaterialTheme.typography.bodySmall)
                 Spacer(Modifier.height(10.dp))
                 PrimaryButton("İzin ver", { if (Build.VERSION.SDK_INT >= 33) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) }, Modifier.fillMaxWidth())
             }
         }
-        GlassCard {
-            Text("Günlük bütçe", style = MaterialTheme.typography.titleSmall)
-            Text("Akşam kapanışı, Pazar planı ve derin bloklara yer ayrılır; kalan bütçe alışkanlıklara.", style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(10.dp))
-            Stepper("${profile.notifBudget} / gün", { Store.saveProfile(profile.copy(notifBudget = (profile.notifBudget - 1).coerceAtLeast(1))) },
-                { Store.saveProfile(profile.copy(notifBudget = (profile.notifBudget + 1).coerceAtMost(8))) })
+        if (!batteryFree && profile.nagLevel != "calm") {
+            GlassCard {
+                Text("Pil kısıtlaması açık", style = MaterialTheme.typography.titleSmall, color = G.warning)
+                Text("Telefon uygulamayı uyutursa tekrar eden hatırlatmalar gecikir. Gelisio'yu pil optimizasyonundan çıkar.", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(10.dp))
+                GlassButton("Kısıtlamayı kaldır", {
+                    runCatching {
+                        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, android.net.Uri.parse("package:${ctx.packageName}")))
+                    }
+                    batteryFree = true
+                }, Modifier.fillMaxWidth(), icon = GelisioIcons.bolt, color = G.mint)
+            }
         }
+
+        SectionTitle("Yoğunluk")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("calm", "push", "brutal").forEach { k ->
+                Chip(levelLabel(k), profile.nagLevel == k, { Store.saveProfile(profile.copy(nagLevel = k)) })
+            }
+        }
+        GlassCard {
+            val (title, text) = when (profile.nagLevel) {
+                "calm" -> "Sakin" to "Saatinde tek hatırlatma, günde en fazla ${profile.notifBudget}. Akşam kapanışından sonra sessizlik."
+                "push" -> "Israrcı" to "Saatinde gelir; yapmazsan 60 dk arayla 3 kez daha. Günde 4 tarama, sabit durum bildirimi."
+                else -> "Acımasız" to "Saatinde gelir; yapmazsan 30 dk arayla 8 kez daha, her seferinde daha sert. Günde 8 tarama, boşta kalma uyarıları, sabah brifingi ve sabit durum bildirimi. 'Yaptım' ya da 'Yapamadım' demeden susmaz."
+            }
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(text, style = MaterialTheme.typography.bodySmall)
+            if (lv.sweeps.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                Text("Taramalar: ${lv.sweeps.joinToString(" · ")}", style = MaterialTheme.typography.bodySmall, color = G.lavender)
+            }
+        }
+        if (profile.nagLevel == "calm") {
+            GlassCard {
+                Text("Günlük bütçe", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(10.dp))
+                Stepper("${profile.notifBudget} / gün", { Store.saveProfile(profile.copy(notifBudget = (profile.notifBudget - 1).coerceAtLeast(1))) },
+                    { Store.saveProfile(profile.copy(notifBudget = (profile.notifBudget + 1).coerceAtMost(8))) })
+            }
+        }
+        GlassCard {
+            ToggleRow("Sabit durum bildirimi", profile.sticky, { Store.saveProfile(profile.copy(sticky = it)) }, "Bildirim panelinde sürekli: skor, kalan iş, sıradaki + Yaptım düğmesi")
+        }
+
+        SectionTitle("Saatler")
+        TimeField("Sabah brifingi (uyanış)", profile.wakeTime, { Store.saveProfile(profile.copy(wakeTime = it)) })
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             TimeField("Sessiz başlangıç", profile.quietStart, { Store.saveProfile(profile.copy(quietStart = it)) }, Modifier.weight(1f))
             TimeField("Sessiz bitiş", profile.quietEnd, { Store.saveProfile(profile.copy(quietEnd = it)) }, Modifier.weight(1f))
@@ -218,15 +261,19 @@ fun NotificationsScreen() {
         GlassCard {
             ToggleRow("Pazar planlaması", profile.sundayPlanning, { Store.saveProfile(profile.copy(sundayPlanning = it)) }, "Pazar 19:00 · gözden geçirme + sihirbaz")
         }
+        SectionTitle("Seans günleri")
+        Text("Sabah brifingi bu günlerde \"tıraş yok, hareket hafif\" der.", style = MaterialTheme.typography.bodySmall)
+        com.omeronur.gelisio.ui.components.DaysPicker(profile.dialysisDays) { Store.saveProfile(profile.copy(dialysisDays = it)) }
+
         SectionTitle("Ne zaman ne gelir")
         GlassCard {
             listOf(
-                "Niyet hatırlatması" to "Alışkanlığın saatinde; Tam / Minimum düğmeleriyle",
-                "Kurtarma" to "Kaçırmadan sonraki gün aynı saatte: 2 dakika yeter",
-                "İstifleme zinciri" to "Uygulama içinde \"Sırada: …\" (bütçeden yemez)",
-                "Derin blok" to "Blok başında ritüel, bitişte süre dolunca",
-                "Akşam kapanışı" to "Yarın planlı mı; sonra sessizlik",
-                "Günün cümlesi" to "Uygulama içi kart; bildirim değil",
+                "Dürtme" to "Saatli her alışkanlık ve standart için; işaretleyene kadar tekrar. Düğmeler: Yaptım / Yapamadım / 15 dk",
+                "Tarama" to "Saatsiz işler dahil kalan her şeyin listesi; 21:00 sonrası \"gün bitmeden\"",
+                "Sabah brifingi" to "Seans günü, bakım günü, günün kombini, ilk 5 iş",
+                "Boşta kalma" to "Belirlediğin saatlerde (Beden → Ayarlar): su + 10 dk kalk protokolü",
+                "Sabit bildirim" to "Panelde sürekli; widget ile aynı veriyi gösterir",
+                "Akşam kapanışı" to "Açık işleri kapat ya da dürüstçe 'yapamadım' de",
             ).forEachIndexed { i, (a, b) ->
                 Column(Modifier.padding(vertical = 6.dp)) {
                     Text(a, style = MaterialTheme.typography.titleSmall)
@@ -235,21 +282,16 @@ fun NotificationsScreen() {
                 if (i < 5) Divider()
             }
         }
-        GlassButton("Deneme bildirimi gönder", {
-            Notifier.ensureChannels(ctx)
-            if (Notifier.canPost(ctx)) {
-                try {
-                    NotificationManagerCompat.from(ctx).notify(
-                        4242,
-                        NotificationCompat.Builder(ctx, Notifier.CH_HABITS).setSmallIcon(R.drawable.ic_stat_gelisio)
-                            .setColor(0xFF7CF5D2.toInt()).setContentTitle("Gelisio").setContentText("Bildirimler çalışıyor.").setAutoCancel(true).build(),
-                    )
-                } catch (_: SecurityException) {
-                }
-            } else {
-                Nav.toast("Önce bildirim izni ver")
-            }
-        }, Modifier.fillMaxWidth(), icon = GelisioIcons.bell)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassButton("Dürtme dene", {
+                if (Notifier.canPost(ctx)) Notifier.testNag(ctx) else Nav.toast("Önce bildirim izni ver")
+            }, Modifier.weight(1f), icon = GelisioIcons.bellRing)
+            GlassButton("Paneli yenile", {
+                Notifier.reschedule(ctx)
+                Notifier.refreshSurfaces(ctx)
+                Nav.toast("Plan ve widget yenilendi")
+            }, Modifier.weight(1f), icon = GelisioIcons.review)
+        }
     }
 }
 

@@ -33,6 +33,12 @@ object Store {
     val outputs = MutableStateFlow<List<Output>>(emptyList())
     val quotes = MutableStateFlow<List<CustomQuote>>(emptyList())
     val days = MutableStateFlow<Map<LocalDate, DayDoc>>(emptyMap())
+    val standards = MutableStateFlow<List<Standard>>(emptyList())
+    val stdLogs = MutableStateFlow<List<StdLog>>(emptyList())
+    val stdIndex = MutableStateFlow<StdIndex>(emptyMap())
+    val weights = MutableStateFlow<List<WeightEntry>>(emptyList())
+    val bodyDays = MutableStateFlow<Map<LocalDate, BodyDay>>(emptyMap())
+    val outfits = MutableStateFlow<Map<LocalDate, OutfitLog>>(emptyMap())
 
     val logIndex: StateFlow<LogIndex> get() = _logIndex
     private val _logIndex = MutableStateFlow<LogIndex>(emptyMap())
@@ -69,6 +75,36 @@ object Store {
         }
         listen("outputs") { outputs.value = it.map { d -> Output(d.id, d.str("projectId"), d.str("note"), d.date("date") ?: LocalDate.now()) }.sortedByDescending { o -> o.date } }
         listen("quotes") { quotes.value = it.map { d -> CustomQuote(d.id, d.str("context"), d.str("text")) } }
+        listen("standards") {
+            standards.value = it.map { d -> d.toStandard() }.sortedWith(compareBy({ s -> s.area.ordinal }, { s -> s.time.ifBlank { "99" } }, { s -> s.order }))
+        }
+        listen("standardLogs") {
+            stdLogs.value = it.mapNotNull { d ->
+                val date = d.date("date") ?: return@mapNotNull null
+                StdLog(d.str("standardId"), date, d.getBoolean("kept") ?: true)
+            }
+            stdIndex.value = stdLogs.value.stdIndex()
+        }
+        listen("weights") {
+            weights.value = it.mapNotNull { d ->
+                val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
+                WeightEntry(date, d.getDouble("kg") ?: return@mapNotNull null, d.str("note"))
+            }.sortedBy { w -> w.date }
+        }
+        listen("bodyDays") {
+            bodyDays.value = it.mapNotNull { d ->
+                val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
+                @Suppress("UNCHECKED_CAST")
+                val idle = (d.get("idle") as? List<Map<String, Any?>>).orEmpty().map { m -> IdleEvent(m.s("time"), m.s("feel"), m.s("choice")) }
+                date to BodyDay(date, idle, d.int("snackKcal"), d.int("offPlan"), d.getBoolean("treat") ?: false)
+            }.toMap()
+        }
+        listen("outfits") {
+            outfits.value = it.mapNotNull { d ->
+                val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
+                date to OutfitLog(date, d.str("season", "winter"), d.int("idx"), d.str("note"))
+            }.toMap()
+        }
         listen("days") {
             days.value = it.mapNotNull { d ->
                 val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
@@ -120,7 +156,20 @@ object Store {
                 "eveningTime" to p.eveningTime,
                 "sundayPlanning" to p.sundayPlanning,
                 "onboarded" to p.onboarded,
-                "schemaVersion" to 2,
+                "futureSelf" to p.futureSelf,
+                "futureWhy" to p.futureWhy,
+                "nagLevel" to p.nagLevel,
+                "sticky" to p.sticky,
+                "wakeTime" to p.wakeTime,
+                "dialysisDays" to p.dialysisDays.sorted(),
+                "body" to mapOf(
+                    "heightCm" to p.heightCm, "startKg" to p.startKg, "targetKg" to p.targetKg,
+                    "start" to p.bodyStart?.key(), "weighDays" to p.weighDays.sorted(), "weighTime" to p.weighTime,
+                    "idleTimes" to p.idleTimes,
+                ),
+                "shopDone" to p.shopDone,
+                "seeded" to p.seeded,
+                "schemaVersion" to 3,
                 "updatedAt" to FieldValue.serverTimestamp(),
             ),
             SetOptions.merge(),
@@ -276,6 +325,68 @@ object Store {
         col("days").document(date.key()).set(mapOf("renewal" to dims.map { it.key }), SetOptions.merge())
     }
 
+    // ---------- Dönüşüm: standartlar ----------
+    fun saveStandard(st: Standard): String {
+        val id = st.id.ifBlank { newId("standards") }
+        col("standards").document(id).set(
+            mapOf(
+                "title" to st.title.trim(), "why" to st.why.trim(), "area" to st.area.key, "kind" to st.kind,
+                "days" to st.days.sorted(), "everyDays" to st.everyDays, "time" to st.time, "metric" to st.metric,
+                "source" to st.source, "order" to st.order, "archived" to st.archived, "createdAt" to st.createdAt.key(),
+            ),
+        )
+        return id
+    }
+
+    fun deleteStandard(id: String) {
+        col("standards").document(id).delete()
+        stdLogs.value.filter { it.standardId == id }.forEach { col("standardLogs").document("${id}_${it.date.key()}").delete() }
+    }
+
+    /** true = yaptım/tuttum, false = yapamadım, null = kaydı geri al. */
+    fun setStd(id: String, date: LocalDate, kept: Boolean?) {
+        val ref = col("standardLogs").document("${id}_${date.key()}")
+        if (kept == null) ref.delete()
+        else ref.set(mapOf("standardId" to id, "date" to date.key(), "kept" to kept, "at" to FieldValue.serverTimestamp()))
+    }
+
+    /** Tohum paketlerini bir kez yükler (sabit kimlikler: çift kayıt olmaz). */
+    fun seedIfNeeded() {
+        val p = profile.value
+        if (!loaded.value) return
+        val missing = listOf("kilo", "stil").filter { it !in p.seeded }
+        if (missing.isEmpty()) return
+        val today = LocalDate.now()
+        if ("kilo" in missing) Seeds.body(p).forEach { saveStandard(it.copy(createdAt = today)) }
+        if ("stil" in missing) Seeds.style().forEach { saveStandard(it.copy(createdAt = today)) }
+        // Israrcı mod: akşam standartları susmasın diye sessiz saat başlangıcı 23:30'a alınır (bir kez).
+        val quiet = if (p.quietStart == "22:00") "23:30" else p.quietStart
+        saveProfile(p.copy(seeded = (p.seeded + missing).distinct(), quietStart = quiet, bodyStart = p.bodyStart ?: today))
+    }
+
+    // ---------- Beden ----------
+    fun saveWeight(date: LocalDate, kg: Double, note: String = "") {
+        col("weights").document(date.key()).set(mapOf("kg" to kg, "note" to note))
+    }
+
+    fun deleteWeight(date: LocalDate) = col("weights").document(date.key()).delete()
+
+    fun saveBodyDay(b: BodyDay) {
+        col("bodyDays").document(b.date.key()).set(
+            mapOf(
+                "idle" to b.idle.map { mapOf("time" to it.time, "feel" to it.feel, "choice" to it.choice) },
+                "snackKcal" to b.snackKcal, "offPlan" to b.offPlan, "treat" to b.treat,
+            ),
+        )
+    }
+
+    // ---------- Stil ----------
+    fun wearOutfit(date: LocalDate, season: String, idx: Int) {
+        col("outfits").document(date.key()).set(mapOf("season" to season, "idx" to idx))
+    }
+
+    fun clearOutfit(date: LocalDate) = col("outfits").document(date.key()).delete()
+
     // ---------- Eşleme ----------
     private fun DocumentSnapshot.str(k: String, def: String = "") = getString(k) ?: def
     private fun DocumentSnapshot.int(k: String, def: Int = 0) = getLong(k)?.toInt() ?: def
@@ -294,6 +405,7 @@ object Store {
     @Suppress("UNCHECKED_CAST")
     private fun DocumentSnapshot.toProfile(): Profile {
         val quiet = map("quietHours")
+        val body = map("body")
         return Profile(
             mission = str("mission"),
             roles = (get("roles") as? List<String>).orEmpty(),
@@ -308,6 +420,21 @@ object Store {
             eveningTime = str("eveningTime", "21:00"),
             sundayPlanning = getBoolean("sundayPlanning") ?: true,
             onboarded = getBoolean("onboarded") ?: false,
+            futureSelf = str("futureSelf"),
+            futureWhy = str("futureWhy"),
+            nagLevel = str("nagLevel", "brutal"),
+            sticky = getBoolean("sticky") ?: true,
+            wakeTime = str("wakeTime", "07:30"),
+            dialysisDays = (get("dialysisDays") as? List<Number>)?.map { it.toInt() } ?: listOf(2, 4, 6),
+            heightCm = body.n("heightCm", 168.0).toInt(),
+            startKg = body.n("startKg", 82.0),
+            targetKg = body.n("targetKg", 68.0),
+            bodyStart = (body["start"] as? String)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+            weighDays = (body["weighDays"] as? List<Number>)?.map { it.toInt() } ?: listOf(1, 5),
+            weighTime = body.s("weighTime", "08:00"),
+            idleTimes = (body["idleTimes"] as? List<String>) ?: listOf("15:30", "21:30"),
+            shopDone = (get("shopDone") as? List<String>).orEmpty(),
+            seeded = (get("seeded") as? List<String>).orEmpty(),
         )
     }
 
@@ -359,6 +486,23 @@ object Store {
         weeklyPracticeMin = int("weeklyPracticeMin", 120),
         outputType = str("outputType"),
         archived = getBoolean("archived") ?: false,
+    )
+
+    @Suppress("UNCHECKED_CAST")
+    private fun DocumentSnapshot.toStandard() = Standard(
+        id = id,
+        title = str("title"),
+        why = str("why"),
+        area = Area.of(getString("area")),
+        kind = str("kind", "do"),
+        days = (get("days") as? List<Number>)?.map { it.toInt() } ?: (1..7).toList(),
+        everyDays = int("everyDays"),
+        time = str("time"),
+        metric = str("metric"),
+        source = str("source"),
+        order = int("order"),
+        archived = getBoolean("archived") ?: false,
+        createdAt = date("createdAt") ?: LocalDate.now(),
     )
 
     @Suppress("UNCHECKED_CAST")

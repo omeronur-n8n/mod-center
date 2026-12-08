@@ -129,7 +129,10 @@ private fun AuthGate() {
             CircularProgressIndicator(color = G.mint, strokeWidth = 3.dp)
         }
         !profile.onboarded -> OnboardingScreen()
-        else -> Main()
+        else -> {
+            LaunchedEffect(profile.seeded.size) { Store.seedIfNeeded() }
+            Main()
+        }
     }
     ErrorBanner()
 }
@@ -148,6 +151,7 @@ private fun ErrorBanner() {
 
 private val tabs = listOf(
     GelisioIcons.today to "Bugün",
+    GelisioIcons.transform to "Dönüşüm",
     GelisioIcons.week to "Hafta",
     GelisioIcons.focus to "Odak",
     GelisioIcons.growth to "Gelişim",
@@ -188,9 +192,10 @@ internal fun Tabs() {
         Crossfade(Nav.tab.intValue, animationSpec = G.motion(), label = "tab") { t ->
             when (t) {
                 0 -> TodayTab()
-                1 -> WeekTab()
-                2 -> FocusTab()
-                3 -> GrowthTab()
+                1 -> com.omeronur.gelisio.ui.screens.TransformTab()
+                2 -> WeekTab()
+                3 -> FocusTab()
+                4 -> GrowthTab()
                 else -> MeTab()
             }
         }
@@ -204,10 +209,10 @@ private fun NavBar(modifier: Modifier) {
     Row(
         modifier
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .fillMaxWidth()
             .glass(RoundedCornerShape(30.dp), strong = true)
-            .padding(6.dp),
+            .padding(5.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         tabs.forEachIndexed { i, (icon, label) ->
@@ -222,7 +227,7 @@ private fun NavBar(modifier: Modifier) {
             ) {
                 GIcon(icon, size = 19.sp, color = fg)
                 Spacer(Modifier.height(4.dp))
-                Text(label, style = MaterialTheme.typography.labelSmall, color = fg, maxLines = 1)
+                Text(label, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.sp), color = fg, maxLines = 1)
             }
         }
     }
@@ -282,6 +287,10 @@ private fun ScreenFor(s: Screen) {
         Screen.Notifications -> NotificationsScreen()
         Screen.Quotes -> QuotesScreen()
         Screen.About -> AboutScreen()
+        is Screen.StandardEditor -> com.omeronur.gelisio.ui.screens.StandardEditorScreen(s.standardId, s.area)
+        Screen.Body -> com.omeronur.gelisio.ui.screens.BodyScreen()
+        Screen.Idle -> com.omeronur.gelisio.ui.screens.IdleScreen()
+        Screen.Style -> com.omeronur.gelisio.ui.screens.StyleScreen()
     }
 }
 

@@ -52,4 +52,22 @@ object GelisioIcons {
     const val check = '\uF3C8' // fi-rr-check
     const val minus = '\uF94E' // fi-rr-minus
     const val clock = '\uF45A' // fi-rr-clock
+    const val transform = '\uF4F9' // fi-rr-crown
+    const val shirt = '\uFBF0' // fi-rr-shirt
+    const val scale = '\uFB97' // fi-rr-scale
+    const val ban = '\uF205' // fi-rr-ban
+    const val utensils = '\uFEA8' // fi-rr-utensils
+    const val sparkles = '\uFC84' // fi-rr-sparkles
+    const val alarm = '\uF130' // fi-rr-alarm-clock
+    const val bellRing = '\uF235' // fi-rr-bell-ring
+    const val apple = '\uF168' // fi-rr-apple-whole
+    const val walk = '\uFED9' // fi-rr-walking
+    const val water = '\uFEEA' // fi-rr-water
+    const val bed = '\uF22E' // fi-rr-bed
+    const val razor = '\uFB13' // fi-rr-razor-barber
+    const val shopping = '\uFBF7' // fi-rr-shopping-bag
+    const val bolt = '\uF26C' // fi-rr-bolt
+    const val warning = '\uFE33' // fi-rr-triangle-warning
+    const val userCheck = '\uFE7D' // fi-rr-user-check
+    const val widget = '\uF16C' // fi-rr-apps
 }

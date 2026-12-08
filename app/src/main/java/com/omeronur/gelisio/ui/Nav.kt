@@ -54,6 +54,10 @@ sealed interface Screen {
     data object Notifications : Screen
     data object Quotes : Screen
     data object About : Screen
+    data class StandardEditor(val standardId: String? = null, val area: String? = null) : Screen
+    data object Body : Screen
+    data object Idle : Screen
+    data object Style : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */

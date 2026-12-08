@@ -46,6 +46,25 @@ data class Profile(
     val eveningTime: String = "21:00",
     val sundayPlanning: Boolean = true,
     val onboarded: Boolean = false,
+    // Dönüşüm: olmak istediğin kişi
+    val futureSelf: String = "",
+    val futureWhy: String = "",
+    // Israrcı bildirimler: calm | push | brutal
+    val nagLevel: String = "brutal",
+    val sticky: Boolean = true,
+    val wakeTime: String = "07:30",
+    val dialysisDays: List<Int> = listOf(2, 4, 6),
+    // Beden (kilo planı)
+    val heightCm: Int = 168,
+    val startKg: Double = 82.0,
+    val targetKg: Double = 68.0,
+    val bodyStart: LocalDate? = null,
+    val weighDays: List<Int> = listOf(1, 5),
+    val weighTime: String = "08:00",
+    val idleTimes: List<String> = listOf("15:30", "21:30"),
+    // Stil
+    val shopDone: List<String> = emptyList(),
+    val seeded: List<String> = emptyList(),
 )
 
 data class Identity(val id: String = "", val statement: String = "")

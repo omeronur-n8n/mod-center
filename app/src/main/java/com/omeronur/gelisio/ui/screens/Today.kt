@@ -89,11 +89,16 @@ fun TodayTab() {
     val profile by Store.profile.collectAsState()
     val days by Store.days.collectAsState()
     val custom by Store.quotes.collectAsState()
+    val stds by Store.standards.collectAsState()
+    val sidx by Store.stdIndex.collectAsState()
+    val outfits by Store.outfits.collectAsState()
     val ctx = LocalContext.current
 
     val active = habits.filter { !it.archived }
     val todays = active.filter { it.isScheduled(today) }
     val done = todays.count { logs.status(it.id, today).isDone() }
+    val dueStds = stds.filter { com.omeronur.gelisio.data.isDue(it, sidx, today) }
+    val score = com.omeronur.gelisio.data.dayScore(today, habits, logs, stds, sidx)
     val missedAny = active.any { missedYesterday(it, logs, today) }
     val quote = remember(missedAny, custom) {
         Quotes.pick(ctx, Quotes.dayContext(LocalDateTime.now(), missedAny), custom)
@@ -105,17 +110,19 @@ fun TodayTab() {
         // Günün tamamlanma halkası
         GlassCard(strong = true) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val pct = if (todays.isEmpty()) 0f else done.toFloat() / todays.size
+                val pct = score.pct ?: 0f
                 ProgressRing(pct, diameter = 128.dp, strokeWidth = 12.dp) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("${(pct * 100).roundToInt()}%", style = MaterialTheme.typography.headlineMedium)
-                        Text("bugün", style = MaterialTheme.typography.bodySmall)
+                        Text("o kişi", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 Spacer(Modifier.width(18.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("$done / ${todays.size} alışkanlık", style = MaterialTheme.typography.titleMedium)
-                    Text("Minimum da sayılır. Kötü günde bile kimliğine oy ver.", style = MaterialTheme.typography.bodySmall)
+                    Text("${score.done} / ${score.due} iş", style = MaterialTheme.typography.titleMedium)
+                    Text("$done/${todays.size} alışkanlık · ${dueStds.count { sidx[it.id]?.get(today) == true }}/${dueStds.size} standart", style = MaterialTheme.typography.bodySmall)
+                    val fs = profile.futureSelf
+                    if (fs.isNotBlank()) Text("Bugün de $fs ol.", style = MaterialTheme.typography.bodySmall, color = G.lavender, maxLines = 2)
                     Spacer(Modifier.height(2.dp))
                     GlassButton("Sadece başla", { Nav.push(Screen.JustStart()) }, icon = GelisioIcons.play, color = G.mint)
                 }
@@ -144,6 +151,34 @@ fun TodayTab() {
         } else {
             Text("Dokun: tam · Uzun bas: minimum · Sola kaydır: atla", style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
             todays.forEach { h -> HabitRow(h, logs, today, active) }
+        }
+
+        // O kişinin bugünkü standartları
+        if (dueStds.isNotEmpty()) {
+            SectionTitle("O kişi bugün", action = "Tümü", onAction = { Nav.tab.intValue = 1 })
+            Text("Dokun: yaptım/tuttum · Uzun bas: yapamadım", style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
+            dueStds.sortedWith(compareBy({ sidx[it.id]?.get(today) != null }, { it.time.ifBlank { "99" } })).forEach { st ->
+                StandardRow(st, sidx, today)
+            }
+        }
+
+        // Beden ve stil kısayolları
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassCard(Modifier.weight(1f), onClick = { Nav.push(Screen.Idle) }, padding = 14.dp) {
+                IconBadge(GelisioIcons.utensils, G.warning, size = 34.dp)
+                Spacer(Modifier.height(10.dp))
+                Text("Boşta kaldım", style = MaterialTheme.typography.titleSmall)
+                Text("Su + 10 dk kalk", style = MaterialTheme.typography.bodySmall)
+            }
+            val season = com.omeronur.gelisio.data.seasonOf(today)
+            val list = com.omeronur.gelisio.data.StyleGuide.list(season)
+            val oi = outfits[today]?.idx ?: com.omeronur.gelisio.data.suggestOutfit(season, list.size, outfits, today)
+            GlassCard(Modifier.weight(1f), onClick = { Nav.push(Screen.Style) }, padding = 14.dp) {
+                IconBadge(GelisioIcons.shirt, G.lavender, size = 34.dp)
+                Spacer(Modifier.height(10.dp))
+                Text(if (outfits[today] != null) "Kombin #${oi + 1} ✓" else "Kombin #${oi + 1}", style = MaterialTheme.typography.titleSmall)
+                Text(list.getOrNull(oi)?.top ?: "", style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
 
         // Sıradaki derin blok

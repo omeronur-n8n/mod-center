@@ -5,7 +5,16 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import com.omeronur.gelisio.data.Area
+import com.omeronur.gelisio.data.BodyDay
 import com.omeronur.gelisio.data.Cue
+import com.omeronur.gelisio.data.IdleEvent
+import com.omeronur.gelisio.data.OutfitLog
+import com.omeronur.gelisio.data.Seeds
+import com.omeronur.gelisio.data.Standard
+import com.omeronur.gelisio.data.StdLog
+import com.omeronur.gelisio.data.WeightEntry
+import com.omeronur.gelisio.data.stdIndex
 import com.omeronur.gelisio.data.DayDoc
 import com.omeronur.gelisio.data.DeepBlock
 import com.omeronur.gelisio.data.Dimension
@@ -63,6 +72,10 @@ class ScreensTest {
             workPhilosophy = WorkPhilosophy.RHYTHMIC,
             deepBlocks = (1..5).map { DeepBlock(it, "08:00", 90, "p1") },
             onboarded = true,
+            futureSelf = "68 kiloda, stilini bilen, sözünü tutan biri",
+            futureWhy = "Aynada gördüğümle söylediğim aynı olsun.",
+            bodyStart = today.minusDays(24),
+            seeded = listOf("kilo", "stil"),
         )
         Store.identities.value = listOf(Identity("i1", "her gün okuyan biriyim"), Identity("i2", "sağlığına yatırım yapan biriyim"))
         val created = today.minusDays(40)
@@ -106,6 +119,25 @@ class ScreensTest {
             RoleGoal("e", "Girişimci", "Fatura takibi", 1, 1, true),
         )))
         Store.days.value = mapOf(today to DayDoc(today, setOf(Dimension.PHYSICAL)))
+        // Dönüşüm: tohum standartlar + 3 haftalık kayıt
+        val start = today.minusDays(24)
+        val stds = (Seeds.body(Store.profile.value) + Seeds.style()).map { it.copy(createdAt = start) } +
+            Standard("m1", "Sabah ilk 1 saat telefona bakmaz", area = Area.MIND, kind = "dont", time = "08:00", createdAt = start)
+        Store.standards.value = stds
+        val slogs = mutableListOf<StdLog>()
+        for (i in 1..24) {
+            val d = today.minusDays(i.toLong())
+            stds.forEachIndexed { j, st ->
+                if (!st.periodic && d.dayOfWeek.value in st.days && (i + j) % 5 != 0) slogs += StdLog(st.id, d, (i + j) % 11 != 0)
+            }
+        }
+        stds.filter { it.periodic }.forEachIndexed { j, st -> slogs += StdLog(st.id, today.minusDays((st.everyDays + j % 2).toLong()), true) }
+        listOf("seed_b_breakfast", "seed_s_hair", "seed_s_spf", "seed_s_outfit", "seed_s_clothes").forEach { slogs += StdLog(it, today, true) }
+        Store.stdLogs.value = slogs
+        Store.stdIndex.value = slogs.stdIndex()
+        Store.weights.value = listOf(82.0, 81.6, 81.5, 80.9, 80.6, 80.1, 79.8).mapIndexed { i, kg -> WeightEntry(start.plusDays(i * 4L), kg, "Seans sonrası") }
+        Store.outfits.value = (0..10).associate { i -> today.minusDays(i + 1L) to OutfitLog(today.minusDays(i + 1L), "winter", (i * 2) % 6) }
+        Store.bodyDays.value = mapOf(today to BodyDay(today, listOf(IdleEvent("15:40", "Can sıkıntısı", "geçti")), snackKcal = 150, offPlan = 1))
         Store.loaded.value = true
     }
 
@@ -123,10 +155,15 @@ class ScreensTest {
     }
 
     @Test fun t0_today() = tab(0)
-    @Test fun t1_week() = tab(1)
-    @Test fun t2_focus() = tab(2)
-    @Test fun t3_growth() = tab(3)
-    @Test fun t4_me() = tab(4)
+    @Test fun t1_transform() = tab(1)
+    @Test fun t2_week() = tab(2)
+    @Test fun t3_focus() = tab(3)
+    @Test fun t4_growth() = tab(4)
+    @Test fun t5_me() = tab(5)
+    @Test fun s_body() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.BodyScreen() } }
+    @Test fun s_style() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.StyleScreen() } }
+    @Test fun s_idle() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.IdleScreen() } }
+    @Test fun s_standard() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.StandardEditorScreen("seed_s_contour", null) } }
     @Test fun s_habitDetail() = paparazzi.snapshot { Frame { HabitDetailScreen("h1") } }
     @Test fun s_wizard() = paparazzi.snapshot { Frame { HabitWizardScreen(null, null) } }
     @Test fun s_project() = paparazzi.snapshot { Frame { ProjectDetailScreen("p1") } }

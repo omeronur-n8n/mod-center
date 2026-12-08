@@ -32,10 +32,12 @@ class MainActivity : ComponentActivity() {
     /** Bildirime dokununca ilgili ekran açılır. */
     private fun route(intent: Intent?) {
         when (intent?.getStringExtra("open")) {
-            "plan" -> { Nav.stack.clear(); Nav.tab.intValue = 1; Nav.push(Screen.PlanWizard) }
-            "deep" -> { Nav.stack.clear(); Nav.tab.intValue = 2; Nav.push(Screen.DeepSession(intent.getStringExtra("extra")?.ifBlank { null })) }
-            "week" -> { Nav.stack.clear(); Nav.tab.intValue = 1 }
+            "plan" -> { Nav.stack.clear(); Nav.tab.intValue = 2; Nav.push(Screen.PlanWizard) }
+            "deep" -> { Nav.stack.clear(); Nav.tab.intValue = 3; Nav.push(Screen.DeepSession(intent.getStringExtra("extra")?.ifBlank { null })) }
+            "week" -> { Nav.stack.clear(); Nav.tab.intValue = 2 }
             "today" -> { Nav.stack.clear(); Nav.tab.intValue = 0 }
+            "idle" -> { Nav.stack.clear(); Nav.tab.intValue = 0; Nav.push(Screen.Idle) }
+            "transform" -> { Nav.stack.clear(); Nav.tab.intValue = 1 }
         }
         intent?.removeExtra("open")
     }

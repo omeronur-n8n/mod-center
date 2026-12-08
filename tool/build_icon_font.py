@@ -18,6 +18,11 @@ ICONS = {  # Kotlin adı: UIcons adı
  'forward':'angle-small-right','back':'angle-small-left','down':'angle-small-down','close':'cross-small',
  'delete':'trash','edit':'pencil','play':'play','pause':'pause','stop':'stop','check':'check',
  'minus':'minus','clock':'clock',
+ # dönüşüm, beden, stil, ısrarcı bildirimler
+ 'transform':'crown','shirt':'shirt','scale':'scale','ban':'ban','utensils':'utensils','sparkles':'sparkles',
+ 'alarm':'alarm-clock','bellRing':'bell-ring','apple':'apple-whole','walk':'walking','water':'water','bed':'bed',
+ 'razor':'razor-barber','shopping':'shopping-bag','bolt':'bolt','warning':'triangle-warning','userCheck':'user-check',
+ 'widget':'apps',
 }
 root = pathlib.Path(sys.argv[1]); repo = pathlib.Path(__file__).resolve().parents[1]
 css = (root/'css/regular/rounded.css').read_text()
