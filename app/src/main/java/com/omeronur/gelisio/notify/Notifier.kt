@@ -506,8 +506,8 @@ object Notifier {
             }
             "sunday" -> {
                 if (allow(ctx, plan, type, date)) {
-                    post(ctx, 7002, base(ctx, CH_RITUALS, "Pazar planlaması", "Haftayı gözden geçir, sonra her rol için 2–3 hedef seç.")
-                        .setContentIntent(openIntent(ctx, "plan")))
+                    post(ctx, 7002, base(ctx, CH_RITUALS, "Haftalık rapor hazır", "Skorun, en çok kaçırdığın 3 şey ve gelecek hafta neyi küçülteceğin. Sonra Pazar planı.")
+                        .setContentIntent(openIntent(ctx, "report")).addAction(0, "Pazar planı", openIntent(ctx, "plan", code = 7003)))
                 }
                 finish()
             }

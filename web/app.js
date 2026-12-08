@@ -6,7 +6,7 @@ import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp,
 } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/firestore/+esm";
-import { StyleGuide, BodyGuide, seedBody, seedStyle, seedMoves, suggestions } from "./guides.js";
+import { StyleGuide, BodyGuide, seedBody, seedStyle, seedMoves, seedLangs, suggestions } from "./guides.js";
 import * as T from "./transform.js";
 
 const app = initializeApp({
@@ -26,17 +26,17 @@ const PHIL = [["monastic", "Keşiş"], ["bimodal", "Çift modlu"], ["rhythmic", 
 const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const TABS = [
   { href: "#/today", label: "Bugün", id: "today", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
-  { href: "#/transform", label: "Dönüşüm", id: "transform", icon: "M3 18h18M4 18l-1-11 5 4 4-7 4 7 5-4-1 11" },
-  { href: "#/habits", label: "Alışkanlık", id: "habits", icon: "M5 12l4 4 10-10" },
-  { href: "#/projects/project", label: "Proje", id: "projects", icon: "M4 6h16M4 12h10M4 18h7" },
-  { href: "#/week", label: "Hafta", id: "week", icon: "M4 5h16v14H4zM4 10h16M9 5v14" },
+  { href: "#/bodytab", label: "Beden", id: "body", icon: "M12 5a2 2 0 100-4 2 2 0 000 4zM6 9h12M12 9v6M9 22l3-7 3 7" },
+  { href: "#/style", label: "Stil", id: "style", icon: "M8 3l4 3 4-3 5 4-3 4-2-1v11H8V10l-2 1-3-4z" },
+  { href: "#/growth", label: "Gelişim", id: "growth", icon: "M12 22V12M12 12c0-5 4-8 9-8 0 5-4 8-9 8zM12 14c0-4-3-6-7-6 0 4 3 6 7 6" },
+  { href: "#/week", label: "İş", id: "work", icon: "M4 5h16v14H4zM4 10h16M9 5v14" },
   { href: "#/me", label: "Ben", id: "me", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6" },
 ];
 
 /* ---------- Durum ---------- */
 const S = {
   user: null, profile: {}, identities: [], habits: [], logs: {}, projects: [], sessions: [], outputs: [], weeks: {}, error: null,
-  standards: [], sidx: {}, weights: [], bodyDays: {}, outfits: {}, loaded: false, cat: null,
+  standards: [], sidx: {}, weights: [], bodyDays: {}, outfits: {}, loaded: false, cat: null, langLogs: [],
 };
 
 /* İçerik kataloğu: internetten (GitHub), olmazsa bu klasördeki kopya. */
@@ -250,6 +250,9 @@ function startListening(uid) {
       idleTimes: Array.isArray(d.body?.idleTimes) ? d.body.idleTimes : ["15:30", "21:30"],
       shopDone: d.shopDone || [],
       seeded: d.seeded || [],
+      langs: d.langs || {},
+      badges: d.badges || {},
+      avatar: d.avatar || {},
       exists: s.exists(),
       fromServer: !s.metadata.fromCache,
     };
@@ -285,6 +288,10 @@ function startListening(uid) {
   on(col("weights"), (s) => { S.weights = s.docs.map((d) => ({ date: d.id, kg: Number(d.data().kg), note: d.data().note || "" })).filter((w) => w.kg > 0).sort((a, b) => a.date.localeCompare(b.date)); });
   on(col("bodyDays"), (s) => { S.bodyDays = {}; s.docs.forEach((d) => { const x = d.data(); S.bodyDays[d.id] = { idle: x.idle || [], snackKcal: Number(x.snackKcal) || 0, offPlan: Number(x.offPlan) || 0, treat: !!x.treat, meals: x.meals || {}, eaten: x.eaten || [], moves: x.moves || [], steps: Number(x.steps) || 0 }; }); });
   on(col("outfits"), (s) => { S.outfits = {}; s.docs.forEach((d) => { const x = d.data(); S.outfits[d.id] = { season: x.season || "winter", idx: Number(x.idx) || 0 }; }); });
+  on(col("langLogs"), (s) => {
+    S.langLogs = s.docs.map((d) => { const x = d.data(); return { id: d.id, lang: x.lang || "", date: x.date || "", minutes: Number(x.minutes) || 0, words: Number(x.words) || 0, kind: x.kind || "" }; })
+      .filter((l) => l.date).sort((a, b) => b.date.localeCompare(a.date));
+  });
   on(col("outputs"), (s) => { S.outputs = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || "")); });
 }
 
@@ -416,7 +423,9 @@ function viewToday() {
   </section>
   ${dueStds.length ? `<section class="section"><div class="hr"><h3 style="margin:0">O kişi bugün</h3><a class="linkish" href="#/transform">Tümü ›</a></div>
     ${dueStds.map((s) => stdRow(s, t)).join("")}</section>` : ""}
-  <section class="section"><h3>Bölümler</h3>${sectionTiles(t)}</section>`;
+  <section class="section"><h3>Bölümler</h3>${sectionTiles(t)}
+    <div class="tiles" style="margin-top:12px"><a class="glass tile" href="#/langs"><span class="ico">🗣️</span><strong>Diller</strong><span class="faint">bugün ${T.langMinutes(S.langLogs, null, t, t)} dk${isSession(t) ? " · seansta 3 saat" : ""}</span></a>
+    <a class="glass tile" href="#/report"><span class="ico">📊</span><strong>Haftalık rapor</strong><span class="faint">${dow(t) === 7 ? "bugün hazır" : "haftanın gidişatı"}</span></a></div></section>`;
 }
 
 function viewHabits() {
@@ -889,11 +898,11 @@ let seeding = false;
 async function maybeSeed() {
   const p = S.profile;
   if (seeding || !S.user || !p.fromServer || !S.stdFromServer || !p.onboarded) return;
-  const missing = ["kilo", "stil", "hareket"].filter((x) => !p.seeded.includes(x));
+  const missing = ["kilo", "stil", "hareket", "dil"].filter((x) => !p.seeded.includes(x));
   if (!missing.length) return;
   seeding = true;
   const today = todayKey();
-  const list = [...(missing.includes("kilo") ? seedBody(p) : []), ...(missing.includes("stil") ? seedStyle() : []), ...(missing.includes("hareket") ? seedMoves() : [])];
+  const list = [...(missing.includes("kilo") ? seedBody(p) : []), ...(missing.includes("stil") ? seedStyle() : []), ...(missing.includes("hareket") ? seedMoves() : []), ...(missing.includes("dil") ? seedLangs(p) : [])];
   for (const s of list) {
     if (S.standards.some((x) => x.id === s.id)) continue;
     const { id, ...rest } = s;
@@ -904,7 +913,7 @@ async function maybeSeed() {
 }
 
 /* ---------- Dönüşüm sekmesi ---------- */
-function viewTransform() {
+function viewTransform(embedded = false) {
   const t = todayKey();
   const p = S.profile;
   const sc = scoreOf(t);
@@ -917,7 +926,7 @@ function viewTransform() {
   const list = StyleGuide[season];
   const oi = S.outfits[t]?.idx ?? T.suggestOutfit(season, list.length, S.outfits, t);
   return `
-  <header class="head"><div><p class="eyebrow">Olmak istediğin kişi</p><h1>Dönüşüm</h1></div><a class="primary" href="#/std/new">Ekle</a></header>
+  <header class="head"><div><p class="eyebrow">Olmak istediğin kişi</p><h1>${embedded ? "Ben" : "Dönüşüm"}</h1></div><a class="primary" href="#/std/new">Ekle</a></header>
   <div class="glass card strong">
     ${U.futureEdit ? `<form class="stack" data-f="future">
         <label class="field">Olmak istediğim kişi (tek cümle)<input name="futureSelf" maxlength="160" value="${esc(p.futureSelf)}" placeholder="68 kiloda, stilini bilen, sözünü tutan biri"></label>
@@ -933,7 +942,9 @@ function viewTransform() {
     </div>
   </div>
 
-  <section class="section"><h3>Bölümler</h3>${sectionTiles(t)}
+  <section class="section"><div class="tiles">
+    <a class="glass tile" href="#/report"><span class="ico">📊</span><strong>Haftalık rapor</strong><span class="faint">Skor, kaçırılanlar, öneri</span></a>
+    <a class="glass tile" href="#/badges"><span class="ico">🏅</span><strong>Rozetler</strong><span class="faint">30 · 60 · 90 gün</span></a></div>
     <a class="glass item" href="#/me"><span style="font-size:20px">🔔</span><div class="grow"><strong>Bildirim yoğunluğu</strong>
       <p class="faint">${T.level(p.nagLevel).label}${typeof Notification !== "undefined" && Notification.permission === "granted" ? " · tarayıcı bildirimi açık" : " · tarayıcı bildirimi kapalı"}</p></div><span class="faint">›</span></a>
   </section>
@@ -1152,8 +1163,8 @@ function viewStyle() {
     const w = S.outfits[addDays(t, -i)];
     strip += `<span style="flex:1;height:30px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:${!w ? "rgba(255,255,255,.05)" : w.season === "winter" ? "rgba(139,124,255,.35)" : "rgba(124,245,210,.35)"}">${w ? w.idx + 1 : ""}</span>`;
   }
-  return `<a class="back" href="#/transform">‹ Dönüşüm</a>
-  <header class="head"><div><p class="eyebrow">${esc(StyleGuide.palette)}</p><h1>Stil</h1></div></header>
+  return `<header class="head"><div><p class="eyebrow">${esc(StyleGuide.palette)}</p><h1>Stil</h1></div></header>
+  ${avatarBlock()}
   <div class="glass card"><strong>${esc(StyleGuide.goal)}</strong><p class="muted">${esc(StyleGuide.rotationRule)}</p></div>
   <div class="seg-tabs" style="margin:14px 0"><a href="#/style" data-a="season" data-k="winter" class="${season === "winter" ? "on" : ""}">Kış</a><a href="#/style" data-a="season" data-k="summer" class="${season === "summer" ? "on" : ""}">Yaz</a></div>
   <div class="glass card strong">
@@ -1360,6 +1371,166 @@ function ideasBlock(season) {
       ${x.source ? `<a class="linkish" href="${esc(x.source)}" target="_blank" rel="noopener">Kaynak: ${esc(host(x.source))}</a>` : ""}</div>`).join("")}</section>`;
 }
 
+/* ---------- Avatar, Beden sekmesi, Gelişim, Diller, Rapor, Rozetler ---------- */
+const heaviness = (kg, s, t) => (s <= t ? 0 : Math.max(0, Math.min(1.2, (kg - t) / (s - t))));
+function avatarBlock() {
+  const t = todayKey(), p = S.profile;
+  const season = T.seasonOf(t), list = StyleGuide[season];
+  const oi = S.outfits[t]?.idx ?? T.suggestOutfit(season, list.length, S.outfits, t);
+  const o = list[oi], kg = S.weights[S.weights.length - 1]?.kg ?? p.startKg;
+  return `<div class="glass card strong"><div class="row2" style="grid-template-columns:1fr 1fr;align-items:end;text-align:center">
+    <div>${T.avatarSVG(p.avatar, heaviness(kg, p.startKg, p.targetKg), o.top, o.bottom, o.shoes, 120)}<p><strong>Şimdi · ${fmtKg(kg)} kg</strong></p><p class="faint">#${oi + 1} ${S.outfits[t] ? "giydin" : "bugünün kombini"}</p></div>
+    <div>${T.avatarSVG(p.avatar, 0, list[0].top, list[0].bottom, list[0].shoes, 120)}<p><strong style="color:var(--mint)">Hedef · ${Math.round(p.targetKg)} kg</strong></p><p class="faint">#1 hedef görünüm</p></div>
+  </div><p class="faint">Fotoğraf saklanmaz; avatar kodla çizilir. Gövde son tartına, kıyafet günün kombinine göre değişir.</p></div>`;
+}
+
+function viewBodyTab() {
+  const t = todayKey(), p = S.profile;
+  const last = S.weights[S.weights.length - 1], cur = last ? last.kg : p.startKg;
+  const bd = S.bodyDays[t] || {};
+  const due = S.standards.filter((s) => s.area === "body" && T.isDue(s, S.sidx, t))
+    .sort((a, b) => (T.kept(S.sidx, a.id, t) !== undefined) - (T.kept(S.sidx, b.id, t) !== undefined) || (a.time || "99").localeCompare(b.time || "99"));
+  const tile = (href, ico, title, sub) => `<a class="glass tile" href="${href}"><span class="ico">${ico}</span><strong>${esc(title)}</strong><span class="faint">${esc(sub)}</span></a>`;
+  return `<header class="head"><div><p class="eyebrow">${BodyGuide.phases[T.phaseIndex(p.bodyStart, t)][0]}</p><h1>Beden</h1></div></header>
+  <a class="glass card strong" href="#/body"><div class="hr"><span class="big">${fmtKg(cur)} <span class="faint">kg</span></span>
+    <span class="muted">${fmtKg(Math.max(0, cur - p.targetKg))} kg kaldı · hedef ${fmtKg(p.targetKg)}</span></div>${bar((p.startKg - cur) / Math.max(0.1, p.startKg - p.targetKg))}</a>
+  <div class="glass card" style="margin-top:12px"><div class="hr"><span class="big">${(bd.steps || 0).toLocaleString("tr")}</span><span class="faint">adım (telefondan)</span></div>${bar((bd.steps || 0) / 6000)}</div>
+  <section class="section"><div class="tiles">
+    ${tile("#/meals", "🍽️", "Beslenme", `${(bd.eaten || []).length}/4 öğün yendi`)}${tile("#/moves", "🚶", "Hareket", (bd.moves || []).length ? "rutin ✓" : "10 dk rutin")}
+    ${tile("#/body", "⚖️", "Kilo planı", "Tartı, faz, rehber")}${tile("#/idle", "⚡", "Boşta kaldım", "Su + 10 dk kalk")}</div></section>
+  ${due.length ? `<section class="section"><h3>Beden · bugün</h3>${due.map((s) => stdRow(s, t)).join("")}</section>` : ""}`;
+}
+
+function viewGrowth() {
+  const t = todayKey();
+  const mind = S.standards.filter((s) => (s.area === "mind" || s.area === "social") && T.isDue(s, S.sidx, t));
+  const tile = (href, ico, title, sub) => `<a class="glass tile" href="${href}"><span class="ico">${ico}</span><strong>${esc(title)}</strong><span class="faint">${esc(sub)}</span></a>`;
+  return `<header class="head"><div><p class="eyebrow">Diller, alışkanlıklar, hobiler</p><h1>Gelişim</h1></div></header>
+  <a class="glass card strong" href="#/langs"><div class="hr"><div><h2>Diller</h2><p class="muted">🇷🇺 🇬🇧 🇸🇦 📜 · bugün ${T.langMinutes(S.langLogs, null, t, t)} dk · seri ${T.langStreak(S.langLogs, null, t)} gün</p></div><span class="faint">›</span></div></a>
+  <section class="section"><div class="tiles">${tile("#/habits", "✅", "Alışkanlıklar", `${activeHabits().length} aktif`)}${tile("#/projects/hobby", "🎨", "Hobiler", `${S.projects.filter((x) => x.kind === "hobby" && !x.archived).length} hobi`)}
+    ${tile("#/projects/project", "🚀", "Projeler", `${S.projects.filter((x) => x.kind === "project" && !x.archived).length} proje`)}${tile("#/badges", "🏅", "Rozetler", "30 · 60 · 90 gün")}</div></section>
+  ${mind.length ? `<section class="section"><h3>Zihin ve sosyal · bugün</h3>${mind.map((s) => stdRow(s, t)).join("")}</section>` : ""}`;
+}
+
+function viewLangs() {
+  const t = todayKey(), p = S.profile, logs = S.langLogs;
+  const session = isSession(t), enCourse = T.langCfg(p, "en").courseDays.includes(dow(t));
+  return `<a class="back" href="#/growth">‹ Gelişim</a>
+  <header class="head"><div><p class="eyebrow">${T.langMinutes(logs, null, T.weekStart(t), t)} dk bu hafta · seri ${T.langStreak(logs, null, t)} gün</p><h1>Diller</h1></div></header>
+  ${session ? `<div class="glass card strong"><h2>Seans günü: 3 saat dil</h2><p class="muted">90 dk Rusça + 90 dk İngilizce. Seans bitince ikisini birden kaydet.</p>
+    <button class="primary block" data-a="langSession">Seans dilini kaydet (2 × 90 dk)</button></div>` : ""}
+  ${T.LANGS.map((L) => {
+    const c = T.langCfg(p, L.key), tm = T.langMinutes(logs, L.key, t, t), wk = T.langMinutes(logs, L.key, T.weekStart(t), t);
+    return `<section class="section"><div class="glass card ${tm >= c.goalMin && c.active ? "strong" : ""}">
+      <div class="hr"><div><h2>${L.flag} ${L.label}${c.active ? "" : " · beklemede"}</h2>
+        <p class="muted">Bugün ${tm}/${c.goalMin} dk · hafta ${wk} dk · seri ${T.langStreak(logs, L.key, t)}</p>
+        <p class="faint" style="color:var(--lavender)">${esc(c.level)}${c.courseDays.length ? ` · Kurs: ${c.courseDays.map((d) => DAYS[d - 1]).join(" ")}${c.courseTime ? " " + esc(c.courseTime) : ""}` : ""}</p></div></div>
+      ${bar(tm / Math.max(1, c.goalMin))}
+      <div class="row2" style="grid-template-columns:repeat(3,1fr)">${[10, 20, 30].map((m) => `<button class="ghost" data-a="langAdd" data-l="${L.key}" data-m="${m}">+${m} dk</button>`).join("")}</div>
+      <p class="faint">${esc(L.tip)}</p>
+      <details><summary class="linkish" style="cursor:pointer">Ayarlar</summary>
+        <form class="stack" data-f="lang" style="margin-top:10px"><input type="hidden" name="key" value="${L.key}">
+          <label class="inline-check"><input type="checkbox" name="active" ${c.active ? "checked" : ""}> Aktif</label>
+          <div class="row2"><label class="field">Günlük hedef (dk)<input type="number" name="goalMin" min="5" step="5" value="${c.goalMin}"></label>
+            <label class="field">Kurs saati<input type="time" name="courseTime" value="${esc(c.courseTime)}"></label></div>
+          <div class="field">Kurs günleri<div class="checks">${DAYS.map((d, i) => `<label><input type="checkbox" name="courseDays" value="${i + 1}" ${c.courseDays.includes(i + 1) ? "checked" : ""}>${d}</label>`).join("")}</div></div>
+          <button class="ghost" type="submit">Kaydet</button></form></details>
+    </div></section>`;
+  }).join("")}
+  <section class="section"><h3>İngilizce konuşma hazırlığı${enCourse ? " · bugün kurs var" : ""}</h3><div class="glass card ${enCourse ? "strong" : ""}">
+    <ol style="margin:0;padding-left:20px;line-height:1.7">${T.SPEAKING_PREP.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+    ${enCourse ? `<button class="primary block" data-a="speakDone">Hazırlandım</button>` : `<p class="faint">İngilizce kurs günlerini ayarlardan seç; o günler hatırlatma gelir.</p>`}</div></section>
+  ${logs.length ? `<section class="section"><h3>Son kayıtlar</h3>${logs.slice(0, 8).map((l) => {
+    const L = T.LANGS.find((x) => x.key === l.lang);
+    return `<div class="glass item"><span class="grow">${L ? L.flag + " " + L.label : esc(l.lang)}</span><span class="faint">${fmtShort(l.date)} · ${l.minutes} dk</span><button class="linkish" data-a="langDel" data-id="${l.id}">Sil</button></div>`;
+  }).join("")}</section>` : ""}`;
+}
+
+function weekReport(back) {
+  const t = todayKey(), start = addDays(T.weekStart(t), -7 * back), end = [addDays(start, 6), t].sort()[0];
+  const days = []; for (let d = start; d <= end; d = addDays(d, 1)) days.push(d);
+  const avg = (a, b) => { const v = []; for (let d = a; d <= b; d = addDays(d, 1)) { const p = scoreOf(d).pct; if (p != null) v.push(p); } return v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; };
+  const wk = Object.fromEntries(T.weeklyAverages(S.weights));
+  const metric = (m) => S.standards.find((s) => s.metric === m);
+  const keptN = (s) => (s ? days.filter((d) => T.kept(S.sidx, s.id, d) === true).length : 0);
+  const steps = days.map((d) => S.bodyDays[d]?.steps || 0).filter((x) => x > 0);
+  const missed = [];
+  S.standards.filter((s) => !s.archived).forEach((s) => {
+    const due = days.filter((d) => T.isDue(s, S.sidx, d) && d < t).length;
+    if (due) missed.push({ title: s.title, kept: days.filter((d) => T.kept(S.sidx, s.id, d) === true && d < t).length, due, s });
+  });
+  activeHabits().forEach((h) => {
+    const due = days.filter((d) => scheduled(h, d) && d < t).length;
+    if (due) missed.push({ title: h.name, kept: days.filter((d) => isDone(st(h.id, d)) && d < t).length, due, s: null });
+  });
+  const top = missed.filter((m) => m.kept < m.due).sort((a, b) => a.kept / a.due - b.kept / b.due || b.due - a.due).slice(0, 3);
+  const w = top.find((m) => m.s && m.due >= 3 && m.kept / m.due < 0.5);
+  let sug = null;
+  if (w) {
+    const s = w.s, r = Math.round((w.kept / w.due) * 100);
+    if (s.everyDays > 1) sug = { text: `"${s.title}" %${r}'da kaldı. Sıklığı ${s.everyDays} günden ${s.everyDays + Math.max(1, Math.floor(s.everyDays / 2))} güne çıkar.`, apply: { everyDays: s.everyDays + Math.max(1, Math.floor(s.everyDays / 2)) }, s };
+    else if (s.days.length > 3) sug = { text: `"${s.title}" %${r}'da kaldı. Haftada 3 güne indir (Pzt, Çar, Cum); oturunca geri artır.`, apply: { days: [1, 3, 5] }, s };
+    else sug = { text: `"${s.title}" %${r}'da kaldı. Saatini değiştir ya da daha küçük bir sürümünü yaz.`, apply: null, s };
+  }
+  return { start, end: addDays(start, 6), score: avg(start, end), prev: avg(addDays(start, -7), addDays(start, -1)), weight: wk[start], weightPrev: wk[addDays(start, -7)],
+    protein: keptN(metric("protein")), steps: steps.length ? Math.round(steps.reduce((a, b) => a + b, 0) / steps.length) : 0, stepDays: steps.length,
+    lang: T.langMinutes(S.langLogs, null, start, end), langPrev: T.langMinutes(S.langLogs, null, addDays(start, -7), addDays(start, -1)),
+    routine: keptN(metric("move")), meals: keptN(metric("meals")), top, sug };
+}
+
+function viewReport() {
+  const back = U.reportBack || 0, r = weekReport(back);
+  U.lastSug = r.sug;
+  const pc = (x) => (x == null ? "—" : Math.round(x * 100) + "%");
+  const diff = r.score != null && r.prev != null ? Math.round((r.score - r.prev) * 100) : null;
+  const stat = (l, v, s) => `<div class="stat"><span class="faint">${l}</span><span class="big" style="font-size:22px">${v}</span><span class="faint">${s}</span></div>`;
+  return `<a class="back" href="#/me">‹ Ben</a>
+  <header class="head"><div><p class="eyebrow">${fmtShort(r.start)} – ${fmtShort(r.end)}</p><h1>Haftalık rapor</h1></div>
+    <div class="seg-group"><button class="seg" data-a="repBack" data-d="1">‹</button>${back ? `<button class="seg" data-a="repBack" data-d="-1">›</button>` : ""}</div></header>
+  <div class="glass card strong"><p class="eyebrow" style="color:var(--lavender)">O kişi skoru</p><span class="big" style="font-size:48px">${pc(r.score)}</span>
+    ${diff != null ? `<p class="muted" style="color:${diff >= 0 ? "var(--mint)" : "var(--warning)"}">${diff >= 0 ? "▲" : "▼"} ${Math.abs(diff)} puan geçen haftaya göre</p>` : ""}</div>
+  <div class="stats" style="grid-template-columns:1fr 1fr;margin-top:12px">
+    ${stat("Kilo", r.weight != null ? fmtKg(r.weight) : "—", r.weight != null && r.weightPrev != null ? `${r.weight - r.weightPrev >= 0 ? "+" : "−"}${fmtKg(Math.abs(r.weight - r.weightPrev))} kg` : "hafta ortalaması")}
+    ${stat("Protein", `${r.protein}/7`, "hedef ≥5 gün")}
+    ${stat("Adım", r.steps ? r.steps.toLocaleString("tr") : "—", `${r.stepDays} günlük ortalama`)}
+    ${stat("Dil", `${r.lang} dk`, r.langPrev ? `geçen hafta ${r.langPrev} dk` : "bu hafta")}
+    ${stat("Hareket rutini", `${r.routine} gün`, "yormayan rutin")}
+    ${stat("4 öğün plandan", `${r.meals} gün`, "Beslenme")}</div>
+  <section class="section"><h3>En çok kaçırılan 3</h3><div class="glass card">
+    ${r.top.length ? r.top.map((m, i) => `<div class="hr"><span><strong style="color:var(--lavender)">${i + 1}</strong> ${esc(m.title)}<br><span class="faint">${m.kept}/${m.due} gün</span></span><strong style="${m.kept / m.due < 0.5 ? "color:var(--warning)" : ""}">%${Math.round((m.kept / m.due) * 100)}</strong></div>`).join("")
+      : `<p style="color:var(--mint)">Bu hafta kaçırılan yok. Böyle devam.</p>`}</div></section>
+  <section class="section"><h3>Gelecek hafta neyi küçültmeli</h3><div class="glass card ${r.sug ? "strong" : ""}">
+    ${r.sug ? `<p>${esc(r.sug.text)}</p>${r.sug.apply ? `<button class="primary block" data-a="applySug">Uygula</button>` : `<a class="ghost" href="#/std/${r.sug.s.id}">Standardı düzenle</a>`}`
+      : `<p class="muted">Küçültülecek bir şey yok. Bir standardı büyütmeyi düşün ya da olduğu gibi koru.</p>`}</div></section>`;
+}
+
+function badgeList() {
+  const t = todayKey();
+  let best = 0, cur = 0;
+  for (let i = 365; i >= 1; i--) { const sc = scoreOf(addDays(t, -i)); if (!sc.due) continue; if ((sc.pct || 0) >= 0.8) { cur++; best = Math.max(best, cur); } else cur = 0; }
+  const s = Math.max(best, strongStreak(t));
+  const maxReps = Math.max(0, ...activeHabits().map(reps));
+  const lost = S.weights.length ? S.profile.startKg - S.weights[S.weights.length - 1].kg : 0;
+  const langDays = new Set(S.langLogs.map((l) => l.date)).size;
+  return [["s7", "🔥", "7 gün o kişi", "%80+ skorla art arda 7 gün", 7, s], ["s30", "🏅", "30 gün", "%80+ skorla art arda 30 gün", 30, s],
+    ["s60", "🥈", "60 gün", "%80+ skorla art arda 60 gün", 60, s], ["s90", "🏆", "90 gün", "%80+ skorla art arda 90 gün: artık kimliğin", 90, s],
+    ["h30", "🌱", "Alışkanlık 30", "Bir alışkanlıkta 30 tekrar", 30, maxReps], ["h66", "⚙️", "Otomatik", "Bir alışkanlıkta 66 tekrar", 66, maxReps],
+    ["w5", "⚖️", "−5 kg", "Başlangıçtan 5 kg", 5, Math.floor(lost)], ["w10", "💎", "−10 kg", "Başlangıçtan 10 kg", 10, Math.floor(lost)],
+    ["l30", "🗣️", "30 gün dil", "Toplam 30 gün dil çalışması", 30, langDays]].map(([id, icon, title, desc, goal, progress]) => ({ id, icon, title, desc, goal, progress, earned: progress >= goal }));
+}
+
+function viewBadges() {
+  const list = badgeList(), got = S.profile.badges || {};
+  const newly = list.filter((b) => b.earned && !got[b.id]);
+  if (newly.length) { setDoc(userRef(), { badges: { ...got, ...Object.fromEntries(newly.map((b) => [b.id, todayKey()])) } }, { merge: true }).catch(() => {}); toast("Yeni rozet: " + newly[0].title); }
+  return `<a class="back" href="#/me">‹ Ben</a><header class="head"><div><p class="eyebrow">${list.filter((b) => b.earned).length}/${list.length} kazanıldı</p><h1>Rozetler</h1></div></header>
+  <p class="faint">Rozet eğlence; asıl ödül her gün o kişi olmak.</p>
+  <div class="stats" style="margin-top:12px">${list.map((b) => `<div class="stat" style="text-align:center;${b.earned ? "border-color:rgba(229,66,94,.5)" : "opacity:.55"}">
+    <span style="font-size:30px">${b.icon}</span><strong style="display:block">${esc(b.title)}</strong>
+    <span class="faint" style="${b.earned ? "color:var(--mint)" : ""}">${b.earned ? (got[b.id] ? fmtShort(got[b.id]) : "kazanıldı") : `${Math.min(b.progress, b.goal)}/${b.goal}`}</span>${bar(b.progress / b.goal)}</div>`).join("")}</div>
+  <div class="glass card" style="margin-top:12px">${list.map((b) => `<p class="faint">${b.icon} ${esc(b.title)}: ${esc(b.desc)}</p>`).join("")}</div>`;
+}
+
 /* ---------- Yönlendirme ---------- */
 const parts = () => location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
 
@@ -1379,25 +1550,30 @@ function render() {
   let body;
   let active = "today";
   switch (a) {
-    case "habits": active = "habits"; body = viewHabits(); break;
+    case "habits": active = "growth"; body = viewHabits(); break;
     case "habit":
-      active = "habits";
+      active = "growth";
       body = b === "new" ? viewHabitForm(null) : c === "edit" ? viewHabitForm(b) : viewHabitDetail(b);
       break;
-    case "projects": active = "projects"; body = viewProjects(b === "hobby" ? "hobby" : "project"); break;
+    case "projects": active = "growth"; body = viewProjects(b === "hobby" ? "hobby" : "project"); break;
     case "project":
-      active = "projects";
+      active = "growth";
       body = b === "new" ? viewProjectForm(null, c) : c === "edit" ? viewProjectForm(b) : viewProjectDetail(b);
       break;
-    case "week": active = "week"; body = viewWeek(); break;
-    case "transform": active = "transform"; body = viewTransform(); break;
-    case "std": active = "transform"; body = b === "new" ? viewStdForm(null, c) : viewStdForm(b); break;
-    case "body": active = "transform"; body = viewBody(); break;
-    case "idle": active = "transform"; body = viewIdle(); break;
-    case "style": active = "transform"; body = viewStyle(); break;
-    case "meals": active = "transform"; body = viewMeals(); break;
-    case "moves": active = "transform"; body = viewMoves(); break;
-    case "me": active = "me"; body = viewMe(); break;
+    case "week": active = "work"; body = viewWeek(); break;
+    case "transform": active = "me"; body = viewTransform(); break;
+    case "bodytab": active = "body"; body = viewBodyTab(); break;
+    case "growth": active = "growth"; body = viewGrowth(); break;
+    case "langs": active = "growth"; body = viewLangs(); break;
+    case "report": active = "me"; body = viewReport(); break;
+    case "badges": active = "me"; body = viewBadges(); break;
+    case "std": active = "me"; body = b === "new" ? viewStdForm(null, c) : viewStdForm(b); break;
+    case "body": active = "body"; body = viewBody(); break;
+    case "idle": active = "body"; body = viewIdle(); break;
+    case "style": active = "style"; body = viewStyle(); break;
+    case "meals": active = "body"; body = viewMeals(); break;
+    case "moves": active = "body"; body = viewMoves(); break;
+    case "me": active = "me"; body = viewTransform(true) + viewMe(); break;
     default: body = viewToday();
   }
   const err = S.error ? `<p class="error" style="margin-bottom:14px">${esc(S.error)}</p>` : "";
@@ -1483,6 +1659,30 @@ const A = {
     if (cur === v) { await deleteDoc(ref); toast("Geri alındı"); return; }
     await setDoc(ref, { standardId: id, date: d, kept: v, at: serverTimestamp() });
     toast(v ? (S.profile.futureSelf ? `+1 oy: ${S.profile.futureSelf}` : "Yapıldı") : "Dürüst kayıt. Yarın yeniden.");
+  },
+  langAdd: async (el) => {
+    const t = todayKey();
+    await setDoc(doc(colRef("langLogs"), newId("langLogs")), { lang: el.dataset.l, date: t, minutes: Number(el.dataset.m), words: 0, kind: "çalışma" });
+    toast(`${T.LANGS.find((x) => x.key === el.dataset.l).label} +${el.dataset.m} dk`);
+  },
+  langSession: async () => {
+    const t = todayKey();
+    for (const l of ["ru", "en"]) await setDoc(doc(colRef("langLogs"), newId("langLogs")), { lang: l, date: t, minutes: 90, words: 0, kind: "seans" });
+    await setDoc(doc(colRef("standardLogs"), `seed_l_session_${t}`), { standardId: "seed_l_session", date: t, kept: true, at: serverTimestamp() });
+    toast("3 saat dil kaydedildi");
+  },
+  speakDone: async () => {
+    const t = todayKey();
+    await setDoc(doc(colRef("standardLogs"), `seed_l_speak_${t}`), { standardId: "seed_l_speak", date: t, kept: true, at: serverTimestamp() });
+    await setDoc(doc(colRef("langLogs"), newId("langLogs")), { lang: "en", date: t, minutes: 10, words: 0, kind: "konuşma hazırlığı" });
+    toast("Hazırsın. Derste bir kez gönüllü konuş.");
+  },
+  langDel: (el) => deleteDoc(doc(colRef("langLogs"), el.dataset.id)),
+  repBack: (el) => { U.reportBack = Math.max(0, (U.reportBack || 0) + Number(el.dataset.d)); render(); },
+  applySug: async () => {
+    const g = U.lastSug; if (!g?.apply) return;
+    await setDoc(doc(colRef("standards"), g.s.id), g.apply, { merge: true });
+    toast("Küçültüldü. Kolay olan yapılır.");
   },
   mealEat: async (el) => {
     const bd = bodyDay(), slot = el.dataset.slot;
@@ -1700,6 +1900,21 @@ const F = {
       mission: (fd.get("mission") || "").trim(), roles, values,
       workPhilosophy: fd.get("workPhilosophy") || null, schemaVersion: 2, updatedAt: serverTimestamp(),
     }, { merge: true });
+    toast("Kaydedildi");
+  },
+
+  lang: async (fd) => {
+    const key = fd.get("key"), p = S.profile;
+    const cfg = { ...T.langCfg(p, key), active: fd.get("active") === "on", goalMin: Math.max(5, Number(fd.get("goalMin")) || 30), courseTime: fd.get("courseTime") || "", courseDays: fd.getAll("courseDays").map(Number) };
+    await setDoc(userRef(), { langs: { [key]: cfg } }, { merge: true });
+    if (key === "en") {
+      const ex = S.standards.find((s) => s.id === "seed_l_speak");
+      if (!cfg.courseDays.length) { if (ex) await setDoc(doc(colRef("standards"), ex.id), { archived: true }, { merge: true }); }
+      else {
+        const m = mins(cfg.courseTime); const tm = m != null ? `${pad(Math.floor((m - 60 + 1440) % 1440 / 60))}:${pad((m - 60 + 1440) % 60)}` : "17:00";
+        await setDoc(doc(colRef("standards"), "seed_l_speak"), { title: "İngilizce kurs öncesi 10 dk konuşma hazırlığı", why: "Konuyu tahmin et, 5 cümle hazırla, 2 soru yaz.", area: "mind", kind: "do", everyDays: 0, metric: "speak", source: "dil", order: 3, createdAt: ex?.createdAt || todayKey(), days: cfg.courseDays, time: tm, archived: false });
+      }
+    }
     toast("Kaydedildi");
   },
 

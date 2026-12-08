@@ -9,10 +9,10 @@
   --text: #F8EEF1;
   --text2: rgba(248, 238, 241, .6);
   --text3: rgba(248, 238, 241, .35);
-  --glass: rgba(255, 255, 255, .06);
-  --glassStrong: rgba(255, 255, 255, .10);
-  --stroke: rgba(255, 255, 255, .10);
-  --shine: rgba(255, 255, 255, .22);
+  --glass: rgba(229, 66, 94, .08);
+  --glassStrong: rgba(239, 84, 112, .15);
+  --stroke: rgba(255, 160, 180, .16);
+  --shine: rgba(255, 194, 207, .32);
   --r: 24px;
   --rb: 16px;
   --ease: cubic-bezier(.22, 1, .36, 1);
@@ -39,12 +39,12 @@ body::before, body::after {
   height: 520px;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: .35;
+  opacity: .5;
   pointer-events: none;
   z-index: -1;
 }
 body::before { background: var(--mint); top: -180px; left: -140px; }
-body::after { background: var(--lavender); bottom: -200px; right: -160px; }
+body::after { background: #9E1A3B; bottom: -200px; right: -160px; }
 
 main {
   max-width: 880px;
@@ -195,7 +195,7 @@ a.item:hover { background: var(--glassStrong); }
 .runbar { position: sticky; top: 10px; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 14px; }
 .clock { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
 .ring-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px var(--mint); animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .35; } }
+@keyframes pulse { 50% { opacity: .5; } }
 
 /* ---------- Alt gezinme ---------- */
 .tabbar {

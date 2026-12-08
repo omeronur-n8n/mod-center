@@ -151,10 +151,10 @@ private fun ErrorBanner() {
 
 private val tabs = listOf(
     GelisioIcons.today to "Bugün",
-    GelisioIcons.transform to "Dönüşüm",
-    GelisioIcons.week to "Hafta",
-    GelisioIcons.focus to "Odak",
+    GelisioIcons.physical to "Beden",
+    GelisioIcons.shirt to "Stil",
     GelisioIcons.growth to "Gelişim",
+    GelisioIcons.focus to "İş",
     GelisioIcons.me to "Ben",
 )
 
@@ -192,10 +192,10 @@ internal fun Tabs() {
         Crossfade(Nav.tab.intValue, animationSpec = G.motion(), label = "tab") { t ->
             when (t) {
                 0 -> TodayTab()
-                1 -> com.omeronur.gelisio.ui.screens.TransformTab()
-                2 -> WeekTab()
-                3 -> FocusTab()
-                4 -> GrowthTab()
+                1 -> com.omeronur.gelisio.ui.screens.BodyTab()
+                2 -> com.omeronur.gelisio.ui.screens.StyleScreen(asTab = true)
+                3 -> GrowthTab()
+                4 -> if (Nav.workSeg.intValue == 0) WeekTab() else FocusTab()
                 else -> MeTab()
             }
         }
@@ -293,6 +293,10 @@ private fun ScreenFor(s: Screen) {
         Screen.Style -> com.omeronur.gelisio.ui.screens.StyleScreen()
         Screen.Nutrition -> com.omeronur.gelisio.ui.screens.NutritionScreen()
         Screen.Moves -> com.omeronur.gelisio.ui.screens.MovesScreen()
+        Screen.Languages -> com.omeronur.gelisio.ui.screens.LanguagesScreen()
+        is Screen.Report -> com.omeronur.gelisio.ui.screens.ReportScreen(s.weeksAgo)
+        Screen.Badges -> com.omeronur.gelisio.ui.screens.BadgesScreen()
+        Screen.AvatarEdit -> com.omeronur.gelisio.ui.screens.AvatarEditScreen()
     }
 }
 

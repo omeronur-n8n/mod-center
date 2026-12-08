@@ -155,7 +155,7 @@ fun TodayTab() {
 
         // O kişinin bugünkü standartları
         if (dueStds.isNotEmpty()) {
-            SectionTitle("O kişi bugün", action = "Tümü", onAction = { Nav.tab.intValue = 1 })
+            SectionTitle("O kişi bugün", action = "Tümü", onAction = { Nav.tab.intValue = 5 })
             Text("Dokun: yaptım/tuttum · Uzun bas: yapamadım", style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
             dueStds.sortedWith(compareBy({ sidx[it.id]?.get(today) != null }, { it.time.ifBlank { "99" } })).forEach { st ->
                 StandardRow(st, sidx, today)
@@ -179,7 +179,12 @@ fun TodayTab() {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTile(GelisioIcons.bolt, "Boşta kaldım", "Su + 10 dk kalk", Modifier.weight(1f)) { Nav.push(Screen.Idle) }
-            SectionTile(GelisioIcons.shirt, "Kombin #${oi + 1}" + if (outfits[today] != null) " ✓" else "", list.getOrNull(oi)?.top ?: "", Modifier.weight(1f)) { Nav.push(Screen.Style) }
+            SectionTile(GelisioIcons.shirt, "Kombin #${oi + 1}" + if (outfits[today] != null) " ✓" else "", list.getOrNull(oi)?.top ?: "", Modifier.weight(1f)) { Nav.tab.intValue = 2 }
+        }
+        val langLogsT by Store.langLogs.collectAsState()
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionTile(GelisioIcons.quote, "Diller", "bugün ${com.omeronur.gelisio.data.langMinutes(langLogsT, null, today, today)} dk" + if (sessionDay) " · seansta 3 saat" else "", Modifier.weight(1f)) { Nav.push(Screen.Languages) }
+            SectionTile(GelisioIcons.scoreboard, "Haftalık rapor", if (today.dayOfWeek.value == 7) "bugün hazır" else "haftanın gidişatı", Modifier.weight(1f)) { Nav.push(Screen.Report()) }
         }
 
         // Sıradaki derin blok

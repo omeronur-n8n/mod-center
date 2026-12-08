@@ -121,7 +121,7 @@ fun FocusTab() {
     val quote = remember(custom) { Quotes.pick(ctx, PrincipleContext.DEEP_WORK, custom) }
     val running = RunningSession.get(ctx)
 
-    TabPage("Odak", subtitle = "Derin çalışma · ${quarterKey(today).replace("-", " ")}") {
+    TabPage("İş", subtitle = "Derin çalışma · ${quarterKey(today).replace("-", " ")}", actions = { com.omeronur.gelisio.ui.WorkSwitch() }) {
         if (running != null) {
             GlassCard(strong = true, onClick = { Nav.push(Screen.DeepSession(running.projectId.ifBlank { null })) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

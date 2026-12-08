@@ -538,3 +538,49 @@ private fun Tier0(finish: (String, Int) -> Unit) {
         BodyGuide.tier0.forEach { s -> Chip(s.name, false, { finish(s.name, 0) }) }
     }
 }
+
+/** Beden sekmesi: kilo özeti, adım, bölümler ve bedenle ilgili bugünkü standartlar. */
+@Composable
+fun BodyTab() {
+    val today = LocalDate.now()
+    val profile by Store.profile.collectAsState()
+    val weights by Store.weights.collectAsState()
+    val stds by Store.standards.collectAsState()
+    val sidx by Store.stdIndex.collectAsState()
+    val bodyDays by Store.bodyDays.collectAsState()
+    val bd = bodyDays[today]
+    val last = weights.lastOrNull()
+    val cur = last?.kg ?: profile.startKg
+    com.omeronur.gelisio.ui.TabPage("Beden", subtitle = phaseOf(profile.bodyStart, today).label) {
+        GlassCard(strong = true, onClick = { Nav.push(Screen.Body) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProgressRing(((profile.startKg - cur) / (profile.startKg - profile.targetKg).coerceAtLeast(0.1)).toFloat(), diameter = 96.dp, strokeWidth = 10.dp) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(cur.kg(), style = MaterialTheme.typography.titleLarge)
+                        Text("kg", style = MaterialTheme.typography.labelSmall, color = G.textSecondary)
+                    }
+                }
+                Spacer(Modifier.width(16.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("${(cur - profile.targetKg).coerceAtLeast(0.0).kg()} kg kaldı", style = MaterialTheme.typography.titleMedium)
+                    Text("Hedef ${profile.targetKg.kg()} kg · başlangıç ${profile.startKg.kg()}", style = MaterialTheme.typography.bodySmall)
+                    Text(if (last != null) "Son tartı ${last.date.trShort()}" else "Henüz tartı yok", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+                }
+            }
+        }
+        StepsCard()
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionTile(GelisioIcons.utensils, "Beslenme", "${bd?.eaten?.size ?: 0}/4 öğün yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
+            SectionTile(GelisioIcons.walk, "Hareket", if ((bd?.moves?.size ?: 0) > 0) "rutin ✓" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionTile(GelisioIcons.scale, "Kilo planı", "Tartı, faz, rehber", Modifier.weight(1f)) { Nav.push(Screen.Body) }
+            SectionTile(GelisioIcons.bolt, "Boşta kaldım", "Su + 10 dk kalk", Modifier.weight(1f)) { Nav.push(Screen.Idle) }
+        }
+        val due = stds.filter { !it.archived && it.area == com.omeronur.gelisio.data.Area.BODY && com.omeronur.gelisio.data.isDue(it, sidx, today) }
+        if (due.isNotEmpty()) {
+            SectionTitle("Beden · bugün")
+            due.sortedWith(compareBy({ sidx[it.id]?.get(today) != null }, { it.time.ifBlank { "99" } })).forEach { StandardRow(it, sidx, today) }
+        }
+    }
+}

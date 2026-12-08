@@ -296,6 +296,11 @@ object Seeds {
         Standard("seed_m_meals", "4 öğünü plandan ye", "Kahvaltı, öğle, ara, akşam: Beslenme'deki günün seçenekleri.", Area.BODY, days = all, time = "21:15", metric = "meals", source = "kilo", order = 12),
     )
 
+    fun langs(p: Profile): List<Standard> = listOf(
+        Standard("seed_l_session", "Seansta dil: 90 dk Rusça + 90 dk İngilizce", "Seans 6 saat; 3 saatini dile ver. Busuu + kurs tekrarı.", Area.MIND, days = p.dialysisDays.ifEmpty { listOf(2, 4, 6) }, time = "09:30", metric = "lang", source = "dil", order = 1),
+        Standard("seed_l_daily", "Günün Busuu dersi (Rusça ya da İngilizce)", "Seans olmayan günler 20 dk yeter.", Area.MIND, days = (1..7).filter { it !in p.dialysisDays }.ifEmpty { listOf(1, 3, 5, 7) }, time = "20:30", metric = "lang", source = "dil", order = 2),
+    )
+
     /** "O kişi" için hazır öneriler (kitaplardan türetilmiş ilkeler). */
     val suggestions = listOf(
         Triple("Sabah ilk 1 saat telefona bakmaz", Area.MIND, "dont"),

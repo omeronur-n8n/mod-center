@@ -129,7 +129,7 @@ fun WeekTab() {
         }
     }
 
-    TabPage("Hafta", subtitle = "${key.substringAfter("-W")}. hafta · ${weekRange(today)}") {
+    TabPage("İş", subtitle = "${key.substringAfter("-W")}. hafta · ${weekRange(today)}", actions = { com.omeronur.gelisio.ui.WorkSwitch() }) {
         GlassCard(strong = true) {
             Row {
                 BigNumber(q2?.let { "%$it" } ?: "—", "II. Kare", Modifier.weight(1f), G.mint)

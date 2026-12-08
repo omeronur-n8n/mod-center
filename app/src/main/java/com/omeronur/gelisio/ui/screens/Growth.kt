@@ -78,6 +78,8 @@ import com.omeronur.gelisio.ui.components.pressable
 import com.omeronur.gelisio.ui.components.trLong
 import com.omeronur.gelisio.ui.components.trShort
 import com.omeronur.gelisio.ui.icons.GelisioIcons
+import com.omeronur.gelisio.ui.components.GIcon
+import androidx.compose.ui.unit.sp
 import com.omeronur.gelisio.ui.theme.G
 import java.time.LocalDate
 import java.time.ZoneId
@@ -106,7 +108,28 @@ fun GrowthTab() {
     val quote = remember(custom) { Quotes.pick(ctx, PrincipleContext.HOBBY, custom) }
     val active = projects.filter { !it.archived }
 
-    TabPage("Gelişim", subtitle = "Projeler ve hobiler") {
+    TabPage("Gelişim", subtitle = "Diller, hobiler, projeler") {
+        val langLogs by Store.langLogs.collectAsState()
+        val todayL = java.time.LocalDate.now()
+        GlassCard(strong = true, onClick = { Nav.push(Screen.Languages) }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(GelisioIcons.quote, G.mint)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Diller", style = MaterialTheme.typography.titleMedium)
+                    Text("🇷🇺 🇬🇧 🇸🇦 📜 · bugün ${com.omeronur.gelisio.data.langMinutes(langLogs, null, todayL, todayL)} dk · seri ${com.omeronur.gelisio.data.langStreak(langLogs, null, todayL)} gün", style = MaterialTheme.typography.bodySmall)
+                }
+                GIcon(GelisioIcons.forward, size = 16.sp, color = G.textTertiary)
+            }
+        }
+        val stdsG by Store.standards.collectAsState()
+        val sidxG by Store.stdIndex.collectAsState()
+        val mind = stdsG.filter { !it.archived && (it.area == com.omeronur.gelisio.data.Area.MIND || it.area == com.omeronur.gelisio.data.Area.SOCIAL) && com.omeronur.gelisio.data.isDue(it, sidxG, todayL) }
+        if (mind.isNotEmpty()) {
+            SectionTitle("Zihin ve sosyal · bugün")
+            mind.forEach { StandardRow(it, sidxG, todayL) }
+        }
+        SectionTitle("Projeler ve hobiler")
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             PrimaryButton("Proje", { Nav.push(Screen.ProjectEditor(kind = "project")) }, Modifier.weight(1f), icon = GelisioIcons.project)
             GlassButton("Hobi", { Nav.push(Screen.ProjectEditor(kind = "hobby")) }, Modifier.weight(1f), icon = GelisioIcons.hobby, color = G.mint)

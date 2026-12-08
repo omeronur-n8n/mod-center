@@ -60,6 +60,10 @@ sealed interface Screen {
     data object Style : Screen
     data object Nutrition : Screen
     data object Moves : Screen
+    data object Languages : Screen
+    data class Report(val weeksAgo: Int = 0) : Screen
+    data object Badges : Screen
+    data object AvatarEdit : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */
@@ -68,6 +72,7 @@ data class HabitTemplate(val name: String, val full: String, val twoMin: String,
 object Nav {
     val stack = mutableStateListOf<Screen>()
     val tab = mutableIntStateOf(0)
+    val workSeg = mutableIntStateOf(0) // İş sekmesi: 0 = Hafta, 1 = Odak
     val toast = mutableStateOf<String?>(null)
 
     fun push(s: Screen) {
@@ -147,5 +152,20 @@ fun SubPage(
                 content = bottom,
             )
         }
+    }
+}
+
+/** Aynı içerik hem sekme (büyük başlık) hem alt sayfa (geri butonu) olarak gösterilebilsin. */
+@Composable
+fun Page(asTab: Boolean, title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    if (asTab) TabPage(title, subtitle, content = content) else SubPage(title, subtitle, content = content)
+}
+
+/** İş sekmesinde Hafta / Odak geçişi. */
+@Composable
+fun WorkSwitch() {
+    androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        com.omeronur.gelisio.ui.components.Chip("Hafta", Nav.workSeg.intValue == 0, { Nav.workSeg.intValue = 0 })
+        com.omeronur.gelisio.ui.components.Chip("Odak", Nav.workSeg.intValue == 1, { Nav.workSeg.intValue = 1 })
     }
 }

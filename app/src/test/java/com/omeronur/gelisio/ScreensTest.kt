@@ -140,6 +140,9 @@ class ScreensTest {
         Store.bodyDays.value = mapOf(today to BodyDay(today, listOf(IdleEvent("15:40", "Can sıkıntısı", "geçti")), snackKcal = 150, offPlan = 1))
         com.omeronur.gelisio.data.Catalog.data.value = com.omeronur.gelisio.data.Catalog.parse(java.io.File("src/main/assets/catalog.json").readText(), "test")
         Store.bodyDays.value = mapOf(today to BodyDay(today, listOf(IdleEvent("15:40", "Can sıkıntısı", "geçti")), snackKcal = 150, offPlan = 1, eaten = setOf("breakfast"), moves = setOf("m1", "m2")))
+        Store.langLogs.value = (1..9).flatMap { i -> listOf(com.omeronur.gelisio.data.LangLog("r$i", "ru", today.minusDays(i.toLong()), 20 + i * 3), com.omeronur.gelisio.data.LangLog("e$i", "en", today.minusDays(i.toLong()), 15)) } +
+            com.omeronur.gelisio.data.LangLog("r0", "ru", today, 20)
+        Store.profile.value = Store.profile.value.copy(dialysisDays = listOf(2, 4, 6))
         Store.loaded.value = true
     }
 
@@ -157,11 +160,15 @@ class ScreensTest {
     }
 
     @Test fun t0_today() = tab(0)
-    @Test fun t1_transform() = tab(1)
-    @Test fun t2_week() = tab(2)
-    @Test fun t3_focus() = tab(3)
-    @Test fun t4_growth() = tab(4)
+    @Test fun t1_body() = tab(1)
+    @Test fun t2_style() = tab(2)
+    @Test fun t3_growth() = tab(3)
+    @Test fun t4_work() = tab(4)
     @Test fun t5_me() = tab(5)
+    @Test fun s_langs() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LanguagesScreen() } }
+    @Test fun s_report() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.ReportScreen(0) } }
+    @Test fun s_badges() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.BadgesScreen() } }
+    @Test fun s_avatar() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.AvatarEditScreen() } }
     @Test fun s_nutrition() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.NutritionScreen() } }
     @Test fun s_moves() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.MovesScreen() } }
     @Test fun s_body() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.BodyScreen() } }

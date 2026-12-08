@@ -65,6 +65,18 @@ data class Profile(
     // Stil
     val shopDone: List<String> = emptyList(),
     val seeded: List<String> = emptyList(),
+    // Diller, rozetler, avatar
+    val langs: Map<String, LangCfg> = emptyMap(),
+    val badges: Map<String, String> = emptyMap(),
+    val avatar: AvatarCfg = AvatarCfg(),
+)
+
+/** Avatar görünümü (fotoğraftan değil, bu ayarlardan çizilir). */
+data class AvatarCfg(
+    val skin: String = "#E8BFA3",
+    val hair: String = "#3B2A22",
+    val glasses: Boolean = true,
+    val beard: Boolean = true,
 )
 
 data class Identity(val id: String = "", val statement: String = "")

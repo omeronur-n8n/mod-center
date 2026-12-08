@@ -80,7 +80,10 @@ fun MeTab() {
     val logs by Store.logIndex.collectAsState()
     var confirmOut by remember { mutableStateOf(false) }
 
-    TabPage("Ben", subtitle = user?.email) {
+    TabPage("Ben", subtitle = "Olmak istediğin kişi", actions = {
+        IconGlassButton(GelisioIcons.add, { Nav.push(Screen.StandardEditor()) })
+    }) {
+        TransformBlock()
         SectionTitle("Kimlikler ve oylar", action = "Düzenle", onAction = { Nav.push(Screen.Identities) })
         GlassCard(strong = true, onClick = { Nav.push(Screen.Identities) }) {
             if (identities.isEmpty()) Text("Henüz kimlik yok. İlk alışkanlıkla birlikte yazılır.", style = MaterialTheme.typography.bodyMedium, color = G.textSecondary)

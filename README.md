@@ -4,7 +4,12 @@ Kişisel gelişim uygulaması: kimlik → hedef → haftalık plan → günlük 
 Native Android (Kotlin + Jetpack Compose), Firebase Auth (Google) + Cloud Firestore ile cihazlar arası senkron.
 Yol haritası ve spesifikasyon: Claude Docs'taki "Gelisio — Yol Haritası ve Spesifikasyon".
 
-## Sekmeler
+## Düzen (1.3)
+Sekmeler konuya göre: **Bugün** · **Beden** (kilo, adım, beslenme, hareket, boşta kaldım) · **Stil** (avatar, kombin, bakım) ·
+**Gelişim** (diller, alışkanlıklar, hobiler, projeler) · **İş** (Hafta / Odak) · **Ben** (olmak istediğin kişi, standartlar, haftalık rapor, rozetler, ayarlar).
+Tema: Dark Glass Cherry. Avatar fotoğraftan değil kodla çizilir; gövde son tartıya, kıyafet günün kombinine göre değişir.
+
+## Sekmeler (eski ayrıntı)
 | Sekme | İçerik |
 |---|---|
 | Bugün | Tamamlanma halkası, alışkanlık kartları (dokun = tam, uzun bas = minimum, sola kaydır = atla), zincir, kurtarma, Goldilocks önerisi, Sadece başla (2 dk sürüm + 5 dk sayaç), sıradaki derin blok, günün cümlesi, Günlük Özel Zafer |

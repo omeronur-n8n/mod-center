@@ -235,3 +235,12 @@ export function seedMoves() {
     st("seed_m_meals", "4 öğünü plandan ye", "Kahvaltı, öğle, ara, akşam: Beslenme'deki günün seçenekleri.", "body", { time: "21:15", metric: "meals", source: "kilo", order: 12 }),
   ];
 }
+
+export function seedLangs(p) {
+  const dd = (p.dialysisDays && p.dialysisDays.length) ? p.dialysisDays : [2, 4, 6];
+  const free = [1, 2, 3, 4, 5, 6, 7].filter((d) => !dd.includes(d));
+  return [
+    st("seed_l_session", "Seansta dil: 90 dk Rusça + 90 dk İngilizce", "Seans 6 saat; 3 saatini dile ver. Busuu + kurs tekrarı.", "mind", { days: dd, time: "09:30", metric: "lang", source: "dil", order: 1 }),
+    st("seed_l_daily", "Günün Busuu dersi (Rusça ya da İngilizce)", "Seans olmayan günler 20 dk yeter.", "mind", { days: free.length ? free : [1, 3, 5, 7], time: "20:30", metric: "lang", source: "dil", order: 2 }),
+  ];
+}

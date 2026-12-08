@@ -82,24 +82,25 @@ import dev.chrisbanes.haze.hazeChild
 /** Arka plan bulanıklık kaynağı. Cam yüzeyler bu durumdan okur. */
 val LocalHaze = staticCompositionLocalOf<HazeState?> { null }
 
+// Dark Glass Cherry: vişne tonlu buzlu cam
 private val glassStyle = HazeStyle(
     backgroundColor = G.bgBottom,
-    tint = HazeTint(Color(0x14FFFFFF)),
-    blurRadius = 24.dp,
-    noiseFactor = 0.06f,
-    fallbackTint = HazeTint(Color(0x22FFFFFF)),
+    tint = HazeTint(Color(0x1AE5425E)),
+    blurRadius = 28.dp,
+    noiseFactor = 0.07f,
+    fallbackTint = HazeTint(Color(0x26E5425E)),
 )
 
 private val glassStrongStyle = HazeStyle(
     backgroundColor = G.bgBottom,
-    tint = HazeTint(Color(0x22FFFFFF)),
-    blurRadius = 30.dp,
-    noiseFactor = 0.06f,
-    fallbackTint = HazeTint(Color(0x30FFFFFF)),
+    tint = HazeTint(Color(0x2BEF5470)),
+    blurRadius = 34.dp,
+    noiseFactor = 0.07f,
+    fallbackTint = HazeTint(Color(0x38EF5470)),
 )
 
 /** Cam kenarı: üstte parlak, altta sönük — Apple tarzı ışık vurgusu. */
-private val rimBrush = Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color(0x14FFFFFF), Color(0x0AFFFFFF)))
+private val rimBrush = Brush.verticalGradient(listOf(Color(0x66FFC2CF), Color(0x26E5425E), Color(0x0FFFFFFF)))
 
 /** Liquid Glass yüzeyi: arka planı 24 dp bulanıklaştırır, %6 beyaz tint, 1 px ışıklı kenar. */
 fun Modifier.glass(shape: Shape, strong: Boolean = false): Modifier = composed {
@@ -159,10 +160,10 @@ fun GlassBackground(state: HazeState, content: @Composable BoxScope.() -> Unit) 
                 radius = r,
                 center = Offset(x, y),
             )
-            orb(G.mint, w * (0.10f + 0.12f * drift), h * 0.12f, w * 0.75f, 0.30f)
-            orb(G.lavender, w * (0.95f - 0.15f * drift), h * (0.38f + 0.05f * drift), w * 0.85f, 0.32f)
-            orb(G.mint, w * (0.25f + 0.2f * drift), h * 0.78f, w * 0.7f, 0.16f)
-            orb(G.lavender, w * 0.85f, h * (0.95f - 0.06f * drift), w * 0.6f, 0.22f)
+            orb(G.mint, w * (0.10f + 0.12f * drift), h * 0.10f, w * 0.85f, 0.42f)
+            orb(G.cherryDeep, w * (0.95f - 0.15f * drift), h * (0.38f + 0.05f * drift), w * 0.9f, 0.55f)
+            orb(G.lavender, w * (0.25f + 0.2f * drift), h * 0.78f, w * 0.7f, 0.14f)
+            orb(G.mint, w * 0.85f, h * (0.95f - 0.06f * drift), w * 0.6f, 0.28f)
         }
         content()
     }

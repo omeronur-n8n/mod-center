@@ -157,3 +157,73 @@ export function dayPlan(date, cat, bd, session) {
   }
   return plan;
 }
+
+/* ---------- Diller ---------- */
+export const LANGS = [
+  { key: "ru", label: "Rusça", flag: "🇷🇺", def: { active: true, goalMin: 30, goalWords: 10, courseDays: [], courseTime: "", level: "A2 kurs (12 Aralık) · Busuu: alfabe" }, tip: "Önce alfabe: her gün 3 harf ve onlarla 5 kelime. Kurs günü dersten önce 10 dk Busuu tekrarı." },
+  { key: "en", label: "İngilizce", flag: "🇬🇧", def: { active: true, goalMin: 30, goalWords: 10, courseDays: [], courseTime: "", level: "Kurs + Busuu" }, tip: "Speaking'de kaybolmamak için: dersten önce konuyu tahmin et, 5 cümleni hazırla, anlamadığında sormayı alışkanlık yap." },
+  { key: "ar", label: "Arapça", flag: "🇸🇦", def: { active: true, goalMin: 15, goalWords: 5, courseDays: [], courseTime: "", level: "Yeniden başlangıç" }, tip: "Bildiğini hatırlamak sıfırdan öğrenmekten hızlıdır: harfler ve harekeler, sonra sık kullanılan 100 kelime." },
+  { key: "ot", label: "Osmanlıca", flag: "📜", def: { active: false, goalMin: 10, goalWords: 3, courseDays: [], courseTime: "", level: "Arapça harflerden sonra" }, tip: "Arapça harfleri oturunca başla: önce elifba ile Türkçe kelime okumak, sonra kısa metinler." },
+];
+export const SPEAKING_PREP = [
+  "Bugünkü konuyu tahmin et ve onunla ilgili 10 kelime çıkar.",
+  "Kendinle ilgili 5 cümle yaz: işin, hafta sonun, bir planın.",
+  "Hocaya soracağın 2 soru hazırla.",
+  "Anlamadığında söyleyeceğin cümleyi ezberle: \"Could you say that again more slowly?\"",
+  "Derste en az bir kez gönüllü konuş; yanlış olsa da.",
+];
+export const langCfg = (p, k) => ({ ...LANGS.find((l) => l.key === k).def, ...((p.langs || {})[k] || {}) });
+export const langMinutes = (logs, lang, from, to) => logs.filter((l) => (!lang || l.lang === lang) && l.date >= from && l.date <= to).reduce((a, l) => a + l.minutes, 0);
+export function langStreak(logs, lang, today) {
+  const days = new Set(logs.filter((l) => !lang || l.lang === lang).map((l) => l.date));
+  let d = days.has(today) ? today : addDays(today, -1), n = 0;
+  while (days.has(d)) { n++; d = addDays(d, -1); }
+  return n;
+}
+
+/* ---------- Avatar (SVG) ---------- */
+const CLOTH = [["koyu yeşil", "#2F3B2B"], ["haki", "#5E6544"], ["zeytin", "#55603A"], ["yeşil", "#3E5A3A"], ["bordo", "#6A1C2C"], ["lacivert", "#1E2A47"], ["siyah", "#1A1A1D"], ["beyaz", "#ECEAE6"],
+  ["açık mavi", "#A9C8E6"], ["mavi", "#3B5B8A"], ["antrasit", "#3A3D42"], ["gri", "#6E7075"], ["pembe", "#E6A2B2"], ["lila", "#B6A3D6"], ["sarı", "#E2C25B"], ["ekru", "#E7DEC8"], ["krem", "#E7DEC8"], ["kahverengi", "#5B3A29"], ["kot", "#3D5A80"]];
+const cloth = (t, fb = "#3A3D42") => (CLOTH.find(([k]) => t.toLocaleLowerCase("tr").includes(k)) || [0, fb])[1];
+export function avatarSVG(cfg, heavy, top, bottom, shoes, w = 140) {
+  const h = Math.max(0, Math.min(1, heavy)), body = 1 + 0.3 * h, face = 1 + 0.12 * h;
+  const parts = top.split("+").map((s) => s.trim()).filter(Boolean);
+  const openP = parts.find((p) => p.includes("önü açık") || p.includes("mont"));
+  const colP = parts.find((p) => p.includes("yaka") && p !== openP);
+  const baseP = parts.find((p) => p !== openP && p !== colP) || openP || colP || top;
+  const base = cloth(baseP), open = openP ? cloth(openP) : null, collar = colP ? cloth(colP) : null;
+  const turtle = /kazak|balıkçı/i.test(baseP);
+  const legs = cloth(bottom, "#3D5A80"), shoe = /beyaz/i.test(shoes) ? "#F1F0EC" : cloth(shoes, "#1A1A1D");
+  const skin = cfg?.skin || "#E8BFA3", hair = cfg?.hair || "#3B2A22";
+  const cx = 50, tw = 46 * body, tl = cx - tw / 2, tr = cx + tw / 2, legW = 15 * (1 + 0.25 * h), armW = 11 * (1 + 0.2 * h);
+  const fw = 32 * face, hl = cx - fw / 2, hr = cx + fw / 2, hb = 52;
+  const sleeve = open || base, panel = tw * 0.34;
+  let s = `<svg viewBox="0 0 100 145" width="${w}" height="${w * 1.45}" role="img" aria-label="Avatar">`;
+  s += `<ellipse cx="${cx}" cy="144" rx="${34 * body}" ry="3" fill="rgba(0,0,0,.25)"/>`;
+  s += `<rect x="${cx - 1.5 - legW}" y="96" width="${legW}" height="42" rx="5" fill="${legs}"/><rect x="${cx + 1.5}" y="96" width="${legW}" height="42" rx="5" fill="${legs}"/>`;
+  s += `<rect x="${cx - 3.5 - legW}" y="136" width="${legW + 5}" height="7" rx="3.5" fill="${shoe}"/><rect x="${cx + 0.5}" y="136" width="${legW + 5}" height="7" rx="3.5" fill="${shoe}"/>`;
+  s += `<rect x="${tl - armW + 2}" y="60" width="${armW}" height="38" rx="5" fill="${sleeve}"/><rect x="${tr - 2}" y="60" width="${armW}" height="38" rx="5" fill="${sleeve}"/>`;
+  s += `<circle cx="${tl - armW / 2 + 2}" cy="99" r="${armW / 2.2}" fill="${skin}"/><circle cx="${tr + armW / 2 - 2}" cy="99" r="${armW / 2.2}" fill="${skin}"/>`;
+  s += `<rect x="${tl}" y="58" width="${tw}" height="44" rx="12" fill="${base}"/>`;
+  s += `<rect x="${cx - 6 * face}" y="50" width="${12 * face}" height="10" rx="3" fill="${skin}"/>`;
+  if (turtle) s += `<rect x="${cx - 8 * face}" y="54" width="${16 * face}" height="8" rx="3" fill="${base}"/>`;
+  if (collar) s += `<path d="M${cx - 9} 57 L${cx - 1} 64 L${cx - 10} 64Z M${cx + 9} 57 L${cx + 1} 64 L${cx + 10} 64Z" fill="${collar}"/>`;
+  if (open) {
+    s += `<rect x="${tl}" y="58" width="${panel}" height="44" rx="12" fill="${open}"/><rect x="${tr - panel}" y="58" width="${panel}" height="44" rx="12" fill="${open}"/>`;
+    [0, 1, 2].forEach((i) => { s += `<circle cx="${tl + panel - 3}" cy="${74 + i * 9}" r="1.1" fill="rgba(255,255,255,.4)"/>`; });
+  }
+  s += `<ellipse cx="${hl}" cy="35.5" rx="3" ry="4.5" fill="${skin}"/><ellipse cx="${hr}" cy="35.5" rx="3" ry="4.5" fill="${skin}"/>`;
+  s += `<ellipse cx="${cx}" cy="33" rx="${fw / 2}" ry="19" fill="${skin}"/>`;
+  if (cfg?.beard !== false) {
+    s += `<path d="M${hl + 1} 33 Q${hl + 1} ${hb + 4} ${cx} ${hb + 3} Q${hr - 1} ${hb + 4} ${hr - 1} 33 L${hr - 4} 34 Q${cx + 10} 43 ${cx} 44 Q${cx - 10} 43 ${hl + 4} 34Z" fill="${hair}" opacity=".92"/>`;
+    s += `<rect x="${cx - 7}" y="40" width="14" height="2.6" rx="1.3" fill="${hair}"/><line x1="${cx - 3.5}" y1="44.2" x2="${cx + 3.5}" y2="44.2" stroke="#B07A6A" stroke-width="1.2" stroke-linecap="round"/>`;
+  }
+  s += `<path d="M${hl - 0.5} 30 Q${hl - 1} 12 ${cx - 2} 10.5 Q${hr + 4} 10 ${hr + 0.5} 28 L${hr - 1.5} 22 Q${cx + 6} 17 ${cx - 8} 19.5 Q${hl + 4} 21 ${hl + 2} 30Z" fill="${hair}"/>`;
+  s += `<line x1="${cx - 11}" y1="25.5" x2="${cx - 4}" y2="24.8" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/><line x1="${cx + 4}" y1="24.8" x2="${cx + 11}" y2="25.5" stroke="${hair}" stroke-width="1.8" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx - 7}" cy="29.5" r="1.4" fill="#3A2A22"/><circle cx="${cx + 7}" cy="29.5" r="1.4" fill="#3A2A22"/>`;
+  if (cfg?.glasses !== false) {
+    s += `<g fill="rgba(255,255,255,.09)" stroke="#C9B79C" stroke-width=".9"><circle cx="${cx - 7}" cy="29.5" r="5.6"/><circle cx="${cx + 7}" cy="29.5" r="5.6"/></g>`;
+    s += `<g stroke="#C9B79C" stroke-width=".8"><line x1="${cx - 1.4}" y1="29" x2="${cx + 1.4}" y2="29"/><line x1="${cx - 12.6}" y1="29" x2="${hl + 0.5}" y2="28"/><line x1="${cx + 12.6}" y1="29" x2="${hr - 0.5}" y2="28"/></g>`;
+  }
+  return s + "</svg>";
+}

@@ -108,8 +108,9 @@ fun levelLabel(k: String) = when (k) {
     else -> "Acımasız"
 }
 
+/** Ben sekmesinin üst bloğu: olmak istediğin kişi, skorlar, standartlar. */
 @Composable
-fun TransformTab() {
+fun TransformBlock() {
     val today = LocalDate.now()
     val profile by Store.profile.collectAsState()
     val habits by Store.habits.collectAsState()
@@ -126,9 +127,7 @@ fun TransformTab() {
     val streak = remember(habits, logs, stds, sidx) { strongStreak(today, habits, logs, stds, sidx) }
     val active = stds.filter { !it.archived }
 
-    TabPage("Dönüşüm", subtitle = "Olmak istediğin kişi", actions = {
-        IconGlassButton(GelisioIcons.add, { Nav.push(Screen.StandardEditor(area = area)) })
-    }) {
+    run {
         GlassCard(strong = true, onClick = { editFuture = true }) {
             Text("OLMAK İSTEDİĞİM KİŞİ", style = MaterialTheme.typography.labelSmall, color = G.lavender)
             Spacer(Modifier.height(6.dp))
@@ -157,24 +156,9 @@ fun TransformTab() {
             Text("${score.done}/${score.due} iş bugün · alışkanlıklar + standartlar", style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
         }
 
-        SectionTitle("Bölümler")
-        val last = weights.lastOrNull()
-        val season = seasonOf(today)
-        val list = StyleGuide.list(season)
-        val idx = outfits[today]?.idx ?: suggestOutfit(season, list.size, outfits, today)
-        val bodyDays by Store.bodyDays.collectAsState()
-        val bdT = bodyDays[today]
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTile(GelisioIcons.scale, "Beden", (if (last != null) "%.1f kg".format(last.kg).replace('.', ',') else "Tartı yok") + " · " + phaseOf(profile.bodyStart, today).label.substringAfter("· "), Modifier.weight(1f)) { Nav.push(Screen.Body) }
-            SectionTile(GelisioIcons.utensils, "Beslenme", "${bdT?.eaten?.size ?: 0}/4 öğün yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val stepsNow by com.omeronur.gelisio.steps.Steps.today.collectAsState()
-            SectionTile(GelisioIcons.walk, "Hareket", (if (stepsNow > 0) "${"%,d".format(stepsNow).replace(',', '.')} adım · " else "") + if ((bdT?.moves?.size ?: 0) > 0) "rutin ✓" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }
-            SectionTile(GelisioIcons.shirt, "Stil", "Kombin #${idx + 1}" + if (outfits[today] != null) " ✓" else "", Modifier.weight(1f)) { Nav.push(Screen.Style) }
-        }
-        GlassCard(padding = 10.dp) {
-            NavRow(GelisioIcons.bellRing, "Bildirim yoğunluğu", levelLabel(profile.nagLevel) + if (profile.sticky) " · sabit bildirim açık" else "", onClick = { Nav.push(Screen.Notifications) })
+            SectionTile(GelisioIcons.scoreboard, "Haftalık rapor", "Skor, kaçırılanlar, öneri", Modifier.weight(1f)) { Nav.push(Screen.Report()) }
+            SectionTile(GelisioIcons.levelUp, "Rozetler", "30 · 60 · 90 gün", Modifier.weight(1f)) { Nav.push(Screen.Badges) }
         }
         WidgetCard()
 

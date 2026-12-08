@@ -39,6 +39,7 @@ object Store {
     val weights = MutableStateFlow<List<WeightEntry>>(emptyList())
     val bodyDays = MutableStateFlow<Map<LocalDate, BodyDay>>(emptyMap())
     val outfits = MutableStateFlow<Map<LocalDate, OutfitLog>>(emptyMap())
+    val langLogs = MutableStateFlow<List<LangLog>>(emptyList())
 
     val logIndex: StateFlow<LogIndex> get() = _logIndex
     private val _logIndex = MutableStateFlow<LogIndex>(emptyMap())
@@ -111,6 +112,12 @@ object Store {
                 date to OutfitLog(date, d.str("season", "winter"), d.int("idx"), d.str("note"))
             }.toMap()
         }
+        listen("langLogs") {
+            langLogs.value = it.mapNotNull { d ->
+                val date = d.date("date") ?: return@mapNotNull null
+                LangLog(d.id, d.str("lang"), date, d.int("minutes"), d.int("words"), d.str("kind"))
+            }.sortedByDescending { l -> l.date }
+        }
         listen("days") {
             days.value = it.mapNotNull { d ->
                 val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
@@ -175,6 +182,11 @@ object Store {
                 ),
                 "shopDone" to p.shopDone,
                 "seeded" to p.seeded,
+                "langs" to p.langs.mapValues { (_, c) ->
+                    mapOf("active" to c.active, "goalMin" to c.goalMin, "goalWords" to c.goalWords, "courseDays" to c.courseDays.sorted(), "courseTime" to c.courseTime, "level" to c.level)
+                },
+                "badges" to p.badges,
+                "avatar" to mapOf("skin" to p.avatar.skin, "hair" to p.avatar.hair, "glasses" to p.avatar.glasses, "beard" to p.avatar.beard),
                 "schemaVersion" to 3,
                 "updatedAt" to FieldValue.serverTimestamp(),
             ),
@@ -360,12 +372,13 @@ object Store {
     fun seedIfNeeded() {
         val p = profile.value
         if (!loaded.value) return
-        val missing = listOf("kilo", "stil", "hareket").filter { it !in p.seeded }
+        val missing = listOf("kilo", "stil", "hareket", "dil").filter { it !in p.seeded }
         if (missing.isEmpty()) return
         val today = LocalDate.now()
         if ("kilo" in missing) Seeds.body(p).forEach { saveStandard(it.copy(createdAt = today)) }
         if ("stil" in missing) Seeds.style().forEach { saveStandard(it.copy(createdAt = today)) }
         if ("hareket" in missing) Seeds.moves().forEach { saveStandard(it.copy(createdAt = today)) }
+        if ("dil" in missing) Seeds.langs(p).forEach { saveStandard(it.copy(createdAt = today)) }
         // Israrcı mod: akşam standartları susmasın diye sessiz saat başlangıcı 23:30'a alınır (bir kez).
         val quiet = if (p.quietStart == "22:00") "23:30" else p.quietStart
         saveProfile(p.copy(seeded = (p.seeded + missing).distinct(), quietStart = quiet, bodyStart = p.bodyStart ?: today))
@@ -387,6 +400,31 @@ object Store {
             ),
             SetOptions.merge(), // adım alanı (steps) sadece adım sayarından yazılır, ezilmesin
         )
+    }
+
+    // ---------- Diller ----------
+    fun addLangLog(l: LangLog) {
+        col("langLogs").document(newId("langLogs")).set(mapOf("lang" to l.lang, "date" to l.date.key(), "minutes" to l.minutes, "words" to l.words, "kind" to l.kind))
+    }
+
+    fun deleteLangLog(id: String) = col("langLogs").document(id).delete()
+
+    /** İngilizce kurs günleri değişince konuşma hazırlığı standardı o günlere bağlanır. */
+    fun saveLang(key: String, cfg: LangCfg) {
+        val p = profile.value
+        saveProfile(p.copy(langs = p.langs + (key to cfg)))
+        if (key == "en") {
+            val existing = standards.value.firstOrNull { it.id == "seed_l_speak" }
+            if (cfg.courseDays.isEmpty()) {
+                existing?.let { saveStandard(it.copy(archived = true)) }
+            } else {
+                val t = parseTime(cfg.courseTime)?.minusMinutes(60)?.let { "%02d:%02d".format(it.hour, it.minute) } ?: "17:00"
+                saveStandard(
+                    (existing ?: Standard("seed_l_speak", "İngilizce kurs öncesi 10 dk konuşma hazırlığı", "Konuyu tahmin et, 5 cümle hazırla, 2 soru yaz.", Area.MIND, metric = "speak", source = "dil", order = 3))
+                        .copy(days = cfg.courseDays, time = t, archived = false),
+                )
+            }
+        }
     }
 
     // ---------- Stil ----------
@@ -444,6 +482,14 @@ object Store {
             idleTimes = (body["idleTimes"] as? List<String>) ?: listOf("15:30", "21:30"),
             shopDone = (get("shopDone") as? List<String>).orEmpty(),
             seeded = (get("seeded") as? List<String>).orEmpty(),
+            langs = (get("langs") as? Map<String, Map<String, Any?>>).orEmpty().mapValues { (_, m) ->
+                LangCfg(
+                    m.b("active", true), m.n("goalMin", 30.0).toInt(), m.n("goalWords", 10.0).toInt(),
+                    (m["courseDays"] as? List<Number>)?.map { it.toInt() }.orEmpty(), m.s("courseTime"), m.s("level"),
+                )
+            },
+            badges = (get("badges") as? Map<String, String>).orEmpty(),
+            avatar = map("avatar").let { a -> if (a.isEmpty()) AvatarCfg() else AvatarCfg(a.s("skin", "#E8BFA3"), a.s("hair", "#3B2A22"), a.b("glasses", true), a.b("beard", true)) },
         )
     }
 

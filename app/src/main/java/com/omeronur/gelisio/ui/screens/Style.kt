@@ -57,7 +57,7 @@ import com.omeronur.gelisio.ui.theme.G
 import java.time.LocalDate
 
 @Composable
-fun StyleScreen() {
+fun StyleScreen(asTab: Boolean = false) {
     val today = LocalDate.now()
     val outfits by Store.outfits.collectAsState()
     val profile by Store.profile.collectAsState()
@@ -79,7 +79,8 @@ fun StyleScreen() {
         Nav.toast(if (prev != null) "Kural bozuldu: #${i + 1}'i ${prev.trShort()} giydin (2 hafta dolmadı)" else "#${i + 1} kaydedildi")
     }
 
-    SubPage("Stil", subtitle = "Kombin ve bakım · ${StyleGuide.palette}") {
+    com.omeronur.gelisio.ui.Page(asTab, "Stil", subtitle = "Kombin ve bakım") {
+        AvatarCard()
         GlassCard {
             Text(StyleGuide.goal, style = MaterialTheme.typography.titleSmall)
             Text(StyleGuide.rotationRule, style = MaterialTheme.typography.bodySmall)
