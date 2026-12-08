@@ -121,7 +121,7 @@ private fun Pill(text: String, action: Action, filled: Boolean = true) {
 /* ---------------- Bugün ---------------- */
 class GelisioWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 140.dp), DpSize(250.dp, 260.dp), DpSize(320.dp, 380.dp)))
+    override val sizeMode = SizeMode.Exact // gerçek boyuta göre çiz (satır sayısı yüksekliğe uyar)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { Content() }
 
@@ -161,7 +161,7 @@ class GelisioWidget : GlanceAppWidget() {
                         Pill(if (next.optBoolean("dont")) "Tuttum" else "Yaptım", markItem(next))
                     }
                 } else {
-                    val rows = ((size.height.value - 110) / 36).toInt().coerceIn(1, 10)
+                    val rows = ((size.height.value - 120) / 36).toInt().coerceIn(1, 12)
                     val shown = (open + list.filter { it.optBoolean("handled") }).take(rows)
                     if (shown.isEmpty()) Text("Bugün iş yok.", style = st(TXT2, 12))
                     shown.forEach { ItemRow(it) }
@@ -198,7 +198,7 @@ class GelisioWidget : GlanceAppWidget() {
 /* ---------------- Beslenme ---------------- */
 class MealsWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 140.dp), DpSize(250.dp, 220.dp)))
+    override val sizeMode = SizeMode.Exact // gerçek boyuta göre çiz (satır sayısı yüksekliğe uyar)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { Content() }
 
@@ -224,7 +224,7 @@ class MealsWidget : GlanceAppWidget() {
                 }
                 Text(next.optString("name"), maxLines = 1, style = st(TXT, 17, true))
                 val items = next.optJSONArray("items").strings()
-                val lines = if (size.height < 180.dp) 1 else 3
+                val lines = ((size.height.value - 150) / 18).toInt().coerceIn(1, 5)
                 items.take(lines).forEach { Text("• $it", maxLines = 1, style = st(TXT2, 12)) }
                 Text("~${next.optInt("kcal")} kcal · ${next.optInt("protein")} g protein", style = st(TXT3, 11))
                 Spacer(GlanceModifier.defaultWeight())
@@ -237,7 +237,7 @@ class MealsWidget : GlanceAppWidget() {
 /* ---------------- Adım ve hareket ---------------- */
 class StepsWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 120.dp)))
+    override val sizeMode = SizeMode.Exact // gerçek boyuta göre çiz (satır sayısı yüksekliğe uyar)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { Content() }
 
@@ -270,7 +270,7 @@ class StepsWidget : GlanceAppWidget() {
 /* ---------------- Kombin ---------------- */
 class StyleWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
-    override val sizeMode = SizeMode.Responsive(setOf(DpSize(120.dp, 120.dp), DpSize(250.dp, 140.dp)))
+    override val sizeMode = SizeMode.Exact // gerçek boyuta göre çiz (satır sayısı yüksekliğe uyar)
 
     override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent { Content() }
 
