@@ -183,7 +183,7 @@ object Store {
                 "shopDone" to p.shopDone,
                 "seeded" to p.seeded,
                 "langs" to p.langs.mapValues { (_, c) ->
-                    mapOf("active" to c.active, "goalMin" to c.goalMin, "goalWords" to c.goalWords, "courseDays" to c.courseDays.sorted(), "courseTime" to c.courseTime, "level" to c.level)
+                    mapOf("active" to c.active, "goalMin" to c.goalMin, "goalWords" to c.goalWords, "courseDays" to c.courseDays.sorted(), "courseTime" to c.courseTime, "level" to c.level, "label" to c.label, "flag" to c.flag, "custom" to c.custom)
                 },
                 "badges" to p.badges,
                 "avatar" to mapOf("skin" to p.avatar.skin, "hair" to p.avatar.hair, "glasses" to p.avatar.glasses, "beard" to p.avatar.beard),
@@ -427,6 +427,20 @@ object Store {
         }
     }
 
+    /** Yeni dil ekler; anahtar eklenme zamanından üretilir, böylece sıra korunur. */
+    fun addLang(name: String, flag: String, goalMin: Int = 15): String {
+        val key = "c_" + System.currentTimeMillis().toString(36)
+        saveLang(key, LangCfg(active = true, goalMin = goalMin, goalWords = 5, label = name.trim(), flag = flag, custom = true))
+        return key
+    }
+
+    /** Eklenen dili kaldırır; geçmiş dakika kayıtları istatistikte kalır. */
+    fun removeLang(key: String) {
+        val p = profile.value
+        profile.value = p.copy(langs = p.langs - key)
+        user().update(com.google.firebase.firestore.FieldPath.of("langs", key), FieldValue.delete())
+    }
+
     // ---------- Stil ----------
     fun wearOutfit(date: LocalDate, season: String, idx: Int) {
         col("outfits").document(date.key()).set(mapOf("season" to season, "idx" to idx))
@@ -486,6 +500,7 @@ object Store {
                 LangCfg(
                     m.b("active", true), m.n("goalMin", 30.0).toInt(), m.n("goalWords", 10.0).toInt(),
                     (m["courseDays"] as? List<Number>)?.map { it.toInt() }.orEmpty(), m.s("courseTime"), m.s("level"),
+                    m.s("label"), m.s("flag"), m.b("custom", false),
                 )
             },
             badges = (get("badges") as? Map<String, String>).orEmpty(),

@@ -4,7 +4,7 @@ import { initializeApp } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/app
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/auth/+esm";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp,
+  collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp, deleteField,
 } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/firestore/+esm";
 import { StyleGuide, BodyGuide, seedBody, seedStyle, seedMoves, seedLangs, suggestions } from "./guides.js";
 import * as T from "./transform.js";
@@ -1406,7 +1406,7 @@ function viewGrowth() {
   const mind = S.standards.filter((s) => (s.area === "mind" || s.area === "social") && T.isDue(s, S.sidx, t));
   const tile = (href, ico, title, sub) => `<a class="glass tile" href="${href}"><span class="ico">${ico}</span><strong>${esc(title)}</strong><span class="faint">${esc(sub)}</span></a>`;
   return `<header class="head"><div><p class="eyebrow">Diller, alışkanlıklar, hobiler</p><h1>Gelişim</h1></div></header>
-  <a class="glass card strong" href="#/langs"><div class="hr"><div><h2>Diller</h2><p class="muted">🇷🇺 🇬🇧 🇸🇦 📜 · bugün ${T.langMinutes(S.langLogs, null, t, t)} dk · seri ${T.langStreak(S.langLogs, null, t)} gün</p></div><span class="faint">›</span></div></a>
+  <a class="glass card strong" href="#/langs"><div class="hr"><div><h2>Diller</h2><p class="muted">${T.allLangs(S.profile).filter((L) => T.langCfg(S.profile, L.key).active).map((L) => L.flag).join(" ")} · bugün ${T.langMinutes(S.langLogs, null, t, t)} dk · seri ${T.langStreak(S.langLogs, null, t)} gün</p></div><span class="faint">›</span></div></a>
   <section class="section"><div class="tiles">${tile("#/habits", "✅", "Alışkanlıklar", `${activeHabits().length} aktif`)}${tile("#/projects/hobby", "🎨", "Hobiler", `${S.projects.filter((x) => x.kind === "hobby" && !x.archived).length} hobi`)}
     ${tile("#/projects/project", "🚀", "Projeler", `${S.projects.filter((x) => x.kind === "project" && !x.archived).length} proje`)}${tile("#/badges", "🏅", "Rozetler", "30 · 60 · 90 gün")}</div></section>
   ${mind.length ? `<section class="section"><h3>Zihin ve sosyal · bugün</h3>${mind.map((s) => stdRow(s, t)).join("")}</section>` : ""}`;
@@ -1419,7 +1419,7 @@ function viewLangs() {
   <header class="head"><div><p class="eyebrow">${T.langMinutes(logs, null, T.weekStart(t), t)} dk bu hafta · seri ${T.langStreak(logs, null, t)} gün</p><h1>Diller</h1></div></header>
   ${session ? `<div class="glass card strong"><h2>Seans günü: 3 saat dil</h2><p class="muted">90 dk Rusça + 90 dk İngilizce. Seans bitince ikisini birden kaydet.</p>
     <button class="primary block" data-a="langSession">Seans dilini kaydet (2 × 90 dk)</button></div>` : ""}
-  ${T.LANGS.map((L) => {
+  ${T.allLangs(p).map((L) => {
     const c = T.langCfg(p, L.key), tm = T.langMinutes(logs, L.key, t, t), wk = T.langMinutes(logs, L.key, T.weekStart(t), t);
     return `<section class="section"><div class="glass card ${tm >= c.goalMin && c.active ? "strong" : ""}">
       <div class="hr"><div><h2>${L.flag} ${L.label}${c.active ? "" : " · beklemede"}</h2>
@@ -1434,14 +1434,21 @@ function viewLangs() {
           <div class="row2"><label class="field">Günlük hedef (dk)<input type="number" name="goalMin" min="5" step="5" value="${c.goalMin}"></label>
             <label class="field">Kurs saati<input type="time" name="courseTime" value="${esc(c.courseTime)}"></label></div>
           <div class="field">Kurs günleri<div class="checks">${DAYS.map((d, i) => `<label><input type="checkbox" name="courseDays" value="${i + 1}" ${c.courseDays.includes(i + 1) ? "checked" : ""}>${d}</label>`).join("")}</div></div>
-          <button class="ghost" type="submit">Kaydet</button></form></details>
+          <button class="ghost" type="submit">Kaydet</button></form>
+        ${L.custom ? `<button class="linkish" style="color:var(--critical)" data-a="langRemove" data-l="${L.key}">${esc(L.label)} dilini kaldır</button>` : ""}</details>
     </div></section>`;
   }).join("")}
+  <section class="section"><h3>Dil ekle</h3><div class="glass card"><form class="stack" data-f="langNew">
+    <label class="field">Dil adı<input name="name" maxlength="30" placeholder="Örn. Almanca" list="langSug" required></label>
+    <datalist id="langSug">${T.LANG_SUGGESTIONS.map(([n]) => `<option value="${n}">`).join("")}</datalist>
+    <div class="checks">${T.LANG_SUGGESTIONS.filter(([n]) => !T.allLangs(p).some((L) => L.label.toLocaleLowerCase("tr") === n.toLocaleLowerCase("tr"))).map(([n, f]) => `<button type="button" class="ghost" data-a="langPick" data-n="${n}">${f} ${n}</button>`).join("")}</div>
+    <label class="field">Günlük hedef (dk)<input type="number" name="goalMin" min="5" step="5" value="15"></label>
+    <button class="primary" type="submit">Dili ekle</button></form></div></section>
   <section class="section"><h3>İngilizce konuşma hazırlığı${enCourse ? " · bugün kurs var" : ""}</h3><div class="glass card ${enCourse ? "strong" : ""}">
     <ol style="margin:0;padding-left:20px;line-height:1.7">${T.SPEAKING_PREP.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
     ${enCourse ? `<button class="primary block" data-a="speakDone">Hazırlandım</button>` : `<p class="faint">İngilizce kurs günlerini ayarlardan seç; o günler hatırlatma gelir.</p>`}</div></section>
   ${logs.length ? `<section class="section"><h3>Son kayıtlar</h3>${logs.slice(0, 8).map((l) => {
-    const L = T.LANGS.find((x) => x.key === l.lang);
+    const L = T.allLangs(p).find((x) => x.key === l.lang);
     return `<div class="glass item"><span class="grow">${L ? L.flag + " " + L.label : esc(l.lang)}</span><span class="faint">${fmtShort(l.date)} · ${l.minutes} dk</span><button class="linkish" data-a="langDel" data-id="${l.id}">Sil</button></div>`;
   }).join("")}</section>` : ""}`;
 }
@@ -1663,7 +1670,7 @@ const A = {
   langAdd: async (el) => {
     const t = todayKey();
     await setDoc(doc(colRef("langLogs"), newId("langLogs")), { lang: el.dataset.l, date: t, minutes: Number(el.dataset.m), words: 0, kind: "çalışma" });
-    toast(`${T.LANGS.find((x) => x.key === el.dataset.l).label} +${el.dataset.m} dk`);
+    toast(`${T.allLangs(S.profile).find((x) => x.key === el.dataset.l)?.label || ""} +${el.dataset.m} dk`);
   },
   langSession: async () => {
     const t = todayKey();
@@ -1678,6 +1685,13 @@ const A = {
     toast("Hazırsın. Derste bir kez gönüllü konuş.");
   },
   langDel: (el) => deleteDoc(doc(colRef("langLogs"), el.dataset.id)),
+  langPick: (el) => { const i = el.closest("form").querySelector("input[name=name]"); i.value = el.dataset.n; i.focus(); },
+  langRemove: async (el) => {
+    const L = T.allLangs(S.profile).find((x) => x.key === el.dataset.l);
+    if (!L || !confirm(`${L.label} kaldırılsın mı? Geçmiş kayıtlar istatistikte kalır.`)) return;
+    await setDoc(userRef(), { langs: { [L.key]: deleteField() } }, { merge: true });
+    toast(`${L.label} kaldırıldı`);
+  },
   repBack: (el) => { U.reportBack = Math.max(0, (U.reportBack || 0) + Number(el.dataset.d)); render(); },
   applySug: async () => {
     const g = U.lastSug; if (!g?.apply) return;
@@ -1901,6 +1915,15 @@ const F = {
       workPhilosophy: fd.get("workPhilosophy") || null, schemaVersion: 2, updatedAt: serverTimestamp(),
     }, { merge: true });
     toast("Kaydedildi");
+  },
+
+  langNew: async (fd) => {
+    const raw = (fd.get("name") || "").trim(); if (!raw) return;
+    const name = raw.charAt(0).toLocaleUpperCase("tr") + raw.slice(1);
+    if (T.allLangs(S.profile).some((L) => L.label.toLocaleLowerCase("tr") === name.toLocaleLowerCase("tr"))) { toast(`${name} zaten listede`); return; }
+    const key = "c_" + Date.now().toString(36), goalMin = Math.max(5, Number(fd.get("goalMin")) || 15);
+    await setDoc(userRef(), { langs: { [key]: { active: true, goalMin, goalWords: 5, courseDays: [], courseTime: "", level: "", label: name, flag: T.flagFor(name), custom: true } } }, { merge: true });
+    toast(`${name} eklendi · günlük ${goalMin} dk`);
   },
 
   lang: async (fd) => {

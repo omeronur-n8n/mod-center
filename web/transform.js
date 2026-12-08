@@ -172,7 +172,13 @@ export const SPEAKING_PREP = [
   "Anlamadığında söyleyeceğin cümleyi ezberle: \"Could you say that again more slowly?\"",
   "Derste en az bir kez gönüllü konuş; yanlış olsa da.",
 ];
-export const langCfg = (p, k) => ({ ...LANGS.find((l) => l.key === k).def, ...((p.langs || {})[k] || {}) });
+export const langCfg = (p, k) => ({ ...(LANGS.find((l) => l.key === k)?.def || { active: true, goalMin: 15, goalWords: 5, courseDays: [], courseTime: "", level: "" }), ...((p.langs || {})[k] || {}) });
+export const CUSTOM_TIP = "Her gün aynı saatte kısa çalış: 10 kelime + 5 dk dinleme. Haftada bir öğrendiklerinle 5 cümle kur.";
+export const LANG_SUGGESTIONS = [["Almanca", "🇩🇪"], ["Fransızca", "🇫🇷"], ["İspanyolca", "🇪🇸"], ["İtalyanca", "🇮🇹"], ["Japonca", "🇯🇵"], ["Korece", "🇰🇷"], ["Çince", "🇨🇳"], ["Farsça", "🇮🇷"], ["Kürtçe", "☀️"], ["Yunanca", "🇬🇷"], ["Portekizce", "🇵🇹"], ["Hollandaca", "🇳🇱"]];
+export const flagFor = (n) => (LANG_SUGGESTIONS.find(([x]) => x.toLocaleLowerCase("tr") === n.trim().toLocaleLowerCase("tr")) || [0, "🌐"])[1];
+/** Yerleşik diller + eklenen diller (anahtar eklenme zamanı içerdiği için sıralı). */
+export const allLangs = (p) => [...LANGS, ...Object.entries(p.langs || {}).filter(([, c]) => c.custom).sort(([a], [b]) => (a < b ? -1 : 1))
+  .map(([key, c]) => ({ key, label: c.label || key, flag: c.flag || "🌐", def: c, tip: CUSTOM_TIP, custom: true }))];
 export const langMinutes = (logs, lang, from, to) => logs.filter((l) => (!lang || l.lang === lang) && l.date >= from && l.date <= to).reduce((a, l) => a + l.minutes, 0);
 export function langStreak(logs, lang, today) {
   const days = new Set(logs.filter((l) => !lang || l.lang === lang).map((l) => l.date));

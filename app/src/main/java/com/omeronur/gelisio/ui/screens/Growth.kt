@@ -117,7 +117,8 @@ fun GrowthTab() {
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Diller", style = MaterialTheme.typography.titleMedium)
-                    Text("🇷🇺 🇬🇧 🇸🇦 📜 · bugün ${com.omeronur.gelisio.data.langMinutes(langLogs, null, todayL, todayL)} dk · seri ${com.omeronur.gelisio.data.langStreak(langLogs, null, todayL)} gün", style = MaterialTheme.typography.bodySmall)
+                    val profileL by Store.profile.collectAsState()
+                    Text(com.omeronur.gelisio.data.allLangs(profileL).filter { com.omeronur.gelisio.data.langCfg(profileL, it.key).active }.joinToString(" ") { it.flag } + " · bugün ${com.omeronur.gelisio.data.langMinutes(langLogs, null, todayL, todayL)} dk · seri ${com.omeronur.gelisio.data.langStreak(langLogs, null, todayL)} gün", style = MaterialTheme.typography.bodySmall)
                 }
                 GIcon(GelisioIcons.forward, size = 16.sp, color = G.textTertiary)
             }

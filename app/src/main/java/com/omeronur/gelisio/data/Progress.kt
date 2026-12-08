@@ -13,6 +13,10 @@ data class LangCfg(
     val courseDays: List<Int> = emptyList(),
     val courseTime: String = "",
     val level: String = "",
+    /** Sonradan eklenen dil için ad ve bayrak; yerleşik dillerde boş kalır. */
+    val label: String = "",
+    val flag: String = "",
+    val custom: Boolean = false,
 )
 
 data class LangLog(val id: String = "", val lang: String, val date: LocalDate, val minutes: Int, val words: Int = 0, val kind: String = "")
@@ -30,7 +34,22 @@ val LANGS = listOf(
         "Arapça harfleri oturunca başla: önce elifba ile Türkçe kelime okumak, sonra kısa metinler."),
 )
 
-fun langCfg(p: Profile, key: String): LangCfg = p.langs[key] ?: LANGS.first { it.key == key }.defaults
+fun langCfg(p: Profile, key: String): LangCfg = p.langs[key] ?: LANGS.firstOrNull { it.key == key }?.defaults ?: LangCfg()
+
+const val CUSTOM_TIP = "Her gün aynı saatte kısa çalış: 10 kelime + 5 dk dinleme. Haftada bir öğrendiklerinle 5 cümle kur."
+
+/** Yerleşik diller + kullanıcının eklediği diller (eklenme sırasıyla). */
+fun allLangs(p: Profile): List<LangDef> = LANGS + p.langs.filterValues { it.custom }.toSortedMap().map { (k, c) ->
+    LangDef(k, c.label.ifBlank { k }, c.flag.ifBlank { "🌐" }, c, CUSTOM_TIP)
+}
+
+/** Dil eklerken hızlı seçim önerileri: ad → bayrak. */
+val LANG_SUGGESTIONS = listOf(
+    "Almanca" to "🇩🇪", "Fransızca" to "🇫🇷", "İspanyolca" to "🇪🇸", "İtalyanca" to "🇮🇹", "Japonca" to "🇯🇵", "Korece" to "🇰🇷",
+    "Çince" to "🇨🇳", "Farsça" to "🇮🇷", "Kürtçe" to "☀️", "Yunanca" to "🇬🇷", "Portekizce" to "🇵🇹", "Hollandaca" to "🇳🇱",
+)
+
+fun flagFor(name: String): String = LANG_SUGGESTIONS.firstOrNull { it.first.equals(name.trim(), ignoreCase = true) }?.second ?: "🌐"
 
 /** İngilizce kurs öncesi konuşma hazırlığı (kurs günü listeye düşer). */
 val SPEAKING_PREP = listOf(

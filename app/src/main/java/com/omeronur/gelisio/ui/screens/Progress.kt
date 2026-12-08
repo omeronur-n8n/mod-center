@@ -36,7 +36,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.omeronur.gelisio.data.AvatarCfg
-import com.omeronur.gelisio.data.LANGS
+import com.omeronur.gelisio.data.LANG_SUGGESTIONS
+import com.omeronur.gelisio.data.allLangs
+import com.omeronur.gelisio.data.flagFor
 import com.omeronur.gelisio.data.LangLog
 import com.omeronur.gelisio.data.SPEAKING_PREP
 import com.omeronur.gelisio.data.Store
@@ -61,6 +63,7 @@ import com.omeronur.gelisio.ui.components.DaysPicker
 import com.omeronur.gelisio.ui.components.Divider
 import com.omeronur.gelisio.ui.components.GlassButton
 import com.omeronur.gelisio.ui.components.GlassCard
+import com.omeronur.gelisio.ui.components.GlassField
 import com.omeronur.gelisio.ui.components.IconBadge
 import com.omeronur.gelisio.ui.components.IconGlassButton
 import com.omeronur.gelisio.ui.components.PrimaryButton
@@ -176,7 +179,7 @@ fun LanguagesScreen() {
                 }, Modifier.fillMaxWidth(), icon = GelisioIcons.check)
             }
         }
-        LANGS.forEach { def ->
+        allLangs(profile).forEach { def ->
             val cfg = langCfg(profile, def.key)
             val todayMin = langMinutes(logs, def.key, today, today)
             val week = langMinutes(logs, def.key, weekStart(today), today)
@@ -225,9 +228,18 @@ fun LanguagesScreen() {
                     }
                     Spacer(Modifier.height(8.dp))
                     TimeField("Kurs saati", cfg.courseTime, { Store.saveLang(def.key, cfg.copy(courseTime = it)) })
+                    if (cfg.custom) {
+                        Spacer(Modifier.height(8.dp))
+                        GlassButton("${def.label} dilini kaldır", {
+                            Store.removeLang(def.key); editing = null
+                            Nav.toast("${def.label} kaldırıldı; geçmiş kayıtlar istatistikte kalır")
+                        }, Modifier.fillMaxWidth(), color = G.warning)
+                    }
                 }
             }
         }
+
+        LangAddCard(profile.langs.values.filter { it.custom }.map { it.label.lowercase() })
 
         SectionTitle("İngilizce konuşma hazırlığı" + if (enCourseToday) " · bugün kurs var" else "")
         GlassCard(strong = enCourseToday) {
@@ -250,7 +262,7 @@ fun LanguagesScreen() {
             SectionTitle("Son kayıtlar")
             GlassCard(padding = 10.dp) {
                 logs.take(8).forEachIndexed { i, l ->
-                    val def = LANGS.firstOrNull { it.key == l.lang }
+                    val def = allLangs(profile).firstOrNull { it.key == l.lang }
                     Row(Modifier.fillMaxWidth().pressable(null, onLongClick = { Store.deleteLangLog(l.id) }).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("${def?.flag ?: ""} ${def?.label ?: l.lang}", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                         Text("${l.date.trShort()} · ${l.minutes} dk", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
@@ -260,6 +272,33 @@ fun LanguagesScreen() {
             }
             Text("Silmek için kayda uzun bas.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
         }
+    }
+}
+
+/** Yeni dil ekleme: hızlı öneriler ya da serbest ad + günlük hedef. */
+@Composable
+private fun LangAddCard(existing: List<String>) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var goal by rememberSaveable { mutableStateOf(15) }
+    val taken = existing + listOf("rusça", "ingilizce", "arapça", "osmanlıca")
+    SectionTitle("Dil ekle")
+    GlassCard {
+        GlassField(name, { name = it }, label = "Dil adı", placeholder = "Örn. Almanca", maxLength = 30)
+        Spacer(Modifier.height(8.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LANG_SUGGESTIONS.filter { it.first.lowercase() !in taken }.forEach { (n, f) -> Chip("$f $n", name.equals(n, true), { name = n }) }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Günlük hedef", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
+        Stepper("$goal dk", { goal = (goal - 5).coerceAtLeast(5) }, { goal += 5 })
+        Spacer(Modifier.height(10.dp))
+        val clean = name.trim().replaceFirstChar { it.titlecase() }
+        val dup = clean.lowercase() in taken
+        PrimaryButton(if (dup) "$clean zaten listede" else "Dili ekle", {
+            Store.addLang(clean, flagFor(clean), goal)
+            Nav.toast("$clean eklendi · günlük $goal dk")
+            name = ""; goal = 15
+        }, Modifier.fillMaxWidth(), icon = GelisioIcons.add, enabled = clean.isNotBlank() && !dup)
     }
 }
 
