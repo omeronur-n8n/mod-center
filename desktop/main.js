@@ -9,10 +9,23 @@ const PORT = 47815; // sabit port: IndexedDB/çevrimdışı önbellek aynı kök
 const ROOT = app.isPackaged ? path.join(process.resourcesPath, "web") : path.join(__dirname, "app-web");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
+// Nefis Yemek Tarifleri arama servisine vekil: tarayıcı CORS kısıtı olmadan yalnızca başlık + bağlantı çeker
+function recipeProxy(search, res) {
+  const https = require("https");
+  const r = https.get("https://www.nefisyemektarifleri.com/wp-json/wp/v2/posts" + search, { headers: { Accept: "application/json", "User-Agent": "Gelisio/1.3 (Desktop)" }, timeout: 10000 }, (up) => {
+    res.writeHead(up.statusCode || 502, { "Content-Type": "application/json; charset=utf-8" });
+    up.pipe(res);
+  });
+  r.on("timeout", () => r.destroy(new Error("timeout")));
+  r.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end("[]"); });
+}
+
 function serve(port) {
   return new Promise((resolve, reject) => {
     const srv = http.createServer((req, res) => {
-      let p = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+      const u = new URL(req.url, "http://localhost");
+      if (u.pathname === "/api/tarif") { recipeProxy(u.search, res); return; }
+      let p = decodeURIComponent(u.pathname);
       if (p === "/") p = "/index.html";
       const file = path.normalize(path.join(ROOT, p));
       if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }

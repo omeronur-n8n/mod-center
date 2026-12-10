@@ -1324,14 +1324,36 @@ function viewMeals() {
       <p class="faint">~${m.kcal} kcal · ${m.protein} g protein</p>
       <div class="row2"><button class="${done ? "ghost" : "primary"}" data-a="mealEat" data-slot="${slot}" data-id="${m.id}">${done ? "Yendi ✓" : "Yedim"}</button>
         <button class="ghost" data-a="mealSwap" data-slot="${slot}" data-id="${m.id}">↻ Değiştir</button></div>
+      ${slot === "snack" ? "" : `<button class="linkish" style="color:var(--lavender)" data-a="recipeFor" data-q="${esc(T.recipeQueryFor(m))}" data-slot="${slot}">${U.recipeSlot === slot ? "Tarifleri kapat" : `Tarif bul · ${T.RECIPE_NAME}`}</button>
+      ${U.recipeSlot === slot ? recipeList(T.recipeQueryFor(m), 4) : ""}`}
       <button class="linkish" data-a="mealPick" data-slot="${slot}">${U.mealPick === slot ? "Seçenekleri kapat" : `Tüm seçenekler (${S.cat.meals[slot].length})`}</button>
       ${U.mealPick === slot ? S.cat.meals[slot].map((o) => `<button class="glass item" style="width:100%;text-align:left" data-a="mealSet" data-slot="${slot}" data-id="${o.id}">
         <span class="grow"><strong style="${o.id === m.id ? "color:var(--mint)" : ""}">${esc(o.name)}</strong><br><span class="faint">${esc(o.items.join(" · "))}</span></span><span class="faint">${o.protein} g</span></button>`).join("") : ""}
     </div></section>`;
   }).join("")}
+  <section class="section"><h3>Tarif ara · ${T.RECIPE_NAME}</h3><div class="glass card"><form class="stack" data-f="recipe">
+    <label class="field">Yemek adı<input name="q" maxlength="60" placeholder="Örn. tavuk sote, mercimek çorbası" value="${esc(U.recipeQ || "")}" required></label>
+    <div class="checks">${["tavuk sote", "fırın köfte", "mercimek çorbası"].map((x) => `<button type="button" class="ghost" data-a="recipeChip" data-q="${x}">${x}</button>`).join("")}</div>
+    <button class="primary" type="submit">Ara</button></form>${U.recipeQ ? recipeList(U.recipeQ, 8) : ""}</div></section>
   <section class="section"><h3>Notlar</h3><div class="glass card"><p class="muted">⚠️ ${esc(S.cat.notes?.diet || "")}</p>
     <a class="linkish" href="#/body">Tabak kuralı ve plan → Beden</a></div>
     <p class="faint">Katalog: ${esc(S.cat.origin)} · ${esc(S.cat.updated || "")}</p></section>`;
+}
+
+/** Tarif sonuçları: ilk çizimde arar, sonuç gelince yeniden çizer. */
+function recipeList(q, max) {
+  U.recipes = U.recipes || {};
+  const st = U.recipes[q];
+  if (!st) {
+    U.recipes[q] = { loading: true };
+    T.recipeSearch(q).then((hits) => { U.recipes[q] = { hits }; render(); }).catch(() => { U.recipes[q] = { fail: true }; render(); });
+  }
+  const s = U.recipes[q];
+  const body = s.loading ? `<p class="faint">“${esc(q)}” aranıyor…</p>`
+    : s.fail ? `<p class="faint" style="color:var(--critical)">Sonuçlar uygulamaya çekilemedi. Aşağıdan sitede aç.</p>`
+    : !s.hits.length ? `<p class="faint">“${esc(q)}” için tarif bulunamadı.</p>`
+    : s.hits.slice(0, max).map((h) => `<a class="glass item" style="width:100%;text-decoration:none" href="${esc(h.link)}" target="_blank" rel="noopener"><span class="grow"><strong>${esc(h.title)}</strong></span><span class="faint" style="color:var(--lavender)">Aç ›</span></a>`).join("");
+  return `<div class="stack" style="margin-top:8px">${body}<a class="linkish" style="color:var(--lavender)" href="${T.recipeSearchUrl(q)}" target="_blank" rel="noopener">Tüm sonuçlar · ${T.RECIPE_NAME} ›</a></div>`;
 }
 
 function viewMoves() {
@@ -1711,6 +1733,8 @@ const A = {
     const list = S.cat.meals[el.dataset.slot], i = list.findIndex((m) => m.id === el.dataset.id);
     const bd = bodyDay(); bd.meals[el.dataset.slot] = list[(i + 1) % list.length].id; return saveBodyDay(bd);
   },
+  recipeFor: (el) => { U.recipeSlot = U.recipeSlot === el.dataset.slot ? null : el.dataset.slot; render(); },
+  recipeChip: (el) => { U.recipeQ = el.dataset.q; render(); },
   mealPick: (el) => { U.mealPick = U.mealPick === el.dataset.slot ? null : el.dataset.slot; render(); },
   moveToggle: (el) => { const bd = bodyDay(), id = el.dataset.id; bd.moves = bd.moves.includes(id) ? bd.moves.filter((x) => x !== id) : [...bd.moves, id]; return saveBodyDay(bd); },
   routineSel: (el) => { U.routine = el.dataset.id; render(); },
@@ -1916,6 +1940,8 @@ const F = {
     }, { merge: true });
     toast("Kaydedildi");
   },
+
+  recipe: (fd) => { U.recipeQ = String(fd.get("q") || "").trim(); render(); },
 
   langNew: async (fd) => {
     const raw = (fd.get("name") || "").trim(); if (!raw) return;

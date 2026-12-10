@@ -174,7 +174,7 @@ export const SPEAKING_PREP = [
 ];
 export const langCfg = (p, k) => ({ ...(LANGS.find((l) => l.key === k)?.def || { active: true, goalMin: 15, goalWords: 5, courseDays: [], courseTime: "", level: "" }), ...((p.langs || {})[k] || {}) });
 export const CUSTOM_TIP = "Her gün aynı saatte kısa çalış: 10 kelime + 5 dk dinleme. Haftada bir öğrendiklerinle 5 cümle kur.";
-export const LANG_SUGGESTIONS = [["Almanca", "🇩🇪"], ["Fransızca", "🇫🇷"], ["İspanyolca", "🇪🇸"], ["İtalyanca", "🇮🇹"], ["Japonca", "🇯🇵"], ["Korece", "🇰🇷"], ["Çince", "🇨🇳"], ["Farsça", "🇮🇷"], ["Kürtçe", "☀️"], ["Yunanca", "🇬🇷"], ["Portekizce", "🇵🇹"], ["Hollandaca", "🇳🇱"]];
+export const LANG_SUGGESTIONS = [["Almanca", "🇩🇪"], ["Fransızca", "🇫🇷"], ["İspanyolca", "🇪🇸"], ["İtalyanca", "🇮🇹"], ["Japonca", "🇯🇵"], ["Korece", "🇰🇷"], ["Çince", "🇨🇳"], ["Farsça", "🇮🇷"], ["Yunanca", "🇬🇷"], ["Portekizce", "🇵🇹"], ["Hollandaca", "🇳🇱"]];
 export const flagFor = (n) => (LANG_SUGGESTIONS.find(([x]) => x.toLocaleLowerCase("tr") === n.trim().toLocaleLowerCase("tr")) || [0, "🌐"])[1];
 /** Yerleşik diller + eklenen diller (anahtar eklenme zamanı içerdiği için sıralı). */
 export const allLangs = (p) => [...LANGS, ...Object.entries(p.langs || {}).filter(([, c]) => c.custom).sort(([a], [b]) => (a < b ? -1 : 1))
@@ -302,4 +302,27 @@ export function avatarSVG(cfg, heavy, top, bottom, shoes, w = 140) {
     b += `<path d="M${cx - 1.6} ${hy + 24.2} Q${cx} ${hy + 22.8} ${cx + 1.6} ${hy + 24.2}" stroke="${fr}" stroke-width=".8" fill="none"/>`;
   }
   return s + `<defs>${grads.join("")}</defs>` + b + "</svg>";
+}
+
+/* Nefis Yemek Tarifleri: yalnızca başlık + bağlantı; tarif sitede açılır. */
+export const RECIPE_SITE = "https://www.nefisyemektarifleri.com", RECIPE_NAME = "Nefis Yemek Tarifleri";
+export const recipeSearchUrl = (q) => `${RECIPE_SITE}/?s=${encodeURIComponent(q.trim())}`;
+export const recipeQueryFor = (m) => {
+  const n = m.name.replace(/\(.*?\)/g, "").split("+")[0].trim();
+  if (!/çanta|kutu|tabağı|kahvaltılık|dışarıda|seans|günü|aile|akşam /.test(n.toLocaleLowerCase("tr"))) return n;
+  const it = m.items.find((x) => !/ayran/i.test(x)); if (!it) return n;
+  return it.replace(/\(.*?\)/g, "").split(/[+:/]/)[0].replace(/^[\d.,/½ ]+\s*(g|gr|ml|adet|dilim|yemek kaşığı|tatlı kaşığı|su bardağı|bardak|kase|kepçe|tabak|avuç|kutu)?\s*/i, "").trim();
+};
+const recipeCache = {};
+const decode = (h) => { const t = document.createElement("textarea"); t.innerHTML = h; return t.value.trim(); };
+export async function recipeSearch(q) {
+  const key = q.trim().toLocaleLowerCase("tr");
+  if (recipeCache[key]) return recipeCache[key];
+  const qs = `per_page=10&_fields=title,link&search=${encodeURIComponent(q.trim())}`;
+  // Masaüstü uygulamasında istek yerel sunucu üzerinden gider (tarayıcı CORS kısıtı yok)
+  const url = location.port === "47815" ? `/api/tarif?${qs}` : `${RECIPE_SITE}/wp-json/wp/v2/posts?${qs}`;
+  const r = await fetch(url, { headers: { Accept: "application/json" } });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const hits = (await r.json()).map((o) => ({ title: decode(o.title?.rendered || ""), link: o.link || "" })).filter((h) => h.title && h.link.startsWith(RECIPE_SITE));
+  return (recipeCache[key] = hits);
 }

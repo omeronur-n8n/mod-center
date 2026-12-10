@@ -24,6 +24,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalUriHandler
+import com.omeronur.gelisio.data.RecipeHit
+import com.omeronur.gelisio.data.Recipes
+import com.omeronur.gelisio.ui.components.GlassField
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -100,6 +106,8 @@ fun NutritionScreen() {
             if (meal != null) MealCard(slot, label, meal, slot in bd.eaten, bd, today)
         }
 
+        RecipeSearchCard()
+
         if (cat.meals.isEmpty()) GlassCard { Text("Katalog yüklenemedi. İnternet bağlantısını kontrol et.", style = MaterialTheme.typography.bodyMedium) }
 
         SectionTitle("Notlar")
@@ -126,6 +134,7 @@ fun NutritionScreen() {
 private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd: BodyDay, today: LocalDate) {
     val cat = Catalog.data.value
     var pick by rememberSaveable(slot) { mutableStateOf(false) }
+    var recipe by rememberSaveable(slot) { mutableStateOf(false) }
     GlassCard(strong = eaten) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label.uppercase(com.omeronur.gelisio.ui.components.TR), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = G.lavender)
@@ -159,6 +168,10 @@ private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd
                 nextMeal(slot, meal, cat)?.let { Store.saveBodyDay(bd.copy(meals = bd.meals + (slot to it.id))) }
             }, Modifier.weight(1f), icon = GelisioIcons.review)
         }
+        if (slot != "snack") {
+            TextAction(if (recipe) "Tarifleri kapat" else "Tarif bul · ${Recipes.NAME}", { recipe = !recipe }, color = G.lavender)
+            AnimatedVisibility(recipe) { RecipeResults(Recipes.queryFor(meal), max = 4) }
+        }
         TextAction(if (pick) "Seçenekleri kapat" else "Tüm seçenekler (${cat.meals[slot].orEmpty().size})", { pick = !pick }, color = G.textSecondary)
         AnimatedVisibility(pick) {
             Column {
@@ -181,6 +194,58 @@ private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd
                 }
             }
         }
+    }
+}
+
+/* ---------------- Nefis Yemek Tarifleri ---------------- */
+
+private sealed interface RecipeState { data object Loading : RecipeState; data class Ok(val hits: List<RecipeHit>) : RecipeState; data object Fail : RecipeState }
+
+/** Bir sorgunun sonuçları: başlıklar uygulamada, tarif sitede açılır. */
+@Composable
+private fun RecipeResults(query: String, max: Int = 6) {
+    val uri = LocalUriHandler.current
+    var state by remember(query) { mutableStateOf<RecipeState>(RecipeState.Loading) }
+    LaunchedEffect(query) {
+        state = RecipeState.Loading
+        state = Recipes.search(query).fold({ RecipeState.Ok(it) }, { RecipeState.Fail })
+    }
+    Column {
+        when (val s = state) {
+            RecipeState.Loading -> Text("“$query” aranıyor…", style = MaterialTheme.typography.bodySmall, color = G.textSecondary, modifier = Modifier.padding(vertical = 8.dp))
+            RecipeState.Fail -> Text("Sonuçlar uygulamaya çekilemedi. Aşağıdan sitede aç.", style = MaterialTheme.typography.bodySmall, color = G.warning, modifier = Modifier.padding(vertical = 8.dp))
+            is RecipeState.Ok -> {
+                if (s.hits.isEmpty()) Text("“$query” için tarif bulunamadı.", style = MaterialTheme.typography.bodySmall, color = G.textSecondary, modifier = Modifier.padding(vertical = 8.dp))
+                s.hits.take(max).forEachIndexed { i, h ->
+                    Row(Modifier.fillMaxWidth().pressable({ uri.openUri(h.link) }).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(h.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 2)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Aç ›", style = MaterialTheme.typography.labelMedium, color = G.lavender)
+                    }
+                    if (i < minOf(max, s.hits.size) - 1) Divider()
+                }
+            }
+        }
+        TextAction("Tüm sonuçlar · ${Recipes.NAME} ›", { uri.openUri(Recipes.searchUrl(query)) }, color = G.lavender)
+    }
+}
+
+/** Serbest tarif araması. */
+@Composable
+private fun RecipeSearchCard() {
+    var text by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf<String?>(null) }
+    GlassCard {
+        Text("Tarif ara · ${Recipes.NAME}", style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+        GlassField(text, { text = it }, label = "Yemek adı", placeholder = "Örn. tavuk sote, mercimek çorbası", maxLength = 60)
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("tavuk sote", "fırın köfte", "mercimek çorbası").forEach { s -> Chip(s, query == s, { text = s; query = s }) }
+        }
+        Spacer(Modifier.height(8.dp))
+        PrimaryButton("Ara", { query = text.trim() }, Modifier.fillMaxWidth(), icon = GelisioIcons.utensils, enabled = text.isNotBlank())
+        query?.takeIf { it.isNotBlank() }?.let { RecipeResults(it) }
     }
 }
 

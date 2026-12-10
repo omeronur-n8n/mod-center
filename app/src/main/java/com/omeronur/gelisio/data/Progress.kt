@@ -46,7 +46,7 @@ fun allLangs(p: Profile): List<LangDef> = LANGS + p.langs.filterValues { it.cust
 /** Dil eklerken hızlı seçim önerileri: ad → bayrak. */
 val LANG_SUGGESTIONS = listOf(
     "Almanca" to "🇩🇪", "Fransızca" to "🇫🇷", "İspanyolca" to "🇪🇸", "İtalyanca" to "🇮🇹", "Japonca" to "🇯🇵", "Korece" to "🇰🇷",
-    "Çince" to "🇨🇳", "Farsça" to "🇮🇷", "Kürtçe" to "☀️", "Yunanca" to "🇬🇷", "Portekizce" to "🇵🇹", "Hollandaca" to "🇳🇱",
+    "Çince" to "🇨🇳", "Farsça" to "🇮🇷", "Yunanca" to "🇬🇷", "Portekizce" to "🇵🇹", "Hollandaca" to "🇳🇱",
 )
 
 fun flagFor(name: String): String = LANG_SUGGESTIONS.firstOrNull { it.first.equals(name.trim(), ignoreCase = true) }?.second ?: "🌐"
