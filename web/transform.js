@@ -318,11 +318,17 @@ const decode = (h) => { const t = document.createElement("textarea"); t.innerHTM
 export async function recipeSearch(q) {
   const key = q.trim().toLocaleLowerCase("tr");
   if (recipeCache[key]) return recipeCache[key];
-  const qs = `per_page=10&_fields=title,link&search=${encodeURIComponent(q.trim())}`;
-  // Masaüstü uygulamasında istek yerel sunucu üzerinden gider (tarayıcı CORS kısıtı yok)
-  const url = location.port === "47815" ? `/api/tarif?${qs}` : `${RECIPE_SITE}/wp-json/wp/v2/posts?${qs}`;
-  const r = await fetch(url, { headers: { Accept: "application/json" } });
+  // Sitenin wp-json servisi kapalı; arama sayfası okunur. Masaüstünde yerel sunucu vekil olur (CORS yok),
+  // tarayıcıda doğrudan istek CORS'a takılırsa arayüz sitede açmayı önerir.
+  const url = location.port === "47815" ? `/api/tarif?s=${encodeURIComponent(q.trim())}` : recipeSearchUrl(q);
+  const r = await fetch(url);
   if (!r.ok) throw new Error("HTTP " + r.status);
-  const hits = (await r.json()).map((o) => ({ title: decode(o.title?.rendered || ""), link: o.link || "" })).filter((h) => h.title && h.link.startsWith(RECIPE_SITE));
+  const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+  const seen = new Set();
+  const hits = [...doc.querySelectorAll("h3 a[href]")].map((a) => {
+    const link = a.getAttribute("href") || "";
+    const card = a.closest("h3")?.parentElement?.textContent || "";
+    return { title: (a.textContent || a.getAttribute("title") || "").trim(), link, info: (card.match(/\d+-\d+ kişilik[^\n]{0,60}/) || [""])[0].trim() };
+  }).filter((h) => h.title && h.link.startsWith(RECIPE_SITE + "/") && !/\/(u|kategori|ara|videolar|liste|blog|page)\//.test(h.link.slice(RECIPE_SITE.length)) && !seen.has(h.link) && seen.add(h.link));
   return (recipeCache[key] = hits);
 }

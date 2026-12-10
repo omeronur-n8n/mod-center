@@ -1352,7 +1352,7 @@ function recipeList(q, max) {
   const body = s.loading ? `<p class="faint">“${esc(q)}” aranıyor…</p>`
     : s.fail ? `<p class="faint" style="color:var(--critical)">Sonuçlar uygulamaya çekilemedi. Aşağıdan sitede aç.</p>`
     : !s.hits.length ? `<p class="faint">“${esc(q)}” için tarif bulunamadı.</p>`
-    : s.hits.slice(0, max).map((h) => `<a class="glass item" style="width:100%;text-decoration:none" href="${esc(h.link)}" target="_blank" rel="noopener"><span class="grow"><strong>${esc(h.title)}</strong></span><span class="faint" style="color:var(--lavender)">Aç ›</span></a>`).join("");
+    : s.hits.slice(0, max).map((h) => `<a class="glass item" style="width:100%;text-decoration:none" href="${esc(h.link)}" target="_blank" rel="noopener"><span class="grow"><strong>${esc(h.title)}</strong>${h.info ? `<br><span class="faint">${esc(h.info)}</span>` : ""}</span><span class="faint" style="color:var(--lavender)">Aç ›</span></a>`).join("");
   return `<div class="stack" style="margin-top:8px">${body}<a class="linkish" style="color:var(--lavender)" href="${T.recipeSearchUrl(q)}" target="_blank" rel="noopener">Tüm sonuçlar · ${T.RECIPE_NAME} ›</a></div>`;
 }
 

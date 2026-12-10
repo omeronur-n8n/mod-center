@@ -218,7 +218,10 @@ private fun RecipeResults(query: String, max: Int = 6) {
                 if (s.hits.isEmpty()) Text("“$query” için tarif bulunamadı.", style = MaterialTheme.typography.bodySmall, color = G.textSecondary, modifier = Modifier.padding(vertical = 8.dp))
                 s.hits.take(max).forEachIndexed { i, h ->
                     Row(Modifier.fillMaxWidth().pressable({ uri.openUri(h.link) }).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(h.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 2)
+                        Column(Modifier.weight(1f)) {
+                            Text(h.title, style = MaterialTheme.typography.titleSmall, maxLines = 2)
+                            if (h.info.isNotBlank()) Text(h.info, style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+                        }
                         Spacer(Modifier.width(8.dp))
                         Text("Aç ›", style = MaterialTheme.typography.labelMedium, color = G.lavender)
                     }

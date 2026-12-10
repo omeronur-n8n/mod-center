@@ -9,15 +9,16 @@ const PORT = 47815; // sabit port: IndexedDB/çevrimdışı önbellek aynı kök
 const ROOT = app.isPackaged ? path.join(process.resourcesPath, "web") : path.join(__dirname, "app-web");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon" };
 
-// Nefis Yemek Tarifleri arama servisine vekil: tarayıcı CORS kısıtı olmadan yalnızca başlık + bağlantı çeker
+// Nefis Yemek Tarifleri arama sayfasına vekil: tarayıcı CORS kısıtı olmadan sonuç sayfasını getirir
 function recipeProxy(search, res) {
   const https = require("https");
-  const r = https.get("https://www.nefisyemektarifleri.com/wp-json/wp/v2/posts" + search, { headers: { Accept: "application/json", "User-Agent": "Gelisio/1.3 (Desktop)" }, timeout: 10000 }, (up) => {
-    res.writeHead(up.statusCode || 502, { "Content-Type": "application/json; charset=utf-8" });
+  const q = new URLSearchParams(search).get("s") || "";
+  const r = https.get("https://www.nefisyemektarifleri.com/?s=" + encodeURIComponent(q), { headers: { "User-Agent": app.userAgentFallback, "Accept-Language": "tr-TR,tr;q=0.9" }, timeout: 12000 }, (up) => {
+    res.writeHead(up.statusCode || 502, { "Content-Type": "text/html; charset=utf-8" });
     up.pipe(res);
   });
   r.on("timeout", () => r.destroy(new Error("timeout")));
-  r.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end("[]"); });
+  r.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end(""); });
 }
 
 function serve(port) {
