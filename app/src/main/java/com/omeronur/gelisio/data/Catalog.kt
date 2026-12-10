@@ -15,7 +15,7 @@ import java.time.LocalDate
  * bağlantı yoksa önbellek, o da yoksa APK'daki kopya kullanılır.
  */
 
-data class Meal(val id: String, val name: String, val items: List<String>, val kcal: Int, val protein: Int, val salt: String, val tags: List<String>)
+data class Meal(val id: String, val name: String, val items: List<String>, val kcal: Int, val protein: Int, val salt: String, val tags: List<String>, val url: String = "")
 data class Move(val id: String, val name: String, val area: String, val dose: String, val how: List<String>, val easier: String, val harder: String, val session: Boolean)
 data class Routine(val id: String, val name: String, val whenText: String, val moves: List<String>)
 data class OutfitIdea(val id: String, val name: String, val season: String, val top: String, val bottom: String, val shoes: String, val outer: String, val why: String, val buy: List<String>, val source: String)
@@ -74,7 +74,7 @@ object Catalog {
             val a = mealsObj?.optJSONArray(slot) ?: JSONArray()
             slot to (0 until a.length()).map { i ->
                 val m = a.getJSONObject(i)
-                Meal(m.getString("id"), m.getString("name"), m.optJSONArray("items").strings(), m.optInt("kcal"), m.optInt("protein"), m.optString("salt"), m.optJSONArray("tags").strings())
+                Meal(m.getString("id"), m.getString("name"), m.optJSONArray("items").strings(), m.optInt("kcal"), m.optInt("protein"), m.optString("salt"), m.optJSONArray("tags").strings(), m.optString("url"))
             }
         }
         val mv = o.optJSONArray("moves") ?: JSONArray()

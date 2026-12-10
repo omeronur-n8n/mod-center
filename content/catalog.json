@@ -1,8 +1,8 @@
 {
- "version": 2,
+ "version": 3,
  "updated": "2026-12-09",
  "notes": {
-  "diet": "Öğünler kilo planının hedeflerine göre (günde ~1700–1750 kcal, her öğünde protein) ve 4 öğün düzenine göre kuruldu. Diyalizde tuz susatır ve seanslar arası sıvı birikimini artırır; tuzu yüksek seçenekler işaretli. Protein, sıvı ve tuz hedefini nefroloji diyetisyeninle doğrula. Liste her öğünde 15 sade ev yemeğine genişletildi; dışarıda yenecek seçeneklerde tuz yüksek işaretli.",
+  "diet": "Öğünler kilo planının hedeflerine göre (günde ~1700–1750 kcal, her öğünde protein) ve 4 öğün düzenine göre kuruldu. Diyalizde tuz susatır ve seanslar arası sıvı birikimini artırır; tuzu yüksek seçenekler işaretli. Protein, sıvı ve tuz hedefini nefroloji diyetisyeninle doğrula. Bağlantılı öğünler web'deki fit tariflerden seçildi (yemek.com ve diğerleri); porsiyon, kalori ve protein Gelisio tahminidir. Kızartma, krema ve kaşar ağırlıklı tarifler alınmadı; kaşar/bal geçen yerlerde lor ve meyveyle değiştirildi.",
   "moves": "Vücut ağırlığıyla, ekipmansız ve yormayan hareketler. İlke: kademeli artış, düzenlilik, toparlanma; her seti 3–4 tekrar daha yapabilecekken bırak. Göğüste kateter varken kolu ve üst gövdeyi zorlayan hareketlerden kaçın; yüzüstü yatma ve ağır kol hareketi yok. Seans günü sadece seans günü işaretli hareketler.",
   "outfits": "Bağımsız öneriler 2026 kış stil kaynaklarından derlendi ve senin renk ailene (haki/koyu yeşil, bordo, lacivert, siyah, beyaz) uyarlandı. 'Alınacak' işaretli parçalar dolabında yok."
  },
@@ -21,21 +21,6 @@
     "kcal": 470,
     "protein": 31,
     "salt": "orta",
-    "tags": [
-     "ev"
-    ]
-   },
-   {
-    "id": "b2",
-    "name": "Menemen + yoğurt",
-    "items": [
-     "Menemen: 3 yumurta, domates, biber, 1 tatlı kaşığı zeytinyağı",
-     "100 g süzme yoğurt",
-     "1 dilim tam buğday ekmek"
-    ],
-    "kcal": 480,
-    "protein": 30,
-    "salt": "düşük",
     "tags": [
      "ev"
     ]
@@ -250,6 +235,191 @@
      "hızlı",
      "seans"
     ]
+   },
+   {
+    "id": "w_b1",
+    "name": "Diyet omlet",
+    "items": [
+     "3 yumurta + yarım çay bardağı yağsız süt",
+     "Domates, salatalık, yeşillik",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 360,
+    "protein": 23,
+    "salt": "düşük",
+    "tags": [
+     "ev",
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/diyet-omlet/"
+   },
+   {
+    "id": "w_b2",
+    "name": "Yulaflı omlet",
+    "items": [
+     "2 yumurta + 2 yemek kaşığı yulaf",
+     "30 g lor",
+     "Söğüş sebze"
+    ],
+    "kcal": 400,
+    "protein": 26,
+    "salt": "düşük",
+    "tags": [
+     "ev",
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/yulafli-omlet/"
+   },
+   {
+    "id": "w_b3",
+    "name": "Beyaz omlet + lor",
+    "items": [
+     "4 yumurta beyazı + 1 bütün yumurta",
+     "50 g lor",
+     "Domates, salatalık",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 330,
+    "protein": 32,
+    "salt": "düşük",
+    "tags": [
+     "ev",
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/beyaz-omlet/"
+   },
+   {
+    "id": "w_b4",
+    "name": "Beyaz peynirli omlet",
+    "items": [
+     "2 yumurta",
+     "1 dilim beyaz peynir (suda bekletilmiş)",
+     "Yeşillik, domates",
+     "1 dilim ekmek"
+    ],
+    "kcal": 420,
+    "protein": 26,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/beyaz-peynirli-omlet/"
+   },
+   {
+    "id": "w_b5",
+    "name": "Pofuduk fit omlet",
+    "items": [
+     "2 yumurta + 1 yemek kaşığı tam buğday unu",
+     "Kaşar yerine 30 g lor",
+     "Söğüş sebze"
+    ],
+    "kcal": 380,
+    "protein": 24,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/pofuduk-fit-omlet/"
+   },
+   {
+    "id": "w_b6",
+    "name": "Yoğurtlu omlet",
+    "items": [
+     "2 yumurta",
+     "150 g yoğurt",
+     "Yeşillik",
+     "1 dilim ekmek"
+    ],
+    "kcal": 400,
+    "protein": 27,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/yogurtlu-omlet/"
+   },
+   {
+    "id": "w_b7",
+    "name": "Yulaf kepekli omlet",
+    "items": [
+     "2 yumurta",
+     "2 yemek kaşığı yulaf kepeği",
+     "40 g lor + 1 bardak süt"
+    ],
+    "kcal": 380,
+    "protein": 28,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://www.milliyet.com.tr/yemek/tarif/yulaf-kepekli-omlet-tarifi-6230085"
+   },
+   {
+    "id": "w_b8",
+    "name": "Protein pankek",
+    "items": [
+     "1 yumurta + 2 yumurta beyazı",
+     "4 yemek kaşığı yulaf",
+     "3 yemek kaşığı lor",
+     "Yarım muz"
+    ],
+    "kcal": 400,
+    "protein": 30,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/protein-pankek-2/"
+   },
+   {
+    "id": "w_b9",
+    "name": "Fit yulaf-lor pankek",
+    "items": [
+     "4 yemek kaşığı yulaf (un yapılmış)",
+     "1 yumurta + 2 yumurta beyazı",
+     "3 yemek kaşığı tuzsuz lor",
+     "Yarım muz"
+    ],
+    "kcal": 420,
+    "protein": 32,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://www.cumhuriyet.com.tr/gurme/kahvaltilarin-fit-ve-proteinli-lezzeti-pankek-tarifi-2512278"
+   },
+   {
+    "id": "w_b10",
+    "name": "Yulaflı pratik ekmek + yumurta",
+    "items": [
+     "1 porsiyon yulaflı tava ekmeği (lorlu)",
+     "1 haşlanmış yumurta",
+     "Domates, salatalık"
+    ],
+    "kcal": 430,
+    "protein": 28,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/yulafli-pratik-ekmek/"
+   },
+   {
+    "id": "w_b11",
+    "name": "Fit muffin + yoğurt",
+    "items": [
+     "2 küçük lorlu yulaf muffin",
+     "1 haşlanmış yumurta",
+     "100 g yoğurt"
+    ],
+    "kcal": 450,
+    "protein": 25,
+    "salt": "düşük",
+    "tags": [
+     "seans",
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/kahvaltilik-fit-muffin/"
    }
   ],
   "lunch": [
@@ -502,6 +672,382 @@
     "tags": [
      "seans"
     ]
+   },
+   {
+    "id": "w_l1",
+    "name": "Diyet tavuk şiş",
+    "items": [
+     "1 tavuk bonfile şiş (~150 g)",
+     "4 yemek kaşığı domatesli bulgur",
+     "Yoğurt sos"
+    ],
+    "kcal": 460,
+    "protein": 45,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/diyet-tavuk-sis/"
+   },
+   {
+    "id": "w_l2",
+    "name": "Fırında yağsız tavuk şiş",
+    "items": [
+     "150 g marine tavuk göğsü",
+     "4 yemek kaşığı bulgur pilavı",
+     "Bol salata"
+    ],
+    "kcal": 520,
+    "protein": 45,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-yagsiz-tavuk-sis/"
+   },
+   {
+    "id": "w_l3",
+    "name": "Fırında tavuk göğsü",
+    "items": [
+     "170 g baharatlı tavuk göğsü",
+     "Fırın sebze",
+     "1 dilim tam buğday ekmek"
+    ],
+    "kcal": 500,
+    "protein": 46,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-tavuk-gogsu/"
+   },
+   {
+    "id": "w_l4",
+    "name": "Fırında sebzeli tavuk sote",
+    "items": [
+     "1 porsiyon (~150 g tavuk + biber, soğan)",
+     "4 yemek kaşığı bulgur",
+     "Cacık"
+    ],
+    "kcal": 480,
+    "protein": 42,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/firinda-sebzeli-tavuk-sote/"
+   },
+   {
+    "id": "w_l5",
+    "name": "Diyet dostu mantarlı tavuk",
+    "items": [
+     "150 g tavuk + mantar",
+     "Yeşil salata",
+     "100 g yoğurt"
+    ],
+    "kcal": 450,
+    "protein": 42,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/mantarli-tavuk/"
+   },
+   {
+    "id": "w_l6",
+    "name": "Fit nugget",
+    "items": [
+     "150 g yulaf kaplı fırın tavuk",
+     "Bol salata",
+     "Yoğurt sos"
+    ],
+    "kcal": 480,
+    "protein": 42,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/fit-nugget/"
+   },
+   {
+    "id": "w_l7",
+    "name": "Fırında çıtır tavuk",
+    "items": [
+     "150 g fırın tavuk şeritleri",
+     "Közlenmiş sebze",
+     "100 g yoğurt"
+    ],
+    "kcal": 520,
+    "protein": 42,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-citir-tavuk"
+   },
+   {
+    "id": "w_l8",
+    "name": "Fırında tavuk şinitzel",
+    "items": [
+     "1 porsiyon fırın şinitzel (~150 g)",
+     "Roka-domates salatası",
+     "Yarım patates (fırın)"
+    ],
+    "kcal": 520,
+    "protein": 40,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/firinda-tavuk-sinitzel/"
+   },
+   {
+    "id": "w_l9",
+    "name": "Fırında tavuk köftesi",
+    "items": [
+     "5-6 tavuk köftesi (~150 g)",
+     "4 yemek kaşığı bulgur",
+     "Cacık"
+    ],
+    "kcal": 480,
+    "protein": 40,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-tavuk-koftesi/"
+   },
+   {
+    "id": "w_l10",
+    "name": "Hindi köfte",
+    "items": [
+     "150 g fırın hindi köfte",
+     "Közlenmiş biber, domates",
+     "100 g yoğurt"
+    ],
+    "kcal": 480,
+    "protein": 40,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/hindi-kofte/"
+   },
+   {
+    "id": "w_l11",
+    "name": "Fırında sağlıklı köfte",
+    "items": [
+     "4 fırın köfte (~130 g)",
+     "Bol salata",
+     "1 dilim ekmek"
+    ],
+    "kcal": 520,
+    "protein": 34,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/firinda-saglikli-kofte/"
+   },
+   {
+    "id": "w_l12",
+    "name": "Fırında ızgara köfte",
+    "items": [
+     "4 köfte (~130 g)",
+     "Fırın sebze",
+     "Cacık"
+    ],
+    "kcal": 520,
+    "protein": 34,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://www.arcelik.com.tr/blog/firinda-izgara-kofte"
+   },
+   {
+    "id": "w_l13",
+    "name": "Fit lor köftesi",
+    "items": [
+     "3 lorlu yulaf köftesi",
+     "Bol salata",
+     "150 g yoğurt"
+    ],
+    "kcal": 470,
+    "protein": 32,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/fit-lor-koftesi/"
+   },
+   {
+    "id": "w_l14",
+    "name": "Fırında mercimek köfte + yoğurt",
+    "items": [
+     "1 porsiyon fırın mercimek köfte",
+     "150 g yoğurt",
+     "1 haşlanmış yumurta",
+     "Yeşillik"
+    ],
+    "kcal": 520,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-mercimek-kofte/"
+   },
+   {
+    "id": "w_l15",
+    "name": "Fırında fit falafel",
+    "items": [
+     "6 fırın falafel",
+     "200 g yoğurt sos",
+     "2 haşlanmış yumurta",
+     "Salata"
+    ],
+    "kcal": 470,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-fit-falafel/"
+   },
+   {
+    "id": "w_l16",
+    "name": "Ton balıklı peynirli salata",
+    "items": [
+     "80 g ton balığı (süzülmüş)",
+     "1 dilim beyaz peynir",
+     "Marul, domates, salatalık",
+     "1 dilim ekmek"
+    ],
+    "kcal": 420,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "hızlı",
+     "seans"
+    ],
+    "url": "https://yemek.com/tarif/ton-balikli-peynirli-salata/"
+   },
+   {
+    "id": "w_l17",
+    "name": "Ton balıklı fit makarna salatası",
+    "items": [
+     "125 g ton balığı",
+     "50 g makarna (çiğ ağırlık)",
+     "Yoğurt, salatalık, közlenmiş biber"
+    ],
+    "kcal": 480,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "hızlı",
+     "seans"
+    ],
+    "url": "https://yemek.com/tarif/ton-balikli-fit-makarna-salatasi/"
+   },
+   {
+    "id": "w_l18",
+    "name": "Bol proteinli ton balıklı salata",
+    "items": [
+     "1 kutu ton balığı",
+     "1 haşlanmış yumurta",
+     "Yeşillik, mısır, domates"
+    ],
+    "kcal": 450,
+    "protein": 40,
+    "salt": "orta",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/bol-proteinli-ton-balikli-salata/"
+   },
+   {
+    "id": "w_l19",
+    "name": "Ton balıklı yeşil mercimek salatası",
+    "items": [
+     "80 g ton balığı",
+     "1 kase haşlanmış yeşil mercimek",
+     "Maydanoz, limon"
+    ],
+    "kcal": 500,
+    "protein": 40,
+    "salt": "orta",
+    "tags": [
+     "hızlı",
+     "seans"
+    ],
+    "url": "https://yemek.com/tarif/ton-balikli-yesil-mercimek-salatasi/"
+   },
+   {
+    "id": "w_l20",
+    "name": "Ton balıklı doyurucu salata",
+    "items": [
+     "1 kutu ton balığı",
+     "Bol yeşillik, nohut",
+     "1 dilim ekmek"
+    ],
+    "kcal": 460,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/ton-balikli-doyurucu-salata/"
+   },
+   {
+    "id": "w_l21",
+    "name": "Tavuklu salata",
+    "items": [
+     "150 g ızgara tavuk",
+     "Bol yeşillik",
+     "1 tatlı kaşığı zeytinyağı + limon",
+     "1 dilim ekmek"
+    ],
+    "kcal": 450,
+    "protein": 42,
+    "salt": "düşük",
+    "tags": [
+     "hızlı",
+     "seans"
+    ],
+    "url": "https://www.arcelik.com.tr/blog/tavuklu-salata-tarifi"
+   },
+   {
+    "id": "w_l22",
+    "name": "Bakliyat türlüsü + yoğurt",
+    "items": [
+     "1 tabak bakliyat türlüsü",
+     "150 g yoğurt",
+     "1 haşlanmış yumurta"
+    ],
+    "kcal": 520,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/bakliyat-turlusu/"
+   },
+   {
+    "id": "w_l23",
+    "name": "Etli nohut yemeği",
+    "items": [
+     "1 tabak etli nohut",
+     "150 g yoğurt",
+     "Salata"
+    ],
+    "kcal": 540,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/nohut-yemegi/"
    }
   ],
   "snack": [
@@ -719,6 +1265,95 @@
      "hızlı",
      "seans"
     ]
+   },
+   {
+    "id": "w_s1",
+    "name": "Yoğurtlu meyveli kup",
+    "items": [
+     "4 yemek kaşığı yoğurt + 2 yemek kaşığı yulaf",
+     "2-3 çilek, yarım muz (bal yok)"
+    ],
+    "kcal": 180,
+    "protein": 8,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/yogurtlu-meyveli-kup"
+   },
+   {
+    "id": "w_s2",
+    "name": "Yoğurt parfe (yarım porsiyon)",
+    "items": [
+     "150 g yoğurt",
+     "Yarım kase meyve, 1 yemek kaşığı yulaf",
+     "3 ceviz içi"
+    ],
+    "kcal": 200,
+    "protein": 9,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/saglikli-atistirmalik/"
+   },
+   {
+    "id": "w_s3",
+    "name": "Fit kase (süzme yoğurtlu)",
+    "items": [
+     "150 g süzme yoğurt",
+     "1 yemek kaşığı yulaf, yarım muz",
+     "Tarçın"
+    ],
+    "kcal": 220,
+    "protein": 14,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/fit-kase/"
+   },
+   {
+    "id": "w_s4",
+    "name": "Protein puding",
+    "items": [
+     "1 küçük kase protein puding"
+    ],
+    "kcal": 200,
+    "protein": 15,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/protein-dolu-puding/"
+   },
+   {
+    "id": "w_s5",
+    "name": "Mercimekli nohut mezesi",
+    "items": [
+     "1 küçük kase yeşil mercimek-nohut mezesi"
+    ],
+    "kcal": 180,
+    "protein": 9,
+    "salt": "orta",
+    "tags": [
+     "seans"
+    ],
+    "url": "https://yemek.com/tarif/yesil-mercimekli-nohut-mezesi"
+   },
+   {
+    "id": "w_s6",
+    "name": "Fit lor suflesi",
+    "items": [
+     "1 dilim lor suflesi (şekersiz)"
+    ],
+    "kcal": 170,
+    "protein": 14,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/yaban-mersinli-fit-lor-suflesi/"
    }
   ],
   "dinner": [
@@ -906,20 +1541,6 @@
     ]
    },
    {
-    "id": "d13",
-    "name": "Akşam menemeni + cacık",
-    "items": [
-     "3 yumurtalı menemen",
-     "1 kase cacık"
-    ],
-    "kcal": 420,
-    "protein": 28,
-    "salt": "düşük",
-    "tags": [
-     "hızlı"
-    ]
-   },
-   {
     "id": "d14",
     "name": "Fırın mevsim balığı",
     "items": [
@@ -948,6 +1569,301 @@
     "tags": [
      "aile"
     ]
+   },
+   {
+    "id": "w_d1",
+    "name": "Sebzeli tavuk güveç",
+    "items": [
+     "1 güveç (~150 g tavuk + sebze)",
+     "Yeşil salata"
+    ],
+    "kcal": 445,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/sebzeli-tavuk-guvec/"
+   },
+   {
+    "id": "w_d2",
+    "name": "Tavuklu sebzeli güveç",
+    "items": [
+     "1 porsiyon güveç (~150 g tavuk)",
+     "100 g yoğurt"
+    ],
+    "kcal": 480,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/tavuklu-sebzeli-guvec/"
+   },
+   {
+    "id": "w_d3",
+    "name": "Tencerede tavuklu türlü",
+    "items": [
+     "1 tabak tavuklu türlü",
+     "150 g yoğurt"
+    ],
+    "kcal": 470,
+    "protein": 36,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/tencerede-tavuklu-turlu/"
+   },
+   {
+    "id": "w_d4",
+    "name": "Sebzeli baget haşlama",
+    "items": [
+     "2 baget (derisiz)",
+     "Haşlama sebze + suyu",
+     "Marul salatası"
+    ],
+    "kcal": 480,
+    "protein": 38,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/sebzeli-baget-haslama/"
+   },
+   {
+    "id": "w_d5",
+    "name": "Fırında tavuk kalça (derisiz)",
+    "items": [
+     "1 derisiz tavuk kalça",
+     "Fırın sebze",
+     "100 g yoğurt"
+    ],
+    "kcal": 520,
+    "protein": 40,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-tavuk-kalca/"
+   },
+   {
+    "id": "w_d6",
+    "name": "Tavuklu sebzeli karnıyarık (hafif)",
+    "items": [
+     "2 patlıcan, tavuklu harç (~120 g tavuk)",
+     "150 g yoğurt"
+    ],
+    "kcal": 450,
+    "protein": 35,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://www.arcelik.com.tr/blog/firinda-tavuklu-sebzeli-karniyarik-dusuk-kalorili"
+   },
+   {
+    "id": "w_d7",
+    "name": "Levrek fileto",
+    "items": [
+     "200 g fırın levrek fileto",
+     "Roka salatası",
+     "1 dilim ekmek"
+    ],
+    "kcal": 460,
+    "protein": 40,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/levrek-fileto/"
+   },
+   {
+    "id": "w_d8",
+    "name": "Fırında çinekop",
+    "items": [
+     "200 g çinekop (fırın)",
+     "Mevsim salatası",
+     "1 dilim ekmek"
+    ],
+    "kcal": 480,
+    "protein": 38,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/firinda-cinekop/"
+   },
+   {
+    "id": "w_d9",
+    "name": "Fırında sebzeli levrek",
+    "items": [
+     "1 levrek (~200 g)",
+     "Fırın sebze",
+     "Yeşillik"
+    ],
+    "kcal": 460,
+    "protein": 40,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://www.haber7.com/yasam/haber/537871-firinda-levrek-tarifi-nasil-yapilir"
+   },
+   {
+    "id": "w_d10",
+    "name": "Diyet tavuk çorbası + tavuk",
+    "items": [
+     "1 kase sebzeli tavuk çorbası",
+     "100 g haşlanmış tavuk",
+     "Salata"
+    ],
+    "kcal": 420,
+    "protein": 38,
+    "salt": "düşük",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/diyet-tavuk-corbasi"
+   },
+   {
+    "id": "w_d11",
+    "name": "Düşük kalorili çorba + tavuk",
+    "items": [
+     "1 kase sebze çorbası",
+     "120 g ızgara tavuk",
+     "150 g yoğurt"
+    ],
+    "kcal": 400,
+    "protein": 38,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/dusuk-kalorili-corba/"
+   },
+   {
+    "id": "w_d12",
+    "name": "Diyet çorba + ızgara tavuk",
+    "items": [
+     "1 kase közlenmiş sebze çorbası",
+     "150 g ızgara tavuk",
+     "Yeşil salata"
+    ],
+    "kcal": 400,
+    "protein": 45,
+    "salt": "düşük",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/diyet-corba/"
+   },
+   {
+    "id": "w_d13",
+    "name": "Kremasız brokoli çorbası + omlet",
+    "items": [
+     "1 kase brokoli çorbası",
+     "2 yumurtalı omlet + 40 g lor"
+    ],
+    "kcal": 420,
+    "protein": 30,
+    "salt": "düşük",
+    "tags": [
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/kremasiz-brokoli-corbasi/"
+   },
+   {
+    "id": "w_d14",
+    "name": "Terbiyeli sebze çorbası + köfte",
+    "items": [
+     "1 kase terbiyeli sebze çorbası",
+     "4 ızgara köfte (~120 g)"
+    ],
+    "kcal": 460,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "ev"
+    ],
+    "url": "https://yemek.com/tarif/terbiyeli-sebze-corbasi/"
+   },
+   {
+    "id": "w_d15",
+    "name": "Kıymalı nohutlu kabak",
+    "items": [
+     "1 tabak kıymalı nohutlu kabak",
+     "150 g yoğurt"
+    ],
+    "kcal": 480,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/kiymali-nohutlu-kabak"
+   },
+   {
+    "id": "w_d16",
+    "name": "Kıymalı kabak + yoğurt",
+    "items": [
+     "1 tabak kıymalı kabak",
+     "150 g yoğurt",
+     "1 haşlanmış yumurta"
+    ],
+    "kcal": 440,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile",
+     "hızlı"
+    ],
+    "url": "https://yemek.com/tarif/kiymali-kabak/"
+   },
+   {
+    "id": "w_d17",
+    "name": "Kıymalı kabak kalye",
+    "items": [
+     "1 tabak kabak kalye",
+     "150 g yoğurt"
+    ],
+    "kcal": 440,
+    "protein": 28,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/kiymali-kabak-kalye/"
+   },
+   {
+    "id": "w_d18",
+    "name": "Fırında kıymalı sebze dizmesi",
+    "items": [
+     "1 porsiyon sebze dizmesi",
+     "Cacık"
+    ],
+    "kcal": 480,
+    "protein": 30,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/firinda-kiymali-sebze-dizmesi/"
+   },
+   {
+    "id": "w_d19",
+    "name": "Fırında sebzeli köfte",
+    "items": [
+     "4 köfte + fırın sebze",
+     "Yeşil salata"
+    ],
+    "kcal": 540,
+    "protein": 32,
+    "salt": "orta",
+    "tags": [
+     "aile"
+    ],
+    "url": "https://yemek.com/tarif/firinda-sebzeli-kofte/"
    }
   ]
  },

@@ -1324,6 +1324,7 @@ function viewMeals() {
       <p class="faint">~${m.kcal} kcal · ${m.protein} g protein</p>
       <div class="row2"><button class="${done ? "ghost" : "primary"}" data-a="mealEat" data-slot="${slot}" data-id="${m.id}">${done ? "Yendi ✓" : "Yedim"}</button>
         <button class="ghost" data-a="mealSwap" data-slot="${slot}" data-id="${m.id}">↻ Değiştir</button></div>
+      ${m.url ? `<a class="linkish" style="color:var(--mint)" href="${esc(m.url)}" target="_blank" rel="noopener">Tarifi aç · ${esc(new URL(m.url).host.replace(/^www\./, ""))} ›</a>` : ""}
       ${slot === "snack" ? "" : `<button class="linkish" style="color:var(--lavender)" data-a="recipeFor" data-q="${esc(T.recipeQueryFor(m))}" data-slot="${slot}">${U.recipeSlot === slot ? "Tarifleri kapat" : `Tarif bul · ${T.RECIPE_NAME}`}</button>
       ${U.recipeSlot === slot ? recipeList(T.recipeQueryFor(m), 4) : ""}`}
       <button class="linkish" data-a="mealPick" data-slot="${slot}">${U.mealPick === slot ? "Seçenekleri kapat" : `Tüm seçenekler (${S.cat.meals[slot].length})`}</button>

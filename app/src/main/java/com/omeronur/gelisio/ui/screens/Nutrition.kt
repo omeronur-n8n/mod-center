@@ -168,6 +168,10 @@ private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd
                 nextMeal(slot, meal, cat)?.let { Store.saveBodyDay(bd.copy(meals = bd.meals + (slot to it.id))) }
             }, Modifier.weight(1f), icon = GelisioIcons.review)
         }
+        if (meal.url.isNotBlank()) {
+            val uri = LocalUriHandler.current
+            TextAction("Tarifi aç · ${android.net.Uri.parse(meal.url).host?.removePrefix("www.").orEmpty()} ›", { uri.openUri(meal.url) }, color = G.mint)
+        }
         if (slot != "snack") {
             TextAction(if (recipe) "Tarifleri kapat" else "Tarif bul · ${Recipes.NAME}", { recipe = !recipe }, color = G.lavender)
             AnimatedVisibility(recipe) { RecipeResults(Recipes.queryFor(meal), max = 4) }
