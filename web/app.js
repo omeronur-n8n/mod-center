@@ -772,6 +772,13 @@ function viewMe() {
   return `
   <header class="head"><div><p class="eyebrow">${esc(S.user?.email || "")}</p><h1>Ben</h1></div></header>
 
+  <section class="section"><h3>Senkron durumu</h3><div class="glass card">
+    <p><strong>${esc(S.user?.email || "Oturum yok")}</strong></p>
+    <p class="faint">Kimlik: ${esc((S.user?.uid || "").replace(/^(.{6}).*(.{4})$/, "$1…$2"))}</p>
+    <p class="faint" style="color:${S.profile.fromServer ? "var(--mint)" : "var(--critical)"}">${S.profile.fromServer ? "Sunucuya bağlı ✓" : "Yalnızca bu cihazdaki önbellek — sunucuya ulaşılamadı"}</p>
+    <p class="faint">${S.habits.length} alışkanlık · ${S.standards.length} standart · ${(S.weights || []).length} tartı</p>
+  </div></section>
+
   <section class="section"><h3>Misyon, roller, değerler</h3>
     <form class="glass card" data-f="profile">
       <label class="field">Misyon<textarea name="mission">${esc(p.mission)}</textarea></label>

@@ -84,6 +84,7 @@ fun MeTab() {
         IconGlassButton(GelisioIcons.add, { Nav.push(Screen.StandardEditor()) })
     }) {
         TransformBlock()
+        SyncCard()
         SectionTitle("Kimlikler ve oylar", action = "Düzenle", onAction = { Nav.push(Screen.Identities) })
         GlassCard(strong = true, onClick = { Nav.push(Screen.Identities) }) {
             if (identities.isEmpty()) Text("Henüz kimlik yok. İlk alışkanlıkla birlikte yazılır.", style = MaterialTheme.typography.bodyMedium, color = G.textSecondary)
@@ -377,3 +378,22 @@ fun AboutScreen() {
     }
 }
 
+
+
+/** Telefon ↔ PC senkron teşhisi: iki cihazda kimlik aynı ve "sunucuya bağlı" ise veriler aynıdır. */
+@Composable
+private fun SyncCard() {
+    val user = runCatching { Backend.auth.currentUser }.getOrNull()
+    val synced by Store.serverSynced.collectAsState()
+    val habits by Store.habits.collectAsState()
+    val standards by Store.standards.collectAsState()
+    val uid = user?.uid.orEmpty()
+    SectionTitle("Senkron durumu")
+    GlassCard {
+        Text(user?.email ?: "Oturum yok", style = MaterialTheme.typography.titleSmall)
+        Text("Kimlik: " + if (uid.length > 10) uid.take(6) + "…" + uid.takeLast(4) else uid, style = MaterialTheme.typography.bodySmall, color = G.textSecondary)
+        Text(if (synced) "Sunucuya bağlı ✓" else "Yalnızca bu cihazdaki önbellek — sunucuya ulaşılamadı",
+            style = MaterialTheme.typography.bodySmall, color = if (synced) G.mint else G.warning)
+        Text("${habits.size} alışkanlık · ${standards.size} standart", style = MaterialTheme.typography.bodySmall, color = G.textSecondary)
+    }
+}

@@ -23,6 +23,9 @@ object Store {
     val error = MutableStateFlow<String?>(null)
     val profile = MutableStateFlow(Profile())
     val identities = MutableStateFlow<List<Identity>>(emptyList())
+    /** Profil belgesi en az bir kez sunucudan geldiyse true; false kalırsa yalnızca önbellek görülüyor. */
+    val serverSynced = MutableStateFlow(false)
+    fun currentUid(): String? = uid
     val habits = MutableStateFlow<List<Habit>>(emptyList())
     val logs = MutableStateFlow<List<HabitLog>>(emptyList())
     val goals = MutableStateFlow<List<Goal>>(emptyList())
@@ -51,8 +54,9 @@ object Store {
         if (this.uid == uid) return
         stop()
         this.uid = uid
-        regs += user().addSnapshotListener { s, e ->
+        regs += user().addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { s, e ->
             if (handle(e)) return@addSnapshotListener
+            if (s != null && !s.metadata.isFromCache) serverSynced.value = true
             profile.value = s?.toProfile() ?: Profile()
             loaded.value = true
             onChange?.invoke()
