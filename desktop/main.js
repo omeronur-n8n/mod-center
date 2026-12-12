@@ -1,6 +1,6 @@
 // Gelisio masaüstü: web/ klasörünü yerel bir sunucudan (http://localhost) açar.
 // localhost, Firebase Authentication'da varsayılan olarak yetkili alan adıdır; Google girişi bu yüzden çalışır.
-const { app, BrowserWindow, shell, Menu, session } = require("electron");
+const { app, BrowserWindow, shell, Menu, session, globalShortcut, Tray, nativeImage } = require("electron");
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -90,6 +90,36 @@ function createWindow(port) {
     return { action: "deny" };
   });
   win.loadURL(`http://localhost:${port}/`);
+  return win;
+}
+
+// Kısayollar: uygulama arka plandayken bile çalışır
+//  Ctrl+Shift+G → Bugün (alışkanlık işaretle)   Ctrl+Shift+H → Hafta   Ctrl+Shift+L → Diller
+const SHORTCUTS = { "CommandOrControl+Shift+G": "#/today", "CommandOrControl+Shift+H": "#/week", "CommandOrControl+Shift+L": "#/langs" };
+function showAt(hash) {
+  const w = BrowserWindow.getAllWindows()[0];
+  if (!w) return;
+  if (w.isMinimized()) w.restore();
+  w.show(); w.focus();
+  w.webContents.executeJavaScript(`location.hash = ${JSON.stringify(hash)}`).catch(() => {});
+}
+function registerShortcuts() {
+  for (const [acc, hash] of Object.entries(SHORTCUTS)) globalShortcut.register(acc, () => showAt(hash));
+}
+let tray = null;
+function createTray() {
+  try {
+    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "build", "icon.png")).resize({ width: 22, height: 22 }));
+    tray.setToolTip("Gelisio · Ctrl+Shift+G");
+    tray.setContextMenu(Menu.buildFromTemplate([
+      { label: "Bugün  (Ctrl+Shift+G)", click: () => showAt("#/today") },
+      { label: "Hafta  (Ctrl+Shift+H)", click: () => showAt("#/week") },
+      { label: "Diller (Ctrl+Shift+L)", click: () => showAt("#/langs") },
+      { type: "separator" },
+      { label: "Çıkış", click: () => app.quit() },
+    ]));
+    tray.on("click", () => showAt("#/today"));
+  } catch {}
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -103,6 +133,9 @@ else {
     let port = null;
     for (let p = PORT; p < PORT + 10 && port == null; p++) port = await serve(p).catch(() => null);
     createWindow(port ?? PORT);
+    registerShortcuts();
+    createTray();
   });
+  app.on("will-quit", () => globalShortcut.unregisterAll());
   app.on("window-all-closed", () => app.quit());
 }

@@ -68,6 +68,9 @@ sealed interface Screen {
     data class VocabReview(val lang: String) : Screen
     data class SpeakPractice(val lang: String) : Screen
     data object Decisions : Screen
+    data object Retro : Screen
+    data object Ottoman : Screen
+    data object Places : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */

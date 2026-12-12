@@ -110,6 +110,10 @@ fun MeTab() {
             NavRow(GelisioIcons.scoreboard, "Alışkanlık Skor Kartı", "Mevcut rutinini +, −, = ile işaretle", onClick = { Nav.push(Screen.Scorecard) })
             Divider()
             NavRow(GelisioIcons.journal, "Karar günlüğü", "Beklentini yaz, sonucu karşılaştır", onClick = { Nav.push(Screen.Decisions) })
+            Divider()
+            NavRow(GelisioIcons.levelUp, "Geri dönüş", "Son 12 ay: skor, derin saat, dil, kilo", onClick = { Nav.push(Screen.Retro) })
+            Divider()
+            NavRow(GelisioIcons.bell, "Konum hatırlatıcıları", "Eve gelince / evden çıkınca", onClick = { Nav.push(Screen.Places) })
         }
 
         SectionTitle("Bildirim ve cümleler")

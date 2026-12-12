@@ -20,8 +20,8 @@ android {
         applicationId = "com.plan.gelisio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.4.0"
+        versionCode = 13
+        versionName = "1.5.0"
     }
 
     // Yerelde app/gelisio.keystore varsa debug ve release onunla imzalanır (repoya girmez).
@@ -74,6 +74,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.health.connect:connect-client:1.1.0-beta01")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     implementation("dev.chrisbanes.haze:haze:1.1.1")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     debugImplementation("androidx.compose.ui:ui-tooling")

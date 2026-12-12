@@ -300,6 +300,9 @@ private fun ScreenFor(s: Screen) {
         is Screen.VocabReview -> com.omeronur.gelisio.ui.screens.VocabReviewScreen(s.lang)
         is Screen.SpeakPractice -> com.omeronur.gelisio.ui.screens.SpeakPracticeScreen(s.lang)
         Screen.Decisions -> com.omeronur.gelisio.ui.screens.DecisionsScreen()
+        Screen.Retro -> com.omeronur.gelisio.ui.screens.RetroScreen()
+        Screen.Ottoman -> com.omeronur.gelisio.ui.screens.OttomanScreen()
+        Screen.Places -> com.omeronur.gelisio.ui.screens.PlacesScreen()
         Screen.AvatarEdit -> com.omeronur.gelisio.ui.screens.AvatarEditScreen()
     }
 }

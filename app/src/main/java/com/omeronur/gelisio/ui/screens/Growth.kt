@@ -159,6 +159,8 @@ fun GrowthTab() {
             }
         }
 
+        GitHubCard()
+
         SectionTitle("Hobiler")
         val hs = active.filter { it.isHobby }
         if (hs.isEmpty()) Text("Hobi bitmez, seviye atlar. Boş zaman tüketerek değil, üreterek dolar.", style = MaterialTheme.typography.bodySmall)
@@ -441,11 +443,15 @@ fun ProjectDetailScreen(projectId: String) {
             }
             SectionTitle("Üretim galerisi", action = "Ekle", onAction = { addOutput = true })
             val outs = outputs.filter { it.projectId == p.id }
+            var photoVersion by remember { mutableStateOf(0) }
+            val pickPhoto = rememberOutputPhotoPicker { photoVersion++ }
             if (outs.isEmpty()) Text("Ürettiğin her şeyi yaz: ${p.outputType.ifBlank { "eser" }}, tarih, not.", style = MaterialTheme.typography.bodySmall)
+            BeforeAfter(outs, photoVersion)
             outs.forEach { o ->
                 GlassCard(padding = 14.dp, onLongClick = { Store.deleteOutput(o.id) }) {
                     Text(o.date.trLong(), style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
                     Text(o.note, style = MaterialTheme.typography.bodyLarge)
+                    OutputPhotoRow(o, photoVersion) { pickPhoto(o.id) }
                 }
             }
         }

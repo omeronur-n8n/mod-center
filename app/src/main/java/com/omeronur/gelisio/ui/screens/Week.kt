@@ -148,6 +148,7 @@ fun WeekTab() {
         }
 
         PitchCard()
+        CalendarCard()
 
         SectionTitle("Roller × hedefler", action = "Matris", onAction = { Nav.push(Screen.Matrix) })
         if (profile.roles.isEmpty()) {
