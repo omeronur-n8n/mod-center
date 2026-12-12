@@ -137,6 +137,8 @@ fun BodyScreen() {
             }
         }
 
+        HealthCard()
+
         planAlerts(weights).forEach { a ->
             GlassCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -467,6 +469,7 @@ fun IdleScreen() {
         GlassCard {
             Text("Boşta kalma bir bağlam ipucu. Çözüm irade değil, önceden hazırlanmış alternatif.", style = MaterialTheme.typography.bodyMedium)
         }
+        if (step == 0) IdlePatternCard()
         when (step) {
             0 -> {
                 SectionTitle("1 · Anı etiketle")

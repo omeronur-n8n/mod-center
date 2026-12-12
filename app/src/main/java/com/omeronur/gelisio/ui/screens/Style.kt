@@ -90,6 +90,7 @@ fun StyleScreen(asTab: Boolean = false) {
             Chip("Kış", season == "winter", { season = "winter" }, icon = GelisioIcons.evening)
             Chip("Yaz", season == "summer", { season = "summer" }, icon = GelisioIcons.morning)
         }
+        WeatherCard { season = it }
 
         GlassCard(strong = true) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -98,6 +99,7 @@ fun StyleScreen(asTab: Boolean = false) {
             }
             Spacer(Modifier.height(10.dp))
             OutfitBody(o)
+            PiecePhotos(listOf(o.top, o.bottom, o.shoes))
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (wornToday == null) {
@@ -157,6 +159,8 @@ fun StyleScreen(asTab: Boolean = false) {
                 }
             }
         }
+
+        UnwornCard(season)
 
         SectionTitle("Son 14 gün")
         GlassCard {
