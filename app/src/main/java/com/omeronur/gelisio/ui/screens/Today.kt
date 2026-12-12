@@ -138,6 +138,10 @@ fun TodayTab() {
             }
         }
 
+        PriorityCard()
+        DecisionsDueCard()
+        ClosingCard()
+
         SectionTitle("Alışkanlıklar", action = if (active.isNotEmpty()) "Skor kartı" else null, onAction = { Nav.push(Screen.Scorecard) })
         if (todays.isEmpty()) {
             GlassCard {
@@ -203,6 +207,8 @@ fun TodayTab() {
                 }
             }
         }
+
+        ScreenTimeCard()
 
         // Günün cümlesi
         GlassCard {

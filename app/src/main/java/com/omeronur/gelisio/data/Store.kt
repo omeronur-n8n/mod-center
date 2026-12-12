@@ -43,6 +43,11 @@ object Store {
     val bodyDays = MutableStateFlow<Map<LocalDate, BodyDay>>(emptyMap())
     val outfits = MutableStateFlow<Map<LocalDate, OutfitLog>>(emptyMap())
     val langLogs = MutableStateFlow<List<LangLog>>(emptyList())
+    val words = MutableStateFlow<List<VocabCard>>(emptyList())
+    val decisions = MutableStateFlow<List<Decision>>(emptyList())
+    val pitches = MutableStateFlow<List<Pitch>>(emptyList())
+    /** users/{uid}/settings/app: küçük ayarlar (ör. haftalık reddedilme hedefi). */
+    val settings = MutableStateFlow<Map<String, Any?>>(emptyMap())
 
     val logIndex: StateFlow<LogIndex> get() = _logIndex
     private val _logIndex = MutableStateFlow<LogIndex>(emptyMap())
@@ -122,12 +127,38 @@ object Store {
                 LangLog(d.id, d.str("lang"), date, d.int("minutes"), d.int("words"), d.str("kind"))
             }.sortedByDescending { l -> l.date }
         }
+        listen("words") {
+            words.value = it.mapNotNull { d ->
+                VocabCard(
+                    d.id, d.str("lang"), d.str("front"), d.str("back"),
+                    d.date("due") ?: LocalDate.now(), d.int("interval"), d.int("reps"), d.int("lapses"),
+                    d.date("createdAt") ?: LocalDate.now(),
+                ).takeIf { c -> c.front.isNotBlank() }
+            }
+        }
+        listen("decisions") {
+            decisions.value = it.map { d ->
+                Decision(d.id, d.date("date") ?: LocalDate.now(), d.str("title"), d.str("why"), d.str("expect"),
+                    d.date("reviewAt") ?: LocalDate.now(), d.str("outcome"), d.str("lesson"))
+            }.sortedByDescending { x -> x.date }
+        }
+        listen("pitches") {
+            pitches.value = it.map { d -> Pitch(d.id, d.date("date") ?: LocalDate.now(), d.str("who"), d.str("result", "pending")) }
+                .sortedByDescending { x -> x.date }
+        }
+        regs += col("settings").document("app").addSnapshotListener { s, e ->
+            if (handle(e)) return@addSnapshotListener
+            settings.value = s?.data.orEmpty()
+            onChange?.invoke()
+        }
         listen("days") {
             days.value = it.mapNotNull { d ->
                 val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
                 @Suppress("UNCHECKED_CAST")
                 val r = (d.get("renewal") as? List<String>).orEmpty().map { k -> Dimension.of(k) }.toSet()
-                date to DayDoc(date, r)
+                @Suppress("UNCHECKED_CAST")
+                val c = (d.get("closing") as? Map<String, Any?>).orEmpty()
+                date to DayDoc(date, r, Closing(c.s("good"), c.s("bad"), c.s("top")), d.str("priority"))
             }.toMap()
         }
     }
@@ -404,6 +435,56 @@ object Store {
             ),
             SetOptions.merge(), // adım alanı (steps) sadece adım sayarından yazılır, ezilmesin
         )
+    }
+
+    // ---------- Akşam kapanışı ----------
+    /** Günü kapatır; yarının önceliği ertesi günün belgesine yazılır (sabah brifinginde ilk satır). */
+    fun saveClosing(date: LocalDate, c: Closing) {
+        col("days").document(date.key()).set(mapOf("closing" to mapOf("good" to c.good.trim(), "bad" to c.bad.trim(), "top" to c.top.trim())), SetOptions.merge())
+        col("days").document(date.plusDays(1).key()).set(mapOf("priority" to c.top.trim()), SetOptions.merge())
+    }
+
+    fun setPriority(date: LocalDate, text: String) {
+        col("days").document(date.key()).set(mapOf("priority" to text.trim()), SetOptions.merge())
+    }
+
+    // ---------- Kelime kartları ----------
+    fun saveWord(c: VocabCard): String {
+        val id = c.id.ifBlank { newId("words") }
+        col("words").document(id).set(
+            mapOf(
+                "lang" to c.lang, "front" to c.front.trim(), "back" to c.back.trim(), "due" to c.due.key(),
+                "interval" to c.interval, "reps" to c.reps, "lapses" to c.lapses, "createdAt" to c.createdAt.key(),
+            ),
+        )
+        return id
+    }
+
+    fun deleteWord(id: String) = col("words").document(id).delete()
+
+    // ---------- Karar günlüğü ----------
+    fun saveDecision(d: Decision): String {
+        val id = d.id.ifBlank { newId("decisions") }
+        col("decisions").document(id).set(
+            mapOf("date" to d.date.key(), "title" to d.title.trim(), "why" to d.why.trim(), "expect" to d.expect.trim(),
+                "reviewAt" to d.reviewAt.key(), "outcome" to d.outcome, "lesson" to d.lesson.trim()),
+        )
+        return id
+    }
+
+    fun deleteDecision(id: String) = col("decisions").document(id).delete()
+
+    // ---------- Reddedilme kotası ----------
+    fun savePitch(p: Pitch): String {
+        val id = p.id.ifBlank { newId("pitches") }
+        col("pitches").document(id).set(mapOf("date" to p.date.key(), "who" to p.who.trim(), "result" to p.result))
+        return id
+    }
+
+    fun deletePitch(id: String) = col("pitches").document(id).delete()
+
+    fun setSetting(key: String, value: Any?) {
+        col("settings").document("app").set(mapOf(key to value), SetOptions.merge())
     }
 
     // ---------- Diller ----------

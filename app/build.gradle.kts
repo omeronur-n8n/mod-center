@@ -20,13 +20,30 @@ android {
         applicationId = "com.plan.gelisio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.3.5"
+        versionCode = 12
+        versionName = "1.4.0"
+    }
+
+    // Yerelde app/gelisio.keystore varsa debug ve release onunla imzalanır (repoya girmez).
+    val keystore = file("gelisio.keystore")
+    if (keystore.exists()) {
+        signingConfigs {
+            create("gelisio") {
+                storeFile = keystore
+                storePassword = System.getenv("GELISIO_STORE_PASSWORD") ?: "premiapp"
+                keyAlias = System.getenv("GELISIO_KEY_ALIAS") ?: "premiapp"
+                keyPassword = System.getenv("GELISIO_KEY_PASSWORD") ?: "premiapp"
+            }
+        }
     }
 
     buildTypes {
+        debug {
+            if (keystore.exists()) signingConfig = signingConfigs.getByName("gelisio")
+        }
         release {
             isMinifyEnabled = false
+            if (keystore.exists()) signingConfig = signingConfigs.getByName("gelisio")
         }
     }
 
@@ -55,6 +72,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("dev.chrisbanes.haze:haze:1.1.1")
     implementation("androidx.glance:glance-appwidget:1.1.1")
     debugImplementation("androidx.compose.ui:ui-tooling")

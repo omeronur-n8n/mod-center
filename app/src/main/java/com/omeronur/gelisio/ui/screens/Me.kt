@@ -108,6 +108,8 @@ fun MeTab() {
             NavRow(GelisioIcons.focus, "Çalışma felsefesi", profile.workPhilosophy?.label ?: "Seçilmedi", onClick = { Nav.push(Screen.Philosophy) })
             Divider()
             NavRow(GelisioIcons.scoreboard, "Alışkanlık Skor Kartı", "Mevcut rutinini +, −, = ile işaretle", onClick = { Nav.push(Screen.Scorecard) })
+            Divider()
+            NavRow(GelisioIcons.journal, "Karar günlüğü", "Beklentini yaz, sonucu karşılaştır", onClick = { Nav.push(Screen.Decisions) })
         }
 
         SectionTitle("Bildirim ve cümleler")

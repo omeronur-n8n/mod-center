@@ -103,6 +103,12 @@ object RunningSession {
         val e = ctx.getSharedPreferences(P, Context.MODE_PRIVATE).edit()
         if (s == null) e.clear() else e.putLong("start", s.start).putInt("minutes", s.minutes).putString("projectId", s.projectId).putString("ritual", s.ritual.joinToString(","))
         e.apply()
+        // Odak kalkanı seansla birlikte açılır/kapanır
+        if (s == null) com.omeronur.gelisio.focus.FocusShield.stop(ctx)
+        else com.omeronur.gelisio.focus.FocusShield.start(
+            ctx, s.start + s.minutes * 60_000L,
+            com.omeronur.gelisio.data.Store.projects.value.firstOrNull { it.id == s.projectId }?.title ?: "Derin seans",
+        )
     }
 }
 
@@ -369,6 +375,7 @@ fun DeepSessionScreen(projectId: String?) {
                     active.forEach { p -> Chip(p.title, project == p.id, { project = p.id }, icon = if (p.isHobby) GelisioIcons.hobby else GelisioIcons.project) }
                 }
             }
+            ShieldCard()
             PrimaryButton(
                 if (checks.size == RITUAL.size) "Başlat" else "Ritüeli tamamla (${checks.size}/4)",
                 {
@@ -551,3 +558,30 @@ private fun Bar(value: Float) = LinearProgressIndicator(progress = { value }, Mo
 
 @Suppress("unused")
 private fun Goal.label() = title
+
+/** Odak kalkanının izin durumu: Rahatsız Etmeyin erişimi ve kullanım erişimi. */
+@Composable
+private fun ShieldCard() {
+    val ctx = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { tick++ }
+    val dnd = remember(tick) { com.omeronur.gelisio.focus.FocusShield.dndGranted(ctx) }
+    val usage = remember(tick) { com.omeronur.gelisio.focus.ScreenTime.granted(ctx) }
+    GlassCard {
+        Text("Odak kalkanı", style = MaterialTheme.typography.titleMedium)
+        Text("Seans boyunca bildirimler susar; sosyal medya, video ya da oyun açarsan hemen uyarır.", style = MaterialTheme.typography.bodySmall)
+        Spacer(Modifier.height(8.dp))
+        ShieldRow("Rahatsız Etmeyin erişimi", dnd) { ctx.startActivity(com.omeronur.gelisio.focus.FocusShield.dndSettingsIntent()) }
+        ShieldRow("Kullanım erişimi (uyarı için)", usage) { ctx.startActivity(com.omeronur.gelisio.focus.ScreenTime.settingsIntent()) }
+    }
+}
+
+@Composable
+private fun ShieldRow(label: String, ok: Boolean, onFix: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(if (ok) "✓" else "!", color = if (ok) G.mint else G.warning, style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.width(10.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        if (!ok) TextAction("İzin ver", onFix)
+    }
+}

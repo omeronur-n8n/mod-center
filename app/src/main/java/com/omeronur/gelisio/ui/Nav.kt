@@ -64,6 +64,10 @@ sealed interface Screen {
     data class Report(val weeksAgo: Int = 0) : Screen
     data object Badges : Screen
     data object AvatarEdit : Screen
+    data class Vocab(val lang: String) : Screen
+    data class VocabReview(val lang: String) : Screen
+    data class SpeakPractice(val lang: String) : Screen
+    data object Decisions : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */

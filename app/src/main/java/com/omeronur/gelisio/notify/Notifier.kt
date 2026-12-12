@@ -154,9 +154,11 @@ object Notifier {
         val outfit = JSONObject()
         val outfitX = JSONObject()
         val meals = JSONObject()
+        val priority = JSONObject()
         for (o in 0..1) {
             val d = today.plusDays(o.toLong())
             days.put(d.toString(), dayItems(d))
+            Store.days.value[d]?.priority?.takeIf { it.isNotBlank() }?.let { priority.put(d.toString(), it) }
             val season = seasonOf(d)
             val list = StyleGuide.list(season)
             val worn = Store.outfits.value[d]
@@ -182,6 +184,7 @@ object Notifier {
             .put("level", p.nagLevel).put("sticky", p.sticky).put("wake", p.wakeTime)
             .put("future", p.futureSelf).put("dialysis", JSONArray(p.dialysisDays))
             .put("idleTimes", JSONArray(p.idleTimes))
+            .put("priority", priority)
     }
 
     fun planJson(ctx: Context): JSONObject? = plan(ctx)
@@ -552,6 +555,7 @@ object Notifier {
         val outfit = plan.optJSONObject("outfit")?.optString(date.toString()).orEmpty()
         val shave = items.any { !it.handled && (it.name.startsWith("Sakal") || it.name.startsWith("Hattın altı")) }
         val lines = mutableListOf<String>()
+        plan.optJSONObject("priority")?.optString(date.toString())?.takeIf { it.isNotBlank() }?.let { lines += "Öncelik: $it" }
         if (dialysis) lines += "Seans günü: tıraş ve kontur yok, hareketi hafif tut."
         if (shave) lines += "Bakım günü: sakal/kontur vadesi geldi."
         if (outfit.isNotBlank()) lines += "Kombin: $outfit"

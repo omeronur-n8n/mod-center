@@ -147,6 +147,8 @@ fun WeekTab() {
             GlassButton("Gözden geçir", { Nav.push(Screen.WeeklyReview) }, Modifier.weight(1f), icon = GelisioIcons.review)
         }
 
+        PitchCard()
+
         SectionTitle("Roller × hedefler", action = "Matris", onAction = { Nav.push(Screen.Matrix) })
         if (profile.roles.isEmpty()) {
             GlassCard(onClick = { Nav.push(Screen.Roles) }) {

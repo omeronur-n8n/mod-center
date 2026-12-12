@@ -209,6 +209,13 @@ fun LanguagesScreen() {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
+                val cards = Store.words.collectAsState().value.filter { it.lang == def.key }
+                val dueCards = cards.count { !it.due.isAfter(today) }
+                GlassButton(
+                    if (cards.isEmpty()) "Kelime kartları ve konuşma" else "Kartlar · ${cards.size} kart · bugün $dueCards tekrar",
+                    { Nav.push(Screen.Vocab(def.key)) }, Modifier.fillMaxWidth(), color = G.lavender,
+                )
+                Spacer(Modifier.height(6.dp))
                 Text(def.tip, style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
                 if (editing == def.key) {
                     Spacer(Modifier.height(10.dp))

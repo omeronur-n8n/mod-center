@@ -185,4 +185,11 @@ data class Output(val id: String = "", val projectId: String = "", val note: Str
 data class CustomQuote(val id: String = "", val context: String = "", val text: String = "")
 
 /** Günlük belge: Günlük Özel Zafer yenilenme bloğu. */
-data class DayDoc(val date: LocalDate, val renewal: Set<Dimension> = emptySet())
+data class DayDoc(
+    val date: LocalDate,
+    val renewal: Set<Dimension> = emptySet(),
+    /** Akşam kapanışı (o günün). */
+    val closing: Closing = Closing(),
+    /** Bu günün tek önceliği (bir önceki akşam seçilir). */
+    val priority: String = "",
+)
