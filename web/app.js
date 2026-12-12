@@ -1,7 +1,7 @@
 // Gelisio PC — web sürümü. Android uygulamasıyla aynı Firestore verisini (users/{uid}/...) kullanır.
 // Alışkanlık, proje ve haftalık hesapları Android'deki data/Logic.kt ile birebir aynı kuralları izler.
 import { initializeApp } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/app/+esm";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/auth/+esm";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/auth/+esm";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp, deleteField,
@@ -330,6 +330,25 @@ async function finishRun() {
 
 /* ---------- Bildirim ---------- */
 let toastTimer;
+/** Masaüstü (Electron): Google gömülü pencerede girişi engelliyor. Giriş sistem tarayıcısında yapılır,
+ *  kimlik bilgisi yerel sunucu üzerinden (yalnızca 127.0.0.1) tek seferlik anahtarla geri alınır. */
+async function desktopLogin() {
+  const n = crypto.randomUUID();
+  window.open(`/giris.html?n=${n}`, "_blank");
+  toast("Tarayıcında açılan sayfadan Google ile giriş yap");
+  const until = Date.now() + 5 * 60 * 1000;
+  while (Date.now() < until) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const r = await fetch(`/auth/poll?n=${n}`).catch(() => null);
+    if (r && r.status === 200) {
+      const c = await r.json();
+      await signInWithCredential(auth, GoogleAuthProvider.credential(c.idToken || null, c.accessToken || null));
+      return;
+    }
+  }
+  toast("Giriş zaman aşımına uğradı, tekrar dene");
+}
+
 function toast(msg) {
   const el = $("#toast");
   el.textContent = msg;
@@ -1634,7 +1653,7 @@ document.addEventListener("focusout", () => {
 
 /* ---------- Eylemler ---------- */
 const A = {
-  login: async () => { await signInWithPopup(auth, new GoogleAuthProvider()); },
+  login: async () => { if (location.port === "47815") return desktopLogin(); await signInWithPopup(auth, new GoogleAuthProvider()); },
   logout: () => signOut(auth),
   mark: (el) => markHabit(el.dataset.id, el.dataset.s, el.dataset.d),
   accept: async (el) => {

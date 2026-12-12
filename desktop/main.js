@@ -21,11 +21,36 @@ function recipeProxy(search, res) {
   r.on("error", () => { if (!res.headersSent) res.writeHead(502); res.end(""); });
 }
 
+// Sistem tarayıcısında yapılan Google girişinin sonucu: tek seferlik anahtar (n) → kimlik bilgisi, 5 dk geçerli
+const pendingAuth = new Map();
+function authDone(req, res) {
+  let body = "";
+  req.on("data", (c) => { body += c; if (body.length > 20000) req.destroy(); });
+  req.on("end", () => {
+    try {
+      const { n, idToken, accessToken } = JSON.parse(body);
+      if (!/^[0-9a-f-]{36}$/.test(n || "") || (!idToken && !accessToken)) throw new Error("geçersiz");
+      pendingAuth.set(n, { idToken, accessToken, t: Date.now() });
+      res.writeHead(204).end();
+    } catch { res.writeHead(400).end(); }
+  });
+}
+function authPoll(n, res) {
+  for (const [k, v] of pendingAuth) if (Date.now() - v.t > 5 * 60 * 1000) pendingAuth.delete(k);
+  const v = n && pendingAuth.get(n);
+  if (!v) { res.writeHead(204).end(); return; }
+  pendingAuth.delete(n);
+  res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify({ idToken: v.idToken, accessToken: v.accessToken }));
+}
+
 function serve(port) {
   return new Promise((resolve, reject) => {
     const srv = http.createServer((req, res) => {
       const u = new URL(req.url, "http://localhost");
       if (u.pathname === "/api/tarif") { recipeProxy(u.search, res); return; }
+      if (u.pathname === "/auth/done" && req.method === "POST") { authDone(req, res); return; }
+      if (u.pathname === "/auth/poll") { authPoll(u.searchParams.get("n"), res); return; }
       let p = decodeURIComponent(u.pathname);
       if (p === "/") p = "/index.html";
       const file = path.normalize(path.join(ROOT, p));
@@ -56,6 +81,8 @@ function createWindow(port) {
   // Google giriş penceresine izin ver, diğer bağlantıları varsayılan tarayıcıda aç
   win.webContents.setWindowOpenHandler(({ url }) => {
     try {
+      // Google girişi gömülü pencerede engelleniyor → giriş sayfası sistem tarayıcısında açılır
+      if (new URL(url).pathname === "/giris.html") { shell.openExternal(url); return { action: "deny" }; }
       const h = new URL(url).hostname;
       if (AUTH_HOSTS.some((r) => r.test(h)) || url === "about:blank") return { action: "allow", overrideBrowserWindowOptions: { width: 520, height: 680, autoHideMenuBar: true } };
     } catch {}

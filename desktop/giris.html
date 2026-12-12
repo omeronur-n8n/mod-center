@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gelisio · Giriş</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(160deg,#2A0C17,#0B0407);color:#fff;font:16px/1.5 system-ui,sans-serif}
+.card{width:min(380px,90vw);padding:32px;border-radius:24px;background:rgba(229,66,94,.08);border:1px solid rgba(255,194,207,.3);text-align:center}
+h1{font-size:22px;margin:0 0 8px}p{color:#F4A7B9;margin:0 0 24px}
+button{width:100%;padding:14px;border:0;border-radius:14px;background:#E5425E;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}.ok{color:#9be7b0}.err{color:#FF8A4C}
+</style></head>
+<body><div class="card">
+<h1>Gelisio masaüstü girişi</h1>
+<p id="msg">Google hesabınla giriş yap; oturum masaüstü uygulamasına aktarılacak.</p>
+<button id="go">Google ile giriş yap</button>
+</div>
+<script type="module">
+import { initializeApp } from "./vendor/app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup } from "./vendor/auth.js";
+const app = initializeApp({ apiKey: "AIzaSyBG2Uovxbp8xxTHPFJX2Tnxv8_1UjMcUEo", authDomain: "gelisio-1.firebaseapp.com", projectId: "gelisio-1", appId: "1:83444051862:android:9f59a560b4d9dcbab837b7" }, "giris");
+const auth = getAuth(app);
+const n = new URLSearchParams(location.search).get("n");
+const msg = document.getElementById("msg"), go = document.getElementById("go");
+if (!n) { msg.textContent = "Bu sayfayı Gelisio masaüstü uygulamasından aç."; go.disabled = true; }
+go.onclick = async () => {
+  go.disabled = true; msg.className = ""; msg.textContent = "Google penceresi açılıyor…";
+  try {
+    const res = await signInWithPopup(auth, new GoogleAuthProvider());
+    const c = GoogleAuthProvider.credentialFromResult(res);
+    const r = await fetch("/auth/done", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ n, idToken: c?.idToken, accessToken: c?.accessToken }) });
+    if (!r.ok) throw new Error("Uygulama yanıt vermedi (HTTP " + r.status + ")");
+    msg.className = "ok"; msg.textContent = "Giriş tamam. Bu sekmeyi kapatıp Gelisio'ya dönebilirsin."; go.style.display = "none";
+  } catch (e) {
+    msg.className = "err"; msg.textContent = "Giriş olmadı: " + (e.code || e.message) + ". Tekrar dene."; go.disabled = false;
+  }
+};
+</script></body></html>
