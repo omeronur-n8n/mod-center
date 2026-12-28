@@ -84,7 +84,8 @@ fun MeTab() {
         IconGlassButton(GelisioIcons.add, { Nav.push(Screen.StandardEditor()) })
     }) {
         TransformBlock()
-        SyncCard()
+        val syncedTop by Store.serverSynced.collectAsState()
+        if (!syncedTop) SyncCard()
         SectionTitle("Kimlikler ve oylar", action = "Düzenle", onAction = { Nav.push(Screen.Identities) })
         GlassCard(strong = true, onClick = { Nav.push(Screen.Identities) }) {
             if (identities.isEmpty()) Text("Henüz kimlik yok. İlk alışkanlıkla birlikte yazılır.", style = MaterialTheme.typography.bodyMedium, color = G.textSecondary)
@@ -97,7 +98,7 @@ fun MeTab() {
             }
         }
 
-        SectionTitle("Yön")
+        SectionTitle("Kimlik ve yön")
         GlassCard(padding = 10.dp) {
             NavRow(GelisioIcons.mission, "Misyon", profile.mission.ifBlank { "Kişisel misyon bildirgen" }, onClick = { Nav.push(Screen.Mission) })
             Divider()
@@ -111,34 +112,31 @@ fun MeTab() {
             Divider()
             NavRow(GelisioIcons.journal, "Karar günlüğü", "Beklentini yaz, sonucu karşılaştır", onClick = { Nav.push(Screen.Decisions) })
             Divider()
-            NavRow(GelisioIcons.scoreboard, "Grafikler", "Disiplin, para, uyku, odak, kilo, satış hunisi · Excel'e aktar", onClick = { Nav.push(Screen.Charts) })
-            Divider()
-            NavRow(GelisioIcons.scoreboard, "Yaşam karnesi", "13 alan · aylık tablo ve ölçüm", onClick = { Nav.push(Screen.LifeHub) })
+            NavRow(GelisioIcons.social, "Kardeşlik ve karakter", "Cesaret görevi, rol sorumluluğu, akran grubu", onClick = { Nav.push(Screen.Brotherhood) })
+        }
+
+        SectionTitle("Gelişim ve raporlar")
+        GlassCard(padding = 10.dp) {
+            NavRow(GelisioIcons.growth, "Gelişim", "Projeler, hobiler, diller, okuma, hedefler", onClick = { Nav.push(Screen.Growth) })
             Divider()
             NavRow(GelisioIcons.check, "44 KPI paneli", "Hızlı giriş · detay · ayın 1'i · yedekleme", onClick = { Nav.push(Screen.Kpi(0)) })
             Divider()
-            NavRow(GelisioIcons.week, "12 haftalık sezonlar", "Tema, hayati hedef, 3 odak KPI", onClick = { Nav.push(Screen.Seasons) })
-            Divider()
-            NavRow(GelisioIcons.social, "Kardeşlik ve karakter", "Cesaret görevi, rol sorumluluğu, akran grubu", onClick = { Nav.push(Screen.Brotherhood) })
-            Divider()
-            NavRow(GelisioIcons.levelUp, "Seviyeler ve görünüm", "Modül kilitleri, akan renk", onClick = { Nav.push(Screen.Levels) })
-            Divider()
-            NavRow(GelisioIcons.levelUp, "Geri dönüş", "Son 12 ay: skor, derin saat, dil, kilo", onClick = { Nav.push(Screen.Retro) })
-            Divider()
-            NavRow(GelisioIcons.bell, "Konum hatırlatıcıları", "Eve gelince / evden çıkınca", onClick = { Nav.push(Screen.Places) })
+            NavRow(GelisioIcons.scoreboard, "Raporlar", "Pano, grafikler, karneler, geri dönüş, sezonlar · Excel", onClick = { Nav.push(Screen.Reports) })
         }
 
-        SectionTitle("Bildirim ve cümleler")
+        SectionTitle("Ayarlar")
         GlassCard(padding = 10.dp) {
+            NavRow(GelisioIcons.levelUp, "Seviyeler ve görünüm", "Modül kilitleri, akan renk", onClick = { Nav.push(Screen.Levels) })
+            Divider()
             NavRow(GelisioIcons.bell, "Bildirimler", "${levelLabel(profile.nagLevel)} · sessiz ${profile.quietStart}–${profile.quietEnd}", onClick = { Nav.push(Screen.Notifications) })
             Divider()
             NavRow(GelisioIcons.quote, "Motivasyon cümleleri", "Bağlama göre; kendi cümleni ekle", onClick = { Nav.push(Screen.Quotes) })
-        }
-
-        SectionTitle("Hesap")
-        GlassCard(padding = 10.dp) {
+            Divider()
+            NavRow(GelisioIcons.bell, "Konum hatırlatıcıları", "Eve gelince / evden çıkınca", onClick = { Nav.push(Screen.Places) })
+            Divider()
             NavRow(GelisioIcons.settings, "Hakkında", "Sürüm, ikon atfı, Firestore kuralları", onClick = { Nav.push(Screen.About) })
         }
+        if (syncedTop) SyncCard()
         GlassButton("Çıkış yap", { confirmOut = true }, Modifier.fillMaxWidth(), icon = GelisioIcons.signOut, color = G.critical)
     }
     if (confirmOut) ConfirmDialog("Çıkış yap", "Veriler bulutta kalır; tekrar girişte geri gelir.", confirm = "Çıkış", onConfirm = {

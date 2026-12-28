@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
             "kpiplan" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.PANO; Nav.push(Screen.Kpi(2)) }
             "monthly" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.PANO; Nav.push(Screen.LifeMonthly()) }
             "month" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.PANO; Nav.push(Screen.MonthReport()) }
-            "langs" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.GROWTH; Nav.push(Screen.Languages) }
+            "langs" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.ME; Nav.push(Screen.Languages) }
             "today" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.TODAY }
             "idle" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.BODY; Nav.push(Screen.Idle) }
             "transform" -> { Nav.stack.clear(); Nav.tab.intValue = Tab.ME }

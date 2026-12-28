@@ -111,6 +111,7 @@ fun GelisioApp() {
                 val context = LocalContext.current
                 if (Backend.isConfigured(context)) AuthGate() else SetupScreen()
                 CrashDialog()
+                MovedGuide()
                 UsageAccessHelp()
             }
         }
@@ -169,7 +170,6 @@ private val tabs = listOf(
     GelisioIcons.scoreboard to "Pano",
     GelisioIcons.focus to "İş",
     GelisioIcons.physical to "Beden",
-    GelisioIcons.growth to "Gelişim",
     GelisioIcons.me to "Ben",
 )
 
@@ -214,7 +214,6 @@ internal fun Tabs() {
                     else -> com.omeronur.gelisio.ui.screens.RevenueScreen(asTab = true)
                 }
                 Tab.BODY -> com.omeronur.gelisio.ui.screens.BodyTab()
-                Tab.GROWTH -> GrowthTab()
                 else -> MeTab()
             }
         }
@@ -321,6 +320,8 @@ private fun ScreenFor(s: Screen) {
         Screen.Decisions -> com.omeronur.gelisio.ui.screens.DecisionsScreen()
         Screen.Retro -> com.omeronur.gelisio.ui.screens.RetroScreen()
         Screen.Charts -> com.omeronur.gelisio.ui.screens.ChartsScreen()
+        Screen.Growth -> androidx.compose.runtime.CompositionLocalProvider(LocalAsSubPage provides true) { GrowthTab() }
+        Screen.Reports -> com.omeronur.gelisio.ui.screens.ReportsScreen()
         Screen.Ottoman -> com.omeronur.gelisio.ui.screens.OttomanScreen()
         Screen.Places -> com.omeronur.gelisio.ui.screens.PlacesScreen()
         Screen.LifeHub -> com.omeronur.gelisio.ui.screens.LifeHubScreen()
@@ -357,6 +358,34 @@ private fun SetupScreen() {
             textAlign = TextAlign.Center,
         )
     }
+}
+
+/** 2.3 sadeleştirmesinden sonra bir kez: neyin nereye taşındığı. */
+@Composable
+private fun MovedGuide() {
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("gelisio_ui", android.content.Context.MODE_PRIVATE) }
+    var show by remember { mutableStateOf(!prefs.getBoolean("moved_v23", false)) }
+    if (!show) return
+    fun close() { prefs.edit().putBoolean("moved_v23", true).apply(); show = false }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { close() },
+        containerColor = com.omeronur.gelisio.ui.theme.Hue.surfaceHigh(),
+        title = { Text("Yerleşim sadeleşti", style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Hiçbir özellik silinmedi, sadece yerleri değişti:", style = MaterialTheme.typography.bodyMedium)
+                listOf(
+                    "Gelişim sekmesi → Ben → Gelişim",
+                    "Grafikler, karneler, Geri dönüş, Sezonlar → Ben → Raporlar (Pano sekme olarak kaldı)",
+                    "Bugün'deki darboğaz, günün sorusu, kısayollar, günün cümlesi → Bugün'ün altında \"Daha fazla\"",
+                    "Akşam kapanışı 17:00'den sonra Bugün'de üstte görünür",
+                    "Ben sekmesi 3 grup: Kimlik ve yön · Gelişim ve raporlar · Ayarlar",
+                ).forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = G.text) }
+            }
+        },
+        confirmButton = { com.omeronur.gelisio.ui.components.TextAction("Anladım", { close() }) },
+    )
 }
 
 /** Son açılışta çökme olduysa kaydı gösterir ve paylaşmayı önerir. */

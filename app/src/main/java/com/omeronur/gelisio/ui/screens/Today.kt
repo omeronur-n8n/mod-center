@@ -100,6 +100,7 @@ fun TodayTab() {
     val lv = { n: Int -> com.omeronur.gelisio.data.Ceo.shows(settings, n) }
     val lifeIn = rememberLifeInputs()
     var allHabits by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var more by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     val active = habits.filter { !it.archived }
     val todays = active.filter { it.isScheduled(today) }
@@ -139,21 +140,7 @@ fun TodayTab() {
             }
         }
 
-        // Goldilocks önerileri
-        if (lv(4)) active.forEach { h ->
-            when (goldilocks(h, logs, today)) {
-                Goldilocks.LEVEL_UP -> GoldilocksCard(h, up = true)
-                Goldilocks.SHRINK -> GoldilocksCard(h, up = false)
-                null -> Unit
-            }
-        }
-
         PriorityCard()
-        BottleneckCard(lifeIn)
-        RevenueTodayCard(lifeIn)
-        QuestionCard(lifeIn)
-        if (lv(3)) DecisionsDueCard()
-        ClosingCard()
 
         SectionTitle("Alışkanlıklar", action = if (active.isNotEmpty()) "Skor kartı" else null, onAction = { Nav.push(Screen.Scorecard) })
         if (todays.isEmpty()) {
@@ -181,85 +168,115 @@ fun TodayTab() {
             }
         }
 
-        // Beden, beslenme, hareket, stil kısayolları
-        val cat by com.omeronur.gelisio.data.Catalog.data.collectAsState()
-        val bodyDays by Store.bodyDays.collectAsState()
-        val bdT = bodyDays[today]
-        val sessionDay = today.dayOfWeek.value in profile.dialysisDays
-        val nextSlot = com.omeronur.gelisio.data.MEAL_SLOTS.firstOrNull { it.first !in (bdT?.eaten ?: emptySet()) }
-        val nextMeal = nextSlot?.let { com.omeronur.gelisio.data.mealFor(it.first, today, cat, bdT, sessionDay) }
-        val season = com.omeronur.gelisio.data.seasonOf(today)
-        val list = com.omeronur.gelisio.data.StyleGuide.list(season)
-        val oi = outfits[today]?.idx ?: com.omeronur.gelisio.data.suggestOutfit(season, list.size, outfits, today)
-        if (lv(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTile(GelisioIcons.utensils, nextSlot?.second ?: "Öğünler tamam", nextMeal?.name ?: "4/4 yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
-            val stepsNow by com.omeronur.gelisio.steps.Steps.today.collectAsState()
-            SectionTile(GelisioIcons.walk, "Hareket", (if (stepsNow > 0) "${"%,d".format(stepsNow).replace(',', '.')} adım · " else "") + if ((bdT?.moves?.size ?: 0) > 0) "rutin ✓" else if (sessionDay) "seans günü" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }
-        }
-        if (lv(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTile(GelisioIcons.bolt, "Boşta kaldım", "Su + 10 dk kalk", Modifier.weight(1f)) { Nav.push(Screen.Idle) }
-            SectionTile(GelisioIcons.shirt, "Kombin #${oi + 1}" + if (outfits[today] != null) " ✓" else "", list.getOrNull(oi)?.top ?: "", Modifier.weight(1f)) { Nav.push(Screen.Style) }
-        }
-        val langLogsT by Store.langLogs.collectAsState()
-        if (lv(3)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            SectionTile(GelisioIcons.quote, "Diller", "bugün ${com.omeronur.gelisio.data.langMinutes(langLogsT, null, today, today)} dk" + if (sessionDay) " · seansta 3 saat" else "", Modifier.weight(1f)) { Nav.push(Screen.Languages) }
-            SectionTile(GelisioIcons.scoreboard, "Haftalık rapor", if (today.dayOfWeek.value == 7) "bugün hazır" else "haftanın gidişatı", Modifier.weight(1f)) { Nav.push(Screen.Report()) }
-        }
-        if (lv(4)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            val lastDays = today.dayOfMonth > today.lengthOfMonth() - 3 || today.dayOfMonth <= 3
-            SectionTile(GelisioIcons.check, "Hızlı giriş", "44 KPI · tikler ve 1–10 puan", Modifier.weight(1f)) { Nav.push(Screen.Kpi(0)) }
-            SectionTile(GelisioIcons.levelUp, if (today.dayOfMonth == 1) "Ayın 1'i" else "Yaşam karnesi", when {
-                today.dayOfMonth == 1 -> "planlama modu"
-                lastDays -> "aylık karne hazır"
-                else -> "13 alan · 44 KPI"
-            }, Modifier.weight(1f)) { Nav.push(if (today.dayOfMonth == 1) Screen.Kpi(2) else if (lastDays) Screen.MonthReport() else Screen.LifeHub) }
-        }
+        RevenueTodayCard(lifeIn)
+        val evening = java.time.LocalTime.now().hour >= 17
+        if (evening) ClosingCard()
 
-        // Sıradaki derin blok
-        nextDeepBlock(profile.deepBlocks)?.let { (whenText, b) ->
-            val proj = Store.projects.value.firstOrNull { it.id == b.projectId }
-            GlassCard(onClick = { Nav.push(Screen.DeepSession(b.projectId.ifBlank { null })) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconBadge(GelisioIcons.timer, G.lavender)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text("Sıradaki derin blok", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
-                        Text("$whenText · ${b.minutes} dk", style = MaterialTheme.typography.titleMedium)
-                        if (proj != null) Text(proj.title, style = MaterialTheme.typography.bodySmall)
-                    }
-                    GIcon(GelisioIcons.forward, size = 16.sp, color = G.textTertiary)
+        // Gerisi isteğe bağlı: günlük 15 dakikayı korumak için katlanır.
+        GlassCard(padding = 14.dp, onClick = { more = !more }) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(if (more) "Daha az göster" else "Daha fazla", style = MaterialTheme.typography.titleSmall)
+                    Text("Darboğaz, günün sorusu, kısayollar, derin blok, ekran süresi, günün cümlesi" + if (!evening) ", akşam kapanışı" else "",
+                        style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                }
+                GIcon(if (more) GelisioIcons.down else GelisioIcons.forward, size = 16.sp, color = G.textSecondary)
+            }
+        }
+        if (more) {
+            BottleneckCard(lifeIn)
+            QuestionCard(lifeIn)
+            if (!evening) ClosingCard()
+            if (lv(3)) DecisionsDueCard()
+            // Goldilocks önerileri
+            if (lv(4)) active.forEach { h ->
+                when (goldilocks(h, logs, today)) {
+                    Goldilocks.LEVEL_UP -> GoldilocksCard(h, up = true)
+                    Goldilocks.SHRINK -> GoldilocksCard(h, up = false)
+                    null -> Unit
                 }
             }
-        }
 
-        ScreenTimeCard()
-
-        // Günün cümlesi
-        GlassCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                GIcon(GelisioIcons.quote, size = 14.sp, color = G.lavender)
-                Spacer(Modifier.width(8.dp))
-                Text("Günün cümlesi · İlke: ${quote.source}", style = MaterialTheme.typography.labelMedium, color = G.lavender)
+            // Beden, beslenme, hareket, stil kısayolları
+            val cat by com.omeronur.gelisio.data.Catalog.data.collectAsState()
+            val bodyDays by Store.bodyDays.collectAsState()
+            val bdT = bodyDays[today]
+            val sessionDay = today.dayOfWeek.value in profile.dialysisDays
+            val nextSlot = com.omeronur.gelisio.data.MEAL_SLOTS.firstOrNull { it.first !in (bdT?.eaten ?: emptySet()) }
+            val nextMeal = nextSlot?.let { com.omeronur.gelisio.data.mealFor(it.first, today, cat, bdT, sessionDay) }
+            val season = com.omeronur.gelisio.data.seasonOf(today)
+            val list = com.omeronur.gelisio.data.StyleGuide.list(season)
+            val oi = outfits[today]?.idx ?: com.omeronur.gelisio.data.suggestOutfit(season, list.size, outfits, today)
+            if (lv(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTile(GelisioIcons.utensils, nextSlot?.second ?: "Öğünler tamam", nextMeal?.name ?: "4/4 yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
+                val stepsNow by com.omeronur.gelisio.steps.Steps.today.collectAsState()
+                SectionTile(GelisioIcons.walk, "Hareket", (if (stepsNow > 0) "${"%,d".format(stepsNow).replace(',', '.')} adım · " else "") + if ((bdT?.moves?.size ?: 0) > 0) "rutin ✓" else if (sessionDay) "seans günü" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }
             }
-            Spacer(Modifier.height(10.dp))
-            Text(quote.text, style = MaterialTheme.typography.titleMedium)
-        }
+            if (lv(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTile(GelisioIcons.bolt, "Boşta kaldım", "Su + 10 dk kalk", Modifier.weight(1f)) { Nav.push(Screen.Idle) }
+                SectionTile(GelisioIcons.shirt, "Kombin #${oi + 1}" + if (outfits[today] != null) " ✓" else "", list.getOrNull(oi)?.top ?: "", Modifier.weight(1f)) { Nav.push(Screen.Style) }
+            }
+            val langLogsT by Store.langLogs.collectAsState()
+            if (lv(3)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SectionTile(GelisioIcons.quote, "Diller", "bugün ${com.omeronur.gelisio.data.langMinutes(langLogsT, null, today, today)} dk" + if (sessionDay) " · seansta 3 saat" else "", Modifier.weight(1f)) { Nav.push(Screen.Languages) }
+                SectionTile(GelisioIcons.scoreboard, "Haftalık rapor", if (today.dayOfWeek.value == 7) "bugün hazır" else "haftanın gidişatı", Modifier.weight(1f)) { Nav.push(Screen.Report()) }
+            }
+            if (lv(4)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val lastDays = today.dayOfMonth > today.lengthOfMonth() - 3 || today.dayOfMonth <= 3
+                SectionTile(GelisioIcons.check, "Hızlı giriş", "44 KPI · tikler ve 1–10 puan", Modifier.weight(1f)) { Nav.push(Screen.Kpi(0)) }
+                SectionTile(GelisioIcons.levelUp, if (today.dayOfMonth == 1) "Ayın 1'i" else "Yaşam karnesi", when {
+                    today.dayOfMonth == 1 -> "planlama modu"
+                    lastDays -> "aylık karne hazır"
+                    else -> "13 alan · 44 KPI"
+                }, Modifier.weight(1f)) { Nav.push(if (today.dayOfMonth == 1) Screen.Kpi(2) else if (lastDays) Screen.MonthReport() else Screen.LifeHub) }
+            }
 
-        // Günlük Özel Zafer: 1 saatlik yenilenme bloğu
-        val renewal = days[today]?.renewal.orEmpty()
-        GlassCard {
-            Text("Günlük Özel Zafer", style = MaterialTheme.typography.titleMedium)
-            Text("Bugün 1 saat yenilen: fiziksel, ruhsal, zihinsel. İlke: 7 Alışkanlık", style = MaterialTheme.typography.bodySmall)
-            Spacer(Modifier.height(12.dp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    Dimension.PHYSICAL to GelisioIcons.physical,
-                    Dimension.SPIRITUAL to GelisioIcons.spiritual,
-                    Dimension.MENTAL to GelisioIcons.mental,
-                ).forEach { (d, icon) ->
-                    Chip(d.label, d in renewal, {
-                        Store.setRenewal(today, if (d in renewal) renewal - d else renewal + d)
-                    }, icon = icon)
+            // Sıradaki derin blok
+            nextDeepBlock(profile.deepBlocks)?.let { (whenText, b) ->
+                val proj = Store.projects.value.firstOrNull { it.id == b.projectId }
+                GlassCard(onClick = { Nav.push(Screen.DeepSession(b.projectId.ifBlank { null })) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconBadge(GelisioIcons.timer, G.lavender)
+                        Spacer(Modifier.width(14.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Sıradaki derin blok", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
+                            Text("$whenText · ${b.minutes} dk", style = MaterialTheme.typography.titleMedium)
+                            if (proj != null) Text(proj.title, style = MaterialTheme.typography.bodySmall)
+                        }
+                        GIcon(GelisioIcons.forward, size = 16.sp, color = G.textTertiary)
+                    }
+                }
+            }
+
+            ScreenTimeCard()
+
+            // Günün cümlesi
+            GlassCard {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GIcon(GelisioIcons.quote, size = 14.sp, color = G.lavender)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Günün cümlesi · İlke: ${quote.source}", style = MaterialTheme.typography.labelMedium, color = G.lavender)
+                }
+                Spacer(Modifier.height(10.dp))
+                Text(quote.text, style = MaterialTheme.typography.titleMedium)
+            }
+
+            // Günlük Özel Zafer: 1 saatlik yenilenme bloğu
+            val renewal = days[today]?.renewal.orEmpty()
+            GlassCard {
+                Text("Günlük Özel Zafer", style = MaterialTheme.typography.titleMedium)
+                Text("Bugün 1 saat yenilen: fiziksel, ruhsal, zihinsel. İlke: 7 Alışkanlık", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(12.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Dimension.PHYSICAL to GelisioIcons.physical,
+                        Dimension.SPIRITUAL to GelisioIcons.spiritual,
+                        Dimension.MENTAL to GelisioIcons.mental,
+                    ).forEach { (d, icon) ->
+                        Chip(d.label, d in renewal, {
+                            Store.setRenewal(today, if (d in renewal) renewal - d else renewal + d)
+                        }, icon = icon)
+                    }
                 }
             }
         }

@@ -76,6 +76,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 private val TABS = listOf("Günlük Hızlı Giriş", "44 KPI Detay Takip", "Ayın 1'i Planlama", "Ayarlar & Yedekleme")
+private val TAB_CHIPS = listOf("Giriş", "Detay", "Ayın 1'i", "Ayarlar")
 
 @Composable
 fun KpiScreen(startTab: Int) {
@@ -85,7 +86,7 @@ fun KpiScreen(startTab: Int) {
     val inputs = rememberLifeInputs()
     SubPage("44 KPI paneli", subtitle = "10 kategori · ${TABS[tab]}") {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            TABS.forEachIndexed { i, t -> Chip("${i + 1}) $t", tab == i, { tab = i }) }
+            TAB_CHIPS.forEachIndexed { i, t -> Chip(t, tab == i, { tab = i }) }
         }
         when (tab) {
             0 -> QuickEntry(inputs)

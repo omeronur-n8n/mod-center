@@ -106,8 +106,11 @@ private val rimBrush: Brush get() = Brush.verticalGradient(listOf(G.lavender.cop
 fun Modifier.glass(shape: Shape, strong: Boolean = false): Modifier = composed {
     val state = LocalHaze.current
     val base = this.clip(shape)
-    val blurred = if (state != null) {
-        base.hazeChild(state, shape, if (strong) glassStrongStyle else glassStyle)
+    // Bulanıklık yalnızca öne çıkan (strong) kartlarda: listeler düz yüzey, kaydırma akıcı ve pil dostu.
+    val blurred = if (state != null && strong) {
+        base.hazeChild(state, shape, glassStrongStyle)
+    } else if (!strong) {
+        base.background(G.bgBottom.copy(alpha = 0.55f)).background(G.mint.copy(alpha = 0.07f)).background(Color(0x0AFFFFFF))
     } else {
         base.background(if (strong) G.glassStrong else G.glass)
     }

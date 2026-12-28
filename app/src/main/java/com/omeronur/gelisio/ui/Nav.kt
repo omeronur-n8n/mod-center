@@ -70,6 +70,8 @@ sealed interface Screen {
     data object Decisions : Screen
     data object Retro : Screen
     data object Charts : Screen
+    data object Growth : Screen
+    data object Reports : Screen
     data object Ottoman : Screen
     data object Places : Screen
     data object LifeHub : Screen
@@ -97,9 +99,11 @@ object Tab {
     const val PANO = 1
     const val WORK = 2
     const val BODY = 3
-    const val GROWTH = 4
-    const val ME = 5
+    const val ME = 4
 }
+
+/** Sekme sayfası alt sayfa olarak açıldığında (ör. Ben → Gelişim) geri düğmesi gösterilir. */
+val LocalAsSubPage = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 object Nav {
     val stack = mutableStateListOf<Screen>()
@@ -141,6 +145,7 @@ fun TabPage(
     ) {
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
+            if (LocalAsSubPage.current) { IconGlassButton(GelisioIcons.back, { Nav.pop() }); Spacer(Modifier.width(12.dp)) }
             Column(Modifier.weight(1f)) {
                 if (subtitle != null) Text(subtitle.uppercase(com.omeronur.gelisio.ui.components.TR), style = MaterialTheme.typography.labelSmall, color = G.textSecondary)
                 Text(title, style = MaterialTheme.typography.headlineLarge)

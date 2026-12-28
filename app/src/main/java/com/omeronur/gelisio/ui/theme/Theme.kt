@@ -30,8 +30,8 @@ object G {
     val critical = Color(0xFFFF8A4C)
     val onAccent = Color(0xFFFFFFFF)
     val text = Color(0xFFF8EEF1)
-    val textSecondary = Color(0x99F8EEF1)
-    val textTertiary = Color(0x59F8EEF1)
+    val textSecondary = Color(0xBAF8EEF1)
+    val textTertiary = Color(0x8CF8EEF1)
     val glass = Color(0x0FFFFFFF) // beyaz %6
     val glassStrong = Color(0x1AFFFFFF)
     val stroke = Color(0x1AFFFFFF) // beyaz %10
@@ -73,7 +73,7 @@ private val GelisioTypography = Typography(
     bodySmall = base.copy(fontSize = 12.sp, lineHeight = 16.sp, color = G.textSecondary),
     labelLarge = base.copy(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
     labelMedium = base.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp),
-    labelSmall = base.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp),
+    labelSmall = base.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp),
 )
 
 private fun gelisioScheme() = darkColorScheme(
