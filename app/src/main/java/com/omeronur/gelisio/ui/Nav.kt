@@ -78,6 +78,7 @@ sealed interface Screen {
     data object Hobbies : Screen
     data class MonthReport(val ym: String? = null) : Screen
     data class LangDetail(val key: String) : Screen
+    data class Kpi(val tab: Int = 0) : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */

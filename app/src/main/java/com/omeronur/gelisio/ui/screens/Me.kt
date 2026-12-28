@@ -113,6 +113,8 @@ fun MeTab() {
             Divider()
             NavRow(GelisioIcons.scoreboard, "Yaşam karnesi", "13 alan · aylık tablo ve ölçüm", onClick = { Nav.push(Screen.LifeHub) })
             Divider()
+            NavRow(GelisioIcons.check, "44 KPI paneli", "Hızlı giriş · detay · ayın 1'i · yedekleme", onClick = { Nav.push(Screen.Kpi(0)) })
+            Divider()
             NavRow(GelisioIcons.levelUp, "Geri dönüş", "Son 12 ay: skor, derin saat, dil, kilo", onClick = { Nav.push(Screen.Retro) })
             Divider()
             NavRow(GelisioIcons.bell, "Konum hatırlatıcıları", "Eve gelince / evden çıkınca", onClick = { Nav.push(Screen.Places) })

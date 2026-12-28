@@ -88,10 +88,10 @@ val LIFE_CATS: List<LifeCat> = listOf(
         MetricDef("hobby_min", "Hobi süresi", "dk", MKind.NUM, MEval.AVG, 30.0, auto = "hobi seansları", step = 10.0, max = 600.0),
     )),
     LifeCat("career", "İş ve kariyer hedefleri", "🎯", "Hedefleri bir kez yaz, her ay ilerlemeyi gir.", emptyList(), listOf(
-        "fin" to "Finansal hedefler", "func" to "Fonksiyonel hedefler", "team" to "Ekip merkezli hedefler", "learn" to "Öğrenme merkezli hedefler",
+        "fin" to "Finansal hedefler", "client" to "Müşteri hedefleri", "func" to "Fonksiyonel hedefler", "team" to "Ekip merkezli hedefler", "learn" to "Öğrenme merkezli hedefler",
     )),
     LifeCat("assets", "Varlık", "🏦", "Yatırım, birikim ve varlık hedefleri.", emptyList(), listOf(
-        "invest" to "Yatırım hedefleri", "save" to "Birikim hedefleri", "asset" to "Varlık hedefleri",
+        "invest" to "Yatırım hedefleri", "save" to "Birikim hedefleri", "passive" to "Pasif gelir hedefleri", "asset" to "Varlık hedefleri",
     )),
     LifeCat("health", "Sağlık", "❤️", "Hastalık günleri, duygusal ve mental durum.", listOf(
         MetricDef("sick", "Hastalık / semptom günü", "gün", MKind.BOOL, MEval.COUNT, 2.0, higherBetter = false, hint = "Bugün hasta ya da belirgin semptomum vardı"),
@@ -229,6 +229,13 @@ class LifeInputs(
     val langs: List<LangDef>,
     val langCfg: (String) -> LangCfg,
     val stepGoal: Int,
+    val weeks: Map<String, Week> = emptyMap(),
+    val weights: List<WeightEntry> = emptyList(),
+    val startKg: Double = 0.0,
+    val targetKg: Double = 0.0,
+    val kpiTargets: Map<String, Double> = emptyMap(),
+    val split: Map<String, Double> = emptyMap(),
+    val focus: Map<String, List<String>> = emptyMap(),
 )
 
 fun target(def: MetricDef, t: Map<String, Double>) = t[def.key] ?: def.target

@@ -192,8 +192,12 @@ fun TodayTab() {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val lastDays = today.dayOfMonth > today.lengthOfMonth() - 3 || today.dayOfMonth <= 3
-            SectionTile(GelisioIcons.edit, "Günlük ölçüm", "uyku, beslenme, odak, sağlık", Modifier.weight(1f)) { Nav.push(Screen.LifeDaily()) }
-            SectionTile(GelisioIcons.levelUp, "Yaşam karnesi", if (lastDays) "aylık karne hazır" else "13 alan · bu ay", Modifier.weight(1f)) { Nav.push(if (lastDays) Screen.MonthReport() else Screen.LifeHub) }
+            SectionTile(GelisioIcons.check, "Hızlı giriş", "44 KPI · tikler ve 1–10 puan", Modifier.weight(1f)) { Nav.push(Screen.Kpi(0)) }
+            SectionTile(GelisioIcons.levelUp, if (today.dayOfMonth == 1) "Ayın 1'i" else "Yaşam karnesi", when {
+                today.dayOfMonth == 1 -> "planlama modu"
+                lastDays -> "aylık karne hazır"
+                else -> "13 alan · 44 KPI"
+            }, Modifier.weight(1f)) { Nav.push(if (today.dayOfMonth == 1) Screen.Kpi(2) else if (lastDays) Screen.MonthReport() else Screen.LifeHub) }
         }
 
         // Sıradaki derin blok

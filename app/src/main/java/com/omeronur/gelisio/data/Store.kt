@@ -524,6 +524,19 @@ object Store {
         col("life").document(date.key()).set(changed, SetOptions.merge())
     }
 
+    /** Yedekten geri yükleme: bir günün tüm değerlerini birleştirerek yazar. */
+    fun putLifeDay(date: LocalDate, values: Map<String, Double>) {
+        if (values.isEmpty()) return
+        life.value = life.value + (date to life.value[date].orEmpty() + values)
+        col("life").document(date.key()).set(values, SetOptions.merge())
+    }
+
+    fun putLifeMonth(ym: String, values: Map<String, Double>) {
+        if (values.isEmpty()) return
+        lifeMonths.value = lifeMonths.value + (ym to lifeMonths.value[ym].orEmpty() + values)
+        col("lifeMonths").document(ym).set(values, SetOptions.merge())
+    }
+
     fun setLifeMonth(ym: String, key: String, value: Double?) {
         val cur = lifeMonths.value[ym].orEmpty()
         lifeMonths.value = lifeMonths.value + (ym to (if (value == null) cur - key else cur + (key to value)))

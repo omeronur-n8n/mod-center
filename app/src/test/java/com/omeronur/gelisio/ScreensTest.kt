@@ -147,7 +147,7 @@ class ScreensTest {
             val d = today.minusDays(i.toLong())
             d to mapOf("sleep_h" to 6.5 + (i % 3) * 0.5, "bed_t" to (23 * 60 + (i % 4) * 15).toDouble(), "wake_t" to (7 * 60 + (i % 2) * 20).toDouble(),
                 "screen_off" to (if (i % 4 == 0) 0.0 else 1.0), "energy" to (3 + i % 3).toDouble(), "clean" to 2.0, "protein" to 85.0, "sugar" to (i % 3).toDouble(),
-                "social" to 40.0 + i * 3, "learn" to 25.0, "worship" to 1.0, "emotional" to 4.0, "mental" to (3 + i % 2).toDouble(), "control" to 3.0, "unwind" to (i % 2).toDouble())
+                "social" to 40.0 + i * 3, "learn" to 25.0, "worship" to 1.0, "emotional" to 4.0, "mental" to (3 + i % 2).toDouble(), "control" to 3.0, "unwind" to (i % 2).toDouble(), "k_manifesto" to (if (i % 5 == 0) 0.0 else 1.0), "k_r_is" to 7.0, "k_h_enerji" to (6 + i % 4).toDouble())
         }
         Store.lifeMonths.value = mapOf(java.time.YearMonth.from(today).toString() to mapOf("income" to 60000.0, "saved" to 9000.0, "essential" to 24000.0))
         Store.lifeGoals.value = listOf(
@@ -196,5 +196,16 @@ class ScreensTest {
     @Test fun l_monthly() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LifeMonthlyScreen(null) } }
     @Test fun l_lang() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LangDetailScreen("ru") } }
     @Test fun l_targets() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LifeTargetsScreen() } }
+    @Test fun k_0() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.KpiScreen(0) } }
+    @Test fun k_1() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.KpiScreen(1) } }
+    @Test fun k_2() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.KpiScreen(2) } }
+    @Test fun k_3() = paparazzi.snapshot {
+        val owner = object : androidx.activity.result.ActivityResultRegistryOwner {
+            override val activityResultRegistry = object : androidx.activity.result.ActivityResultRegistry() {
+                override fun <I, O> onLaunch(requestCode: Int, contract: androidx.activity.result.contract.ActivityResultContract<I, O>, input: I, options: androidx.core.app.ActivityOptionsCompat?) {}
+            }
+        }
+        CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides owner) { Frame { com.omeronur.gelisio.ui.screens.KpiScreen(3) } }
+    }
     @Test fun s_deep() = paparazzi.snapshot { Frame { DeepSessionScreen(null) } }
 }

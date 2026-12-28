@@ -262,6 +262,7 @@ object Notifier {
             parseTime(plan.optString("evening", "21:00"))?.let { set(ctx, am, codes, date.atTime(it), "evening", "e", date) }
             if (plan.optBoolean("sunday", true) && dow == 7) set(ctx, am, codes, date.atTime(19, 0), "sunday", "s", date)
             if (date.dayOfMonth == date.lengthOfMonth()) set(ctx, am, codes, date.atTime(20, 30), "month", "m", date)
+            if (date.dayOfMonth == 1) set(ctx, am, codes, date.atTime(9, 30), "kpiplan", "p", date)
         }
         sp.edit().putStringSet("codes", codes).apply()
     }
@@ -506,6 +507,11 @@ object Notifier {
                     post(ctx, 7001, base(ctx, CH_RITUALS, "Akşam kapanışı", text).setContentIntent(openIntent(ctx, "today")))
                     ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("eveningDone", date.toString()).apply()
                 }
+                finish()
+            }
+            "kpiplan" -> {
+                post(ctx, 7012, base(ctx, CH_RITUALS, "Ayın 1'i: planlama modu", "Geçen ayın kapanışına bak, gelirini dağıt, bu ayın 3 odak KPI'ını seç.")
+                    .setContentIntent(openIntent(ctx, "kpiplan")))
                 finish()
             }
             "month" -> {

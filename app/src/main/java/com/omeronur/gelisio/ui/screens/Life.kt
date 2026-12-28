@@ -50,6 +50,7 @@ import com.omeronur.gelisio.data.langMinutes
 import com.omeronur.gelisio.data.langRoadmap
 import com.omeronur.gelisio.data.lifeCat
 import com.omeronur.gelisio.data.markdown
+import com.omeronur.gelisio.data.overall
 import com.omeronur.gelisio.data.monthReport
 import com.omeronur.gelisio.data.skillOf
 import com.omeronur.gelisio.data.status
@@ -129,6 +130,8 @@ fun rememberLifeInputs(): LifeInputs {
         life, months, goals, LifeSettings.targets(settings), LifeSettings.off(settings), bodyDays, sessions, projects, days,
         habits, logs, stds, sidx, langLogs, words, allLangs(profile), { langCfg(profile, it) },
         com.omeronur.gelisio.steps.Steps.goal(ctx),
+        Store.weeks.collectAsState().value, Store.weights.collectAsState().value, profile.startKg, profile.targetKg,
+        com.omeronur.gelisio.data.Kpi.targets(settings), com.omeronur.gelisio.data.Kpi.split(settings), com.omeronur.gelisio.data.Kpi.focus(settings),
     )
 }
 
@@ -160,6 +163,8 @@ fun LifeHubScreen() {
             }
             Spacer(Modifier.height(12.dp))
             PrimaryButton("Bugünü gir", { Nav.push(Screen.LifeDaily()) }, Modifier.fillMaxWidth(), icon = GelisioIcons.edit)
+            Spacer(Modifier.height(8.dp))
+            GlassButton("44 KPI paneli · hızlı giriş, detay, ayın 1'i, yedek", { Nav.push(Screen.Kpi(0)) }, Modifier.fillMaxWidth(), icon = GelisioIcons.check, color = G.lavender)
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassButton("Aylık karne", { Nav.push(Screen.MonthReport()) }, Modifier.weight(1f), icon = GelisioIcons.scoreboard)
@@ -492,7 +497,7 @@ fun MonthReportScreen(ymStr: String?) {
     val r = remember(inputs, ym) { monthReport(y, today, inputs) }
     val prev = remember(inputs, ym) { monthReport(y.minusMonths(1), today, inputs) }
     SubPage("Aylık karne", subtitle = y.trName(), actions = {
-        IconGlassButton(GelisioIcons.forward, { shareReport(ctx, r) }, size = 40.dp, color = G.textSecondary)
+        IconGlassButton(GelisioIcons.forward, { shareReport(ctx, r, inputs) }, size = 40.dp, color = G.textSecondary)
     }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconGlassButton(GelisioIcons.back, { ym = y.minusMonths(1).toString() }, size = 38.dp)
@@ -514,6 +519,18 @@ fun MonthReportScreen(ymStr: String?) {
                 }
             }
         }
+        val kr = remember(inputs, ym) { com.omeronur.gelisio.data.kpiReport(y, today, inputs) }
+        val kprev = remember(inputs, ym) { com.omeronur.gelisio.data.kpiReport(y.minusMonths(1), today, inputs) }
+        SectionTitle("44 KPI · 10 kategori", action = "Detay", onAction = { Nav.push(Screen.Kpi(1)) })
+        GlassCard(padding = 12.dp) {
+            TableHeader(listOf("Kategori" to 2.2f, "Bu ay" to 1f, "Geçen ay" to 1f))
+            kr.forEachIndexed { idx, c ->
+                Divider()
+                TableRow(listOf("${c.cat.emoji} ${c.cat.n}. ${c.cat.title}" to 2.2f, (c.pct?.let { "%$it" } ?: "—") to 1f, (kprev[idx].pct?.let { "%$it" } ?: "—") to 1f), scoreColor(c.pct))
+            }
+            Divider()
+            TableRow(listOf("Genel" to 2.2f, (kr.overall()?.let { "%$it" } ?: "—") to 1f, (kprev.overall()?.let { "%$it" } ?: "—") to 1f), scoreColor(kr.overall()))
+        }
         // Alan puanları özet tablosu
         SectionTitle("Alan puanları")
         GlassCard(padding = 12.dp) {
@@ -525,7 +542,7 @@ fun MonthReportScreen(ymStr: String?) {
             }
         }
         r.cats.forEach { c -> CatTable(c) }
-        GlassButton("Karneyi paylaş (tablo)", { shareReport(ctx, r) }, Modifier.fillMaxWidth(), icon = GelisioIcons.forward)
+        GlassButton("Karneyi paylaş (tablo)", { shareReport(ctx, r, inputs) }, Modifier.fillMaxWidth(), icon = GelisioIcons.forward)
         Text("✅ hedefte · 🟡 %60+ · 🔴 altında · Gün = veri girilen gün sayısı. Veri olmayan ölçüt puana katılmaz.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
     }
 }
@@ -571,9 +588,11 @@ private fun TableRow(cols: List<Pair<String, Float>>, accent: androidx.compose.u
     }
 }
 
-fun shareReport(ctx: Context, r: MonthReport) {
+fun shareReport(ctx: Context, r: MonthReport, i: LifeInputs) {
+    val k = com.omeronur.gelisio.data.kpiReport(r.ym, LocalDate.now(), i)
+    val text = r.markdown() + "\n" + com.omeronur.gelisio.data.kpiMarkdown(r.ym, k, i.focus[r.ym.toString()].orEmpty())
     ctx.startActivity(
-        Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, r.markdown()), "Aylık karne")
+        Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Aylık karne")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
     )
 }
