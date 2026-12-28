@@ -168,3 +168,6 @@ fun parseTime(s: String): LocalTime? = runCatching { LocalTime.parse(s) }.getOrN
 fun LocalDate.key(): String = toString()
 
 val TR_DAYS = listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz")
+
+/** Başarısız Firestore görevinde (ör. önbellekte belge yok) çökmeden null döner. */
+fun <T> com.google.android.gms.tasks.Task<T>.okOrNull(): T? = if (isSuccessful) result else null

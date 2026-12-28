@@ -1,5 +1,7 @@
 package com.omeronur.gelisio.notify
 
+import com.omeronur.gelisio.data.okOrNull
+
 import androidx.compose.ui.graphics.toArgb
 
 import android.Manifest
@@ -346,9 +348,9 @@ object Notifier {
         if (uid == null) return cb(list.map { fromJson(it, it.optBoolean("done"), it.optBoolean("handled")) })
         val user = FirebaseFirestore.getInstance().collection("users").document(uid)
         user.collection("habitLogs").whereEqualTo("date", date.toString()).get(Source.CACHE).addOnCompleteListener { h ->
-            val hs = h.result?.documents.orEmpty().associate { it.getString("habitId").orEmpty() to it.getString("status") }
+            val hs = h.okOrNull()?.documents.orEmpty().associate { it.getString("habitId").orEmpty() to it.getString("status") }
             user.collection("standardLogs").whereEqualTo("date", date.toString()).get(Source.CACHE).addOnCompleteListener { s ->
-                val ss = s.result?.documents.orEmpty().associate { it.getString("standardId").orEmpty() to (it.getBoolean("kept") ?: true) }
+                val ss = s.okOrNull()?.documents.orEmpty().associate { it.getString("standardId").orEmpty() to (it.getBoolean("kept") ?: true) }
                 cb(
                     list.map { o ->
                         val id = o.getString("id")

@@ -1,5 +1,7 @@
 package com.omeronur.gelisio.widget
 
+import com.omeronur.gelisio.data.okOrNull
+
 import android.content.Context
 import android.content.Intent
 import android.os.Handler
@@ -420,12 +422,14 @@ object WidgetSync {
         }
         val u = user(ctx) ?: return finish(emptySet(), false, 0, routineDone)
         u.collection("bodyDays").document(d).get(Source.CACHE).addOnCompleteListener { b ->
+            // Önbellekte belge yoksa görev başarısız döner: boş kabul et, çökme.
             @Suppress("UNCHECKED_CAST")
-            val eaten = (b.result?.get("eaten") as? List<String>).orEmpty().toSet()
+            val eaten = runCatching { (b.okOrNull()?.get("eaten") as? List<String>).orEmpty().toSet() }.getOrDefault(emptySet())
             @Suppress("UNCHECKED_CAST")
-            val moves = (b.result?.get("moves") as? List<String>).orEmpty().size
+            val moves = runCatching { (b.okOrNull()?.get("moves") as? List<String>).orEmpty().size }.getOrDefault(0)
             u.collection("outfits").document(d).get(Source.CACHE).addOnCompleteListener { o ->
-                finish(eaten, o.result?.exists() == true, moves, routineDone)
+                runCatching { finish(eaten, o.okOrNull()?.exists() == true, moves, routineDone) }
+                    .onFailure { com.omeronur.gelisio.CrashLog.note(ctx, "widget", it); main.post(done) }
             }
         }
     }
