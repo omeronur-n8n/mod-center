@@ -698,7 +698,7 @@ fun LevelsScreen() {
         SectionTitle("Tema")
         GlassCard(padding = 14.dp) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(G.accent))
+                com.omeronur.gelisio.ui.components.GelisioLogo(36.dp)
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Akan renk", style = MaterialTheme.typography.titleSmall)
@@ -706,6 +706,9 @@ fun LevelsScreen() {
                 }
             }
             ToggleRow("Rengi bu tonda sabitle", frozen, { frozen = it; Hue.setFrozen(ctx, it) })
+            var iconFollow by remember { mutableStateOf(com.omeronur.gelisio.ui.theme.IconSwitcher.enabled(ctx)) }
+            ToggleRow("Ana ekran simgesi de renk değiştirsin", iconFollow, { iconFollow = it; com.omeronur.gelisio.ui.theme.IconSwitcher.setEnabled(ctx, it) },
+                "Uygulamadan çıkınca o anki tona en yakın 6 renkten birine geçer, en fazla saatte bir. Bazı başlatıcılarda simge birkaç saniye kaybolup yeniden gelir.")
             TextAction("Vişneye dön", { Hue.h.floatValue = Hue.START; Hue.save(ctx) })
         }
     }

@@ -112,7 +112,7 @@ fun TodayTab() {
         Quotes.pick(ctx, Quotes.dayContext(LocalDateTime.now(), missedAny), custom)
     }
 
-    TabPage(title = "Bugün", subtitle = today.trLong(), actions = {
+    TabPage(title = "Bugün", subtitle = today.trLong(), logo = true, actions = {
         val l = com.omeronur.gelisio.data.Ceo.level(settings)
         if (l != 0) com.omeronur.gelisio.ui.components.Chip("Seviye $l", false, { Nav.push(Screen.Levels) })
         IconGlassButton(GelisioIcons.add, { Nav.push(Screen.HabitWizard()) })

@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         runCatching { com.omeronur.gelisio.ui.theme.Hue.save(this) }
+        runCatching { com.omeronur.gelisio.ui.theme.IconSwitcher.follow(this, com.omeronur.gelisio.ui.theme.Hue.h.floatValue) }
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -53,15 +53,86 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
+            <!-- Ana ekran girişi aşağıdaki Launcher takma adlarında: simge rengi temayla değişir. -->
             <!-- Health Connect izin açıklaması (Android 13 ve öncesi) -->
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
+
+        <!-- Renk varyantlı ana ekran simgeleri (yalnızca biri açık). -->
+        <activity-alias
+            android:name=".LauncherH0"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_h0"
+            android:roundIcon="@mipmap/ic_launcher_h0"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherH1"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_h1"
+            android:roundIcon="@mipmap/ic_launcher_h1"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherH2"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_h2"
+            android:roundIcon="@mipmap/ic_launcher_h2"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherH3"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_h3"
+            android:roundIcon="@mipmap/ic_launcher_h3"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherH4"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_h4"
+            android:roundIcon="@mipmap/ic_launcher_h4"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherH5"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_h5"
+            android:roundIcon="@mipmap/ic_launcher_h5"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Health Connect izin açıklaması (Android 14+) -->
         <activity-alias

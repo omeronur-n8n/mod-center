@@ -224,6 +224,10 @@ class ScreensTest {
     @Test fun c_strength() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 100f; Frame { com.omeronur.gelisio.ui.screens.StrengthScreen() } }
     @Test fun v_today() = tab(0)
     @Test fun v_me() = tab(4)
+    @Test fun v_logo() = paparazzi.snapshot {
+        com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 200f
+        Frame { com.omeronur.gelisio.ui.screens.LevelsScreen() }
+    }
     @Test fun v_reports() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.ReportsScreen() } }
     @Test fun ch_1() = charts(setOf("disc", "scores", "money"))
     @Test fun ch_2() = charts(setOf("sleep", "mood", "social"))

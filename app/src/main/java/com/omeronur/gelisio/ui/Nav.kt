@@ -136,6 +136,7 @@ object Nav {
 fun TabPage(
     title: String,
     subtitle: String? = null,
+    logo: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -146,6 +147,7 @@ fun TabPage(
         Spacer(Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (LocalAsSubPage.current) { IconGlassButton(GelisioIcons.back, { Nav.pop() }); Spacer(Modifier.width(12.dp)) }
+            if (logo) { com.omeronur.gelisio.ui.components.GelisioLogo(44.dp); Spacer(Modifier.width(10.dp)) }
             Column(Modifier.weight(1f)) {
                 if (subtitle != null) Text(subtitle.uppercase(com.omeronur.gelisio.ui.components.TR), style = MaterialTheme.typography.labelSmall, color = G.textSecondary)
                 Text(title, style = MaterialTheme.typography.headlineLarge)

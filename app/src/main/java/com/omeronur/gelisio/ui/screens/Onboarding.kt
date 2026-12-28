@@ -98,7 +98,7 @@ fun SignInScreen() {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Image(painterResource(R.drawable.logo_mark), contentDescription = "Gelisio", Modifier.size(140.dp))
+        com.omeronur.gelisio.ui.components.GelisioLogo(140.dp)
         Spacer(Modifier.height(12.dp))
         Text("Gelisio", style = MaterialTheme.typography.displayLarge)
         Spacer(Modifier.height(8.dp))
