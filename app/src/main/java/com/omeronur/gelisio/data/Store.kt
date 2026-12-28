@@ -46,6 +46,9 @@ object Store {
     val words = MutableStateFlow<List<VocabCard>>(emptyList())
     val decisions = MutableStateFlow<List<Decision>>(emptyList())
     val pitches = MutableStateFlow<List<Pitch>>(emptyList())
+    val life = MutableStateFlow<Map<LocalDate, Map<String, Double>>>(emptyMap())
+    val lifeMonths = MutableStateFlow<Map<String, Map<String, Double>>>(emptyMap())
+    val lifeGoals = MutableStateFlow<List<LifeGoal>>(emptyList())
     /** users/{uid}/settings/app: küçük ayarlar (ör. haftalık reddedilme hedefi). */
     val settings = MutableStateFlow<Map<String, Any?>>(emptyMap())
 
@@ -145,6 +148,24 @@ object Store {
         listen("pitches") {
             pitches.value = it.map { d -> Pitch(d.id, d.date("date") ?: LocalDate.now(), d.str("who"), d.str("result", "pending")) }
                 .sortedByDescending { x -> x.date }
+        }
+        listen("life") {
+            life.value = it.mapNotNull { d ->
+                val date = runCatching { LocalDate.parse(d.id) }.getOrNull() ?: return@mapNotNull null
+                date to d.data.orEmpty().mapNotNull { (k, v) -> (v as? Number)?.let { n -> k to n.toDouble() } }.toMap()
+            }.toMap()
+        }
+        listen("lifeMonths") {
+            lifeMonths.value = it.associate { d -> d.id to d.data.orEmpty().mapNotNull { (k, v) -> (v as? Number)?.let { n -> k to n.toDouble() } }.toMap() }
+        }
+        listen("lifeGoals") {
+            lifeGoals.value = it.map { d ->
+                LifeGoal(
+                    d.id, d.str("cat", "career"), d.str("group", "fin"), d.str("title"), d.str("unit"), d.getDouble("target") ?: 0.0,
+                    d.date("deadline"), d.map("progress").mapNotNull { (k, v) -> (v as? Number)?.let { n -> k to n.toDouble() } }.toMap(),
+                    d.getBoolean("archived") ?: false,
+                )
+            }.sortedBy { g -> g.title }
         }
         regs += col("settings").document("app").addSnapshotListener { s, e ->
             if (handle(e)) return@addSnapshotListener
@@ -486,6 +507,41 @@ object Store {
     fun setSetting(key: String, value: Any?) {
         col("settings").document("app").set(mapOf(key to value), SetOptions.merge())
     }
+
+    // ---------- Yaşam karnesi ----------
+    fun setLife(date: LocalDate, key: String, value: Double?) {
+        val cur = life.value[date].orEmpty()
+        life.value = life.value + (date to (if (value == null) cur - key else cur + (key to value)))
+        col("life").document(date.key()).set(mapOf(key to (value ?: FieldValue.delete())), SetOptions.merge())
+    }
+
+    /** Otomatik değerleri (uyku, ekran süresi) yalnızca değiştiyse yazar. */
+    fun setLifeAuto(date: LocalDate, values: Map<String, Double>) {
+        val cur = life.value[date].orEmpty()
+        val changed = values.filter { (k, v) -> cur[k] != v }
+        if (changed.isEmpty()) return
+        life.value = life.value + (date to cur + changed)
+        col("life").document(date.key()).set(changed, SetOptions.merge())
+    }
+
+    fun setLifeMonth(ym: String, key: String, value: Double?) {
+        val cur = lifeMonths.value[ym].orEmpty()
+        lifeMonths.value = lifeMonths.value + (ym to (if (value == null) cur - key else cur + (key to value)))
+        col("lifeMonths").document(ym).set(mapOf(key to (value ?: FieldValue.delete())), SetOptions.merge())
+    }
+
+    fun saveLifeGoal(g: LifeGoal): String {
+        val id = g.id.ifBlank { newId("lifeGoals") }
+        col("lifeGoals").document(id).set(
+            mapOf(
+                "cat" to g.cat, "group" to g.group, "title" to g.title, "unit" to g.unit, "target" to g.target,
+                "deadline" to g.deadline?.key(), "progress" to g.progress, "archived" to g.archived,
+            ),
+        )
+        return id
+    }
+
+    fun deleteLifeGoal(id: String) = col("lifeGoals").document(id).delete()
 
     // ---------- Diller ----------
     fun addLangLog(l: LangLog) {

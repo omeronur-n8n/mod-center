@@ -303,6 +303,13 @@ private fun ScreenFor(s: Screen) {
         Screen.Retro -> com.omeronur.gelisio.ui.screens.RetroScreen()
         Screen.Ottoman -> com.omeronur.gelisio.ui.screens.OttomanScreen()
         Screen.Places -> com.omeronur.gelisio.ui.screens.PlacesScreen()
+        Screen.LifeHub -> com.omeronur.gelisio.ui.screens.LifeHubScreen()
+        is Screen.LifeDaily -> com.omeronur.gelisio.ui.screens.LifeDailyScreen(s.cat)
+        is Screen.LifeMonthly -> com.omeronur.gelisio.ui.screens.LifeMonthlyScreen(s.ym)
+        Screen.LifeTargets -> com.omeronur.gelisio.ui.screens.LifeTargetsScreen()
+        Screen.Hobbies -> com.omeronur.gelisio.ui.screens.HobbiesScreen()
+        is Screen.MonthReport -> com.omeronur.gelisio.ui.screens.MonthReportScreen(s.ym)
+        is Screen.LangDetail -> com.omeronur.gelisio.ui.screens.LangDetailScreen(s.key)
         Screen.AvatarEdit -> com.omeronur.gelisio.ui.screens.AvatarEditScreen()
     }
 }

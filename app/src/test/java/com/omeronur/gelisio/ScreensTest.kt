@@ -143,6 +143,17 @@ class ScreensTest {
         Store.langLogs.value = (1..9).flatMap { i -> listOf(com.omeronur.gelisio.data.LangLog("r$i", "ru", today.minusDays(i.toLong()), 20 + i * 3), com.omeronur.gelisio.data.LangLog("e$i", "en", today.minusDays(i.toLong()), 15)) } +
             com.omeronur.gelisio.data.LangLog("r0", "ru", today, 20)
         Store.profile.value = Store.profile.value.copy(dialysisDays = listOf(2, 4, 6))
+        Store.life.value = (0..27).associate { i ->
+            val d = today.minusDays(i.toLong())
+            d to mapOf("sleep_h" to 6.5 + (i % 3) * 0.5, "bed_t" to (23 * 60 + (i % 4) * 15).toDouble(), "wake_t" to (7 * 60 + (i % 2) * 20).toDouble(),
+                "screen_off" to (if (i % 4 == 0) 0.0 else 1.0), "energy" to (3 + i % 3).toDouble(), "clean" to 2.0, "protein" to 85.0, "sugar" to (i % 3).toDouble(),
+                "social" to 40.0 + i * 3, "learn" to 25.0, "worship" to 1.0, "emotional" to 4.0, "mental" to (3 + i % 2).toDouble(), "control" to 3.0, "unwind" to (i % 2).toDouble())
+        }
+        Store.lifeMonths.value = mapOf(java.time.YearMonth.from(today).toString() to mapOf("income" to 60000.0, "saved" to 9000.0, "essential" to 24000.0))
+        Store.lifeGoals.value = listOf(
+            com.omeronur.gelisio.data.LifeGoal("g1", "career", "fin", "Aylık ciro", "₺", 150000.0, progress = mapOf(java.time.YearMonth.from(today).toString() to 90000.0)),
+            com.omeronur.gelisio.data.LifeGoal("g2", "assets", "save", "Acil durum fonu", "₺", 120000.0, progress = mapOf(java.time.YearMonth.from(today).toString() to 40000.0)),
+        )
         Store.loaded.value = true
     }
 
@@ -179,5 +190,11 @@ class ScreensTest {
     @Test fun s_wizard() = paparazzi.snapshot { Frame { HabitWizardScreen(null, null) } }
     @Test fun s_project() = paparazzi.snapshot { Frame { ProjectDetailScreen("p1") } }
     @Test fun s_hobby() = paparazzi.snapshot { Frame { ProjectDetailScreen("p2") } }
+    @Test fun l_hub() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LifeHubScreen() } }
+    @Test fun l_daily() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LifeDailyScreen("sleep") } }
+    @Test fun l_report() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.MonthReportScreen(java.time.YearMonth.from(LocalDate.now()).toString()) } }
+    @Test fun l_monthly() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LifeMonthlyScreen(null) } }
+    @Test fun l_lang() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LangDetailScreen("ru") } }
+    @Test fun l_targets() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.LifeTargetsScreen() } }
     @Test fun s_deep() = paparazzi.snapshot { Frame { DeepSessionScreen(null) } }
 }

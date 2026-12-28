@@ -215,6 +215,9 @@ fun LanguagesScreen() {
                     if (cards.isEmpty()) "Kelime kartları ve konuşma" else "Kartlar · ${cards.size} kart · bugün $dueCards tekrar",
                     { Nav.push(Screen.Vocab(def.key)) }, Modifier.fillMaxWidth(), color = G.lavender,
                 )
+                Spacer(Modifier.height(6.dp))
+                val lp = com.omeronur.gelisio.data.LifeSettings.langPlan(Store.settings.collectAsState().value, def.key)
+                GlassButton("Dil planı · ${lp.level} → ${lp.target} · beceriler, yol haritası", { Nav.push(Screen.LangDetail(def.key)) }, Modifier.fillMaxWidth(), color = G.lavender)
                 if (def.key == "ot") {
                     Spacer(Modifier.height(6.dp))
                     GlassButton("Harf ve kelime alıştırması", { Nav.push(Screen.Ottoman) }, Modifier.fillMaxWidth(), color = G.lavender)

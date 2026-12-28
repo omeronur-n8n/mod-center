@@ -261,6 +261,7 @@ object Notifier {
             }
             parseTime(plan.optString("evening", "21:00"))?.let { set(ctx, am, codes, date.atTime(it), "evening", "e", date) }
             if (plan.optBoolean("sunday", true) && dow == 7) set(ctx, am, codes, date.atTime(19, 0), "sunday", "s", date)
+            if (date.dayOfMonth == date.lengthOfMonth()) set(ctx, am, codes, date.atTime(20, 30), "month", "m", date)
         }
         sp.edit().putStringSet("codes", codes).apply()
     }
@@ -505,6 +506,11 @@ object Notifier {
                     post(ctx, 7001, base(ctx, CH_RITUALS, "Akşam kapanışı", text).setContentIntent(openIntent(ctx, "today")))
                     ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("eveningDone", date.toString()).apply()
                 }
+                finish()
+            }
+            "month" -> {
+                post(ctx, 7010, base(ctx, CH_RITUALS, "Aylık karnen hazır", "13 alanın tablosu: hedef, sonuç, durum. Para ve hedef değerlerini girip ayı kapat.")
+                    .setContentIntent(openIntent(ctx, "month")).addAction(0, "Ay sonu girişi", openIntent(ctx, "monthly", code = 7011)))
                 finish()
             }
             "sunday" -> {

@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
             "deep" -> { Nav.stack.clear(); Nav.tab.intValue = 4; Nav.workSeg.intValue = 1; Nav.push(Screen.DeepSession(intent.getStringExtra("extra")?.ifBlank { null })) }
             "week" -> { Nav.stack.clear(); Nav.tab.intValue = 4; Nav.workSeg.intValue = 0 }
             "report" -> { Nav.stack.clear(); Nav.tab.intValue = 5; Nav.push(Screen.Report()) }
+            "monthly" -> { Nav.stack.clear(); Nav.tab.intValue = 5; Nav.push(Screen.LifeMonthly()) }
+            "month" -> { Nav.stack.clear(); Nav.tab.intValue = 5; Nav.push(Screen.MonthReport()) }
             "langs" -> { Nav.stack.clear(); Nav.tab.intValue = 3; Nav.push(Screen.Languages) }
             "today" -> { Nav.stack.clear(); Nav.tab.intValue = 0 }
             "idle" -> { Nav.stack.clear(); Nav.tab.intValue = 1; Nav.push(Screen.Idle) }

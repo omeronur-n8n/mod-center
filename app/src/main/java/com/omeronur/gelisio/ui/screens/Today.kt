@@ -190,6 +190,11 @@ fun TodayTab() {
             SectionTile(GelisioIcons.quote, "Diller", "bugün ${com.omeronur.gelisio.data.langMinutes(langLogsT, null, today, today)} dk" + if (sessionDay) " · seansta 3 saat" else "", Modifier.weight(1f)) { Nav.push(Screen.Languages) }
             SectionTile(GelisioIcons.scoreboard, "Haftalık rapor", if (today.dayOfWeek.value == 7) "bugün hazır" else "haftanın gidişatı", Modifier.weight(1f)) { Nav.push(Screen.Report()) }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            val lastDays = today.dayOfMonth > today.lengthOfMonth() - 3 || today.dayOfMonth <= 3
+            SectionTile(GelisioIcons.edit, "Günlük ölçüm", "uyku, beslenme, odak, sağlık", Modifier.weight(1f)) { Nav.push(Screen.LifeDaily()) }
+            SectionTile(GelisioIcons.levelUp, "Yaşam karnesi", if (lastDays) "aylık karne hazır" else "13 alan · bu ay", Modifier.weight(1f)) { Nav.push(if (lastDays) Screen.MonthReport() else Screen.LifeHub) }
+        }
 
         // Sıradaki derin blok
         nextDeepBlock(profile.deepBlocks)?.let { (whenText, b) ->

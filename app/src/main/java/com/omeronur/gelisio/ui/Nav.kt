@@ -71,6 +71,13 @@ sealed interface Screen {
     data object Retro : Screen
     data object Ottoman : Screen
     data object Places : Screen
+    data object LifeHub : Screen
+    data class LifeDaily(val cat: String? = null) : Screen
+    data class LifeMonthly(val ym: String? = null) : Screen
+    data object LifeTargets : Screen
+    data object Hobbies : Screen
+    data class MonthReport(val ym: String? = null) : Screen
+    data class LangDetail(val key: String) : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */
