@@ -64,7 +64,7 @@ object LifeBackup {
 
     private fun esc(s: String) = if (s.any { it == ',' || it == '"' || it == '\n' || it == ';' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
 
-    private fun label(key: String): String = when {
+    fun label(key: String): String = when {
         key.startsWith("k_") -> KPIS.firstOrNull { it.id == key.removePrefix("k_") }?.label?.let { "KPI · $it" } ?: key
         key.startsWith("auto_") -> "otomatik · " + key.removePrefix("auto_")
         else -> runCatching { metricDef(key).label }.getOrDefault(key)

@@ -111,6 +111,8 @@ fun MeTab() {
             Divider()
             NavRow(GelisioIcons.journal, "Karar günlüğü", "Beklentini yaz, sonucu karşılaştır", onClick = { Nav.push(Screen.Decisions) })
             Divider()
+            NavRow(GelisioIcons.scoreboard, "Grafikler", "Disiplin, para, uyku, odak, kilo, satış hunisi · Excel'e aktar", onClick = { Nav.push(Screen.Charts) })
+            Divider()
             NavRow(GelisioIcons.scoreboard, "Yaşam karnesi", "13 alan · aylık tablo ve ölçüm", onClick = { Nav.push(Screen.LifeHub) })
             Divider()
             NavRow(GelisioIcons.check, "44 KPI paneli", "Hızlı giriş · detay · ayın 1'i · yedekleme", onClick = { Nav.push(Screen.Kpi(0)) })

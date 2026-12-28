@@ -69,6 +69,7 @@ sealed interface Screen {
     data class SpeakPractice(val lang: String) : Screen
     data object Decisions : Screen
     data object Retro : Screen
+    data object Charts : Screen
     data object Ottoman : Screen
     data object Places : Screen
     data object LifeHub : Screen

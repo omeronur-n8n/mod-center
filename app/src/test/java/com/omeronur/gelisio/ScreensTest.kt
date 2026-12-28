@@ -222,6 +222,24 @@ class ScreensTest {
     @Test fun c_levels() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 280f; Frame { com.omeronur.gelisio.ui.screens.LevelsScreen() } }
     @Test fun c_bro() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.BrotherhoodScreen() } }
     @Test fun c_strength() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 100f; Frame { com.omeronur.gelisio.ui.screens.StrengthScreen() } }
+    @Test fun ch_1() = charts(setOf("disc", "scores", "money"))
+    @Test fun ch_2() = charts(setOf("sleep", "mood", "social"))
+    @Test fun ch_3() = charts(setOf("funnel", "cats"))
+    private fun charts(only: Set<String>) {
+        com.omeronur.gelisio.ui.screens.ChartsDebug.sync = true
+        com.omeronur.gelisio.ui.screens.ChartsDebug.only = only
+        val t = LocalDate.now()
+        Store.life.value = Store.life.value + (0L..29L).associate { b ->
+            val d = t.minusDays(b); val w = kotlin.math.sin(b / 4.0)
+            d to (Store.life.value[d].orEmpty() + mapOf("sleep_h" to 7.0 + w, "social" to 50.0 - b, "energy" to 3.6 + w / 2, "emotional" to 3.9, "mental" to 3.5 - w / 3, "rev_contact" to 5.0, "rev_meeting" to (b % 3).toDouble(), "rev_offer" to (if (b % 6 == 0L) 1.0 else 0.0)))
+        }
+        val owner = object : androidx.activity.result.ActivityResultRegistryOwner {
+            override val activityResultRegistry = object : androidx.activity.result.ActivityResultRegistry() {
+                override fun <I, O> onLaunch(requestCode: Int, contract: androidx.activity.result.contract.ActivityResultContract<I, O>, input: I, options: androidx.core.app.ActivityOptionsCompat?) {}
+            }
+        }
+        paparazzi.snapshot { CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides owner) { Frame { com.omeronur.gelisio.ui.screens.ChartsScreen() } } }
+    }
     @Test fun c_seasons() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.SeasonsScreen() } }
     @Test fun s_deep() = paparazzi.snapshot { Frame { DeepSessionScreen(null) } }
 }

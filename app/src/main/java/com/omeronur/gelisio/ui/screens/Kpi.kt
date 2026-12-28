@@ -475,7 +475,9 @@ private fun BackupTab(i: LifeInputs) {
         Spacer(Modifier.height(8.dp))
         GlassButton("JSON içe aktar", { openJson.launch(arrayOf("application/json", "text/plain", "*/*")) }, Modifier.fillMaxWidth())
         Spacer(Modifier.height(8.dp))
-        GlassButton("CSV olarak indir (Excel)", { saveCsv.launch("gelisio-kpi-$stamp.csv") }, Modifier.fillMaxWidth())
+        GlassButton("Excel'e aktar (.xlsx, grafikli)", { Nav.push(Screen.Charts) }, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        GlassButton("CSV olarak indir (ham veri)", { saveCsv.launch("gelisio-kpi-$stamp.csv") }, Modifier.fillMaxWidth())
         msg?.let { Spacer(Modifier.height(8.dp)); Text(it, style = MaterialTheme.typography.bodySmall, color = G.lavender) }
         Spacer(Modifier.height(6.dp))
         Text("JSON: günlük ölçümler, aylık girişler, hedefler, KPI hedefleri, gelir dağılımı, odak KPI'lar ve dil planları. İçe aktarma silmez, birleştirir.",
