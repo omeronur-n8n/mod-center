@@ -412,6 +412,16 @@ private fun SyncCard() {
         Text("Kimlik: " + if (uid.length > 10) uid.take(6) + "…" + uid.takeLast(4) else uid, style = MaterialTheme.typography.bodySmall, color = G.textSecondary)
         Text(if (synced) "Sunucuya bağlı ✓" else "Yalnızca bu cihazdaki önbellek — sunucuya ulaşılamadı",
             style = MaterialTheme.typography.bodySmall, color = if (synced) G.mint else G.warning)
+        val issue by Store.syncIssue.collectAsState()
+        val pending by Store.pendingWrites.collectAsState()
+        val probing by Store.probing.collectAsState()
+        if (!synced) issue?.let { Text("Neden: $it", style = MaterialTheme.typography.bodySmall, color = G.warning) }
+        if (pending) Text("Sunucuya gönderilmeyi bekleyen değişiklik var; bağlantı gelince kendiliğinden gider.", style = MaterialTheme.typography.bodySmall, color = G.textSecondary)
         Text("${habits.size} alışkanlık · ${standards.size} standart", style = MaterialTheme.typography.bodySmall, color = G.textSecondary)
+        if (!synced) {
+            androidx.compose.runtime.LaunchedEffect(Unit) { Store.probe() }
+            Spacer(Modifier.height(8.dp))
+            com.omeronur.gelisio.ui.components.GlassButton(if (probing) "Deneniyor…" else "Bağlantıyı test et", { if (!probing) Store.probe() }, Modifier.fillMaxWidth())
+        }
     }
 }

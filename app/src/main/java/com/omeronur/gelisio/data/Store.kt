@@ -25,6 +25,11 @@ object Store {
     val identities = MutableStateFlow<List<Identity>>(emptyList())
     /** Profil belgesi en az bir kez sunucudan geldiyse true; false kalırsa yalnızca önbellek görülüyor. */
     val serverSynced = MutableStateFlow(false)
+    /** Son sunucu hatası (kod + mesaj); banner kapatılsa da teşhis için kalır. */
+    val syncIssue = MutableStateFlow<String?>(null)
+    val pendingWrites = MutableStateFlow(false)
+    val probing = MutableStateFlow(false)
+    @Volatile private var dead = false
     fun currentUid(): String? = uid
     val habits = MutableStateFlow<List<Habit>>(emptyList())
     val logs = MutableStateFlow<List<HabitLog>>(emptyList())
@@ -64,7 +69,8 @@ object Store {
         this.uid = uid
         regs += user().addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { s, e ->
             if (handle(e)) return@addSnapshotListener
-            if (s != null && !s.metadata.isFromCache) serverSynced.value = true
+            if (s != null && !s.metadata.isFromCache) { serverSynced.value = true; syncIssue.value = null }
+            if (s != null) pendingWrites.value = s.metadata.hasPendingWrites()
             profile.value = s?.toProfile() ?: Profile()
             loaded.value = true
             onChange?.invoke()
@@ -191,8 +197,42 @@ object Store {
         loaded.value = false
     }
 
+    /** Sunucuya doğrudan sorar; dinleyiciler kopmuşsa yeniden kurar. */
+    fun probe() {
+        val id = uid ?: return
+        probing.value = true
+        runCatching { Backend.db.enableNetwork() }
+        user().get(com.google.firebase.firestore.Source.SERVER).addOnCompleteListener { t ->
+            probing.value = false
+            if (t.isSuccessful) {
+                serverSynced.value = true; syncIssue.value = null
+                // Hata dinleyicileri kalıcı kapatır: sorun giderildiyse yeniden bağlan.
+                if (dead) { dead = false; this.uid = null; start(id) }
+            } else {
+                serverSynced.value = false
+                syncIssue.value = describe(t.exception)
+            }
+        }
+    }
+
+    fun describe(e: Exception?): String {
+        val fe = e as? FirebaseFirestoreException ?: (e?.cause as? FirebaseFirestoreException)
+        return when (fe?.code) {
+            FirebaseFirestoreException.Code.PERMISSION_DENIED -> "Erişim reddedildi (PERMISSION_DENIED): Firestore kuralları okumayı engelliyor. Test modu kuralları 30 günde sona erer."
+            FirebaseFirestoreException.Code.UNAVAILABLE -> "Sunucuya ulaşılamıyor (UNAVAILABLE): internet, VPN, özel DNS / reklam engelleyici ya da arka plan veri kısıtı."
+            FirebaseFirestoreException.Code.UNAUTHENTICATED -> "Oturum geçersiz (UNAUTHENTICATED): çıkış yapıp tekrar giriş yap."
+            FirebaseFirestoreException.Code.RESOURCE_EXHAUSTED -> "Firebase kotası doldu (RESOURCE_EXHAUSTED)."
+            FirebaseFirestoreException.Code.FAILED_PRECONDITION -> "Firestore veritabanı yok ya da kapalı (FAILED_PRECONDITION)."
+            null -> e?.message ?: "Bilinmeyen hata"
+            else -> "${fe.code}: ${fe.message}"
+        }
+    }
+
     private fun handle(e: FirebaseFirestoreException?): Boolean {
         if (e == null) return false
+        syncIssue.value = describe(e)
+        serverSynced.value = false
+        dead = true
         error.value = if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
             "Firestore kuralları erişimi engelliyor. Ben → Hakkında'daki kuralları Firebase konsoluna yapıştır."
         } else {
