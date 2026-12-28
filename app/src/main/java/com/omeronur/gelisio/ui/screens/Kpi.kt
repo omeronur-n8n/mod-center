@@ -236,7 +236,7 @@ private fun KpiEditDialog(k: KpiDef, ym: String, i: LifeInputs, onDismiss: () ->
     val mm = i.months[ym].orEmpty()
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = androidx.compose.ui.graphics.Color(0xFF241018),
+        containerColor = com.omeronur.gelisio.ui.theme.Hue.surfaceHigh(),
         title = { Text(k.label, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column {

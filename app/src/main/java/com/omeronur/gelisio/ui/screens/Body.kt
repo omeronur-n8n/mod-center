@@ -580,6 +580,10 @@ fun BodyTab() {
             SectionTile(GelisioIcons.scale, "Kilo planı", "Tartı, faz, rehber", Modifier.weight(1f)) { Nav.push(Screen.Body) }
             SectionTile(GelisioIcons.bolt, "Boşta kaldım", "Su + 10 dk kalk", Modifier.weight(1f)) { Nav.push(Screen.Idle) }
         }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SectionTile(GelisioIcons.shirt, "Stil", "kombin, dolap, bakım", Modifier.weight(1f)) { Nav.push(Screen.Style) }
+            SectionTile(GelisioIcons.levelUp, "Güç kartı", "haftalık güç eğrisi", Modifier.weight(1f)) { Nav.push(Screen.Strength) }
+        }
         val due = stds.filter { !it.archived && it.area == com.omeronur.gelisio.data.Area.BODY && com.omeronur.gelisio.data.isDue(it, sidx, today) }
         if (due.isNotEmpty()) {
             SectionTitle("Beden · bugün")

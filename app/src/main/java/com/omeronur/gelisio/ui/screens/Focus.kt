@@ -572,7 +572,7 @@ private fun ShieldCard() {
         Text("Seans boyunca bildirimler susar; sosyal medya, video ya da oyun açarsan hemen uyarır.", style = MaterialTheme.typography.bodySmall)
         Spacer(Modifier.height(8.dp))
         ShieldRow("Rahatsız Etmeyin erişimi", dnd) { ctx.startActivity(com.omeronur.gelisio.focus.FocusShield.dndSettingsIntent()) }
-        ShieldRow("Kullanım erişimi (uyarı için)", usage) { ctx.startActivity(com.omeronur.gelisio.focus.ScreenTime.settingsIntent()) }
+        ShieldRow("Kullanım erişimi (uyarı için)", usage) { com.omeronur.gelisio.ui.Nav.usageHelp.value = true }
     }
 }
 

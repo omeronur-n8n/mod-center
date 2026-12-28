@@ -136,7 +136,7 @@ fun ScreenTimeCard() {
         Text("DİKKAT · BUGÜN", style = MaterialTheme.typography.labelSmall, color = G.lavender)
         if (!granted) {
             Text("Ekran süreni görmek için kullanım erişimi ver.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
-            TextAction("İzin ver", { ctx.startActivity(ScreenTime.settingsIntent()) })
+            TextAction("İzin ver", { Nav.usageHelp.value = true })
             return@GlassCard
         }
         val d = day ?: return@GlassCard

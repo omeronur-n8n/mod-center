@@ -222,7 +222,7 @@ fun LifeDailyScreen(cat: String?) {
     var only by rememberSaveable { mutableStateOf(cat) }
     val inputs = rememberLifeInputs()
     val day = inputs.life[date].orEmpty()
-    val cats = LIFE_CATS.filter { c -> c.key !in inputs.off && c.metrics.any { it.input && it.kind != MKind.MONTH } }
+    val cats = LIFE_CATS.filter { c -> c.key !in inputs.off && c.metrics.any { it.input && it.kind != MKind.MONTH && it.key !in com.omeronur.gelisio.data.SHARED_BY_KPI } }
     SubPage("Günlük ölçüm", subtitle = date.trLong()) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             (0..6).forEach { back ->
@@ -237,13 +237,14 @@ fun LifeDailyScreen(cat: String?) {
         cats.filter { only == null || it.key == only }.forEach { c ->
             SectionTitle("${c.emoji} ${c.title}")
             GlassCard(padding = 14.dp) {
-                c.metrics.filter { it.input && it.kind != MKind.MONTH }.forEachIndexed { i, def ->
+                c.metrics.filter { it.input && it.kind != MKind.MONTH && it.key !in com.omeronur.gelisio.data.SHARED_BY_KPI }.forEachIndexed { i, def ->
                     if (i > 0) { Spacer(Modifier.height(8.dp)); Divider(); Spacer(Modifier.height(8.dp)) }
                     MetricInput(def, date, day, inputs)
                 }
             }
         }
-        Text("Otomatik ölçümler (adım, uyku, derin odak, ekran süresi, akşam kapanışı) kendiliğinden dolar; elle girersen seninki geçerli olur.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+        Text("Otomatik ölçümler (adım, uyku, derin odak, ekran süresi, akşam kapanışı) kendiliğinden dolar; elle girersen seninki geçerli olur. Enerji, duygusal ve mental sağlık, ibadet, kafa dağıtma ve sabah planı yalnızca 44 KPI hızlı girişinde sorulur.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+        GlassButton("44 KPI hızlı girişi", { Nav.push(Screen.Kpi(0)) }, Modifier.fillMaxWidth(), color = G.lavender)
     }
 }
 
@@ -390,7 +391,7 @@ private fun GoalDialog(g: LifeGoal, onDismiss: () -> Unit) {
     val c = lifeCat(g.cat)
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = androidx.compose.ui.graphics.Color(0xFF241018),
+        containerColor = com.omeronur.gelisio.ui.theme.Hue.surfaceHigh(),
         title = { Text(if (g.id.isBlank()) "Yeni hedef" else "Hedefi düzenle", style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(Modifier.horizontalScroll(rememberScrollState(), enabled = false)) {

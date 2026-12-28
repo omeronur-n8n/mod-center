@@ -154,6 +154,14 @@ class ScreensTest {
             com.omeronur.gelisio.data.LifeGoal("g1", "career", "fin", "Aylık ciro", "₺", 150000.0, progress = mapOf(java.time.YearMonth.from(today).toString() to 90000.0)),
             com.omeronur.gelisio.data.LifeGoal("g2", "assets", "save", "Acil durum fonu", "₺", 120000.0, progress = mapOf(java.time.YearMonth.from(today).toString() to 40000.0)),
         )
+        com.omeronur.gelisio.ui.theme.Hue.h.floatValue = com.omeronur.gelisio.ui.theme.Hue.START
+        Store.settings.value = Store.settings.value + mapOf(
+            "revenue" to mapOf("goal" to 150000.0, "avgDeal" to 30000.0, "cm" to 20.0, "mo" to 50.0, "oc" to 30.0, "workDays" to 22),
+            "level" to 1,
+            "seasons" to listOf(mapOf("id" to "s1", "start" to com.omeronur.gelisio.data.weekStart(today.minusWeeks(3)).toString(), "theme" to "Gelir sezonu", "goal" to "Ayda 150.000 ₺ ciro", "kpis" to listOf("i_fin", "i_musteri", "plan30"))),
+            "brothers" to listOf(mapOf("name" to "Ahmet", "phone" to "05551112233")),
+        )
+        Store.life.value = Store.life.value.mapValues { (d, m) -> if (d == today) m + mapOf("rev_contact" to 6.0, "rev_meeting" to 1.0, "str_0" to 18.0) else m + mapOf("rev_contact" to 5.0, "str_0" to 12.0 + d.dayOfMonth % 5) }
         Store.loaded.value = true
     }
 
@@ -207,5 +215,13 @@ class ScreensTest {
         }
         CompositionLocalProvider(androidx.activity.compose.LocalActivityResultRegistryOwner provides owner) { Frame { com.omeronur.gelisio.ui.screens.KpiScreen(3) } }
     }
+    @Test fun c_today() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.TodayTab() } }
+    @Test fun c_pano() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 200f; Frame { com.omeronur.gelisio.ui.screens.PanoTab() } }
+    @Test fun c_revenue() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 150f; Frame { com.omeronur.gelisio.ui.screens.RevenueScreen() } }
+    @Test fun c_weekly() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 40f; Frame { com.omeronur.gelisio.ui.screens.WeeklyBatchScreen() } }
+    @Test fun c_levels() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 280f; Frame { com.omeronur.gelisio.ui.screens.LevelsScreen() } }
+    @Test fun c_bro() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.BrotherhoodScreen() } }
+    @Test fun c_strength() = paparazzi.snapshot { com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 100f; Frame { com.omeronur.gelisio.ui.screens.StrengthScreen() } }
+    @Test fun c_seasons() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.SeasonsScreen() } }
     @Test fun s_deep() = paparazzi.snapshot { Frame { DeepSessionScreen(null) } }
 }

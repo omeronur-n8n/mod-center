@@ -91,12 +91,21 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun GelisioApp() {
+    val appCtx = LocalContext.current
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(4_000)
+            com.omeronur.gelisio.ui.theme.Hue.step(appCtx.applicationContext)
+        }
+    }
     GelisioTheme {
         val haze = remember { HazeState() }
         GlassBackground(haze) {
             CompositionLocalProvider(LocalHaze provides haze) {
                 val context = LocalContext.current
                 if (Backend.isConfigured(context)) AuthGate() else SetupScreen()
+                CrashDialog()
+                UsageAccessHelp()
             }
         }
     }
@@ -151,10 +160,10 @@ private fun ErrorBanner() {
 
 private val tabs = listOf(
     GelisioIcons.today to "Bugün",
-    GelisioIcons.physical to "Beden",
-    GelisioIcons.shirt to "Stil",
-    GelisioIcons.growth to "Gelişim",
+    GelisioIcons.scoreboard to "Pano",
     GelisioIcons.focus to "İş",
+    GelisioIcons.physical to "Beden",
+    GelisioIcons.growth to "Gelişim",
     GelisioIcons.me to "Ben",
 )
 
@@ -191,11 +200,15 @@ internal fun Tabs() {
     Box(Modifier.fillMaxSize()) {
         Crossfade(Nav.tab.intValue, animationSpec = G.motion(), label = "tab") { t ->
             when (t) {
-                0 -> TodayTab()
-                1 -> com.omeronur.gelisio.ui.screens.BodyTab()
-                2 -> com.omeronur.gelisio.ui.screens.StyleScreen(asTab = true)
-                3 -> GrowthTab()
-                4 -> if (Nav.workSeg.intValue == 0) WeekTab() else FocusTab()
+                Tab.TODAY -> TodayTab()
+                Tab.PANO -> com.omeronur.gelisio.ui.screens.PanoTab()
+                Tab.WORK -> when (Nav.workSeg.intValue) {
+                    0 -> WeekTab()
+                    1 -> FocusTab()
+                    else -> com.omeronur.gelisio.ui.screens.RevenueScreen(asTab = true)
+                }
+                Tab.BODY -> com.omeronur.gelisio.ui.screens.BodyTab()
+                Tab.GROWTH -> GrowthTab()
                 else -> MeTab()
             }
         }
@@ -311,6 +324,12 @@ private fun ScreenFor(s: Screen) {
         is Screen.MonthReport -> com.omeronur.gelisio.ui.screens.MonthReportScreen(s.ym)
         is Screen.LangDetail -> com.omeronur.gelisio.ui.screens.LangDetailScreen(s.key)
         is Screen.Kpi -> com.omeronur.gelisio.ui.screens.KpiScreen(s.tab)
+        Screen.Revenue -> com.omeronur.gelisio.ui.screens.RevenueScreen()
+        Screen.WeeklyBatch -> com.omeronur.gelisio.ui.screens.WeeklyBatchScreen()
+        Screen.Seasons -> com.omeronur.gelisio.ui.screens.SeasonsScreen()
+        Screen.Strength -> com.omeronur.gelisio.ui.screens.StrengthScreen()
+        Screen.Brotherhood -> com.omeronur.gelisio.ui.screens.BrotherhoodScreen()
+        Screen.Levels -> com.omeronur.gelisio.ui.screens.LevelsScreen()
         Screen.AvatarEdit -> com.omeronur.gelisio.ui.screens.AvatarEditScreen()
     }
 }
@@ -331,4 +350,72 @@ private fun SetupScreen() {
             textAlign = TextAlign.Center,
         )
     }
+}
+
+/** Son açılışta çökme olduysa kaydı gösterir ve paylaşmayı önerir. */
+@Composable
+private fun CrashDialog() {
+    val ctx = LocalContext.current
+    var text by remember { mutableStateOf(com.omeronur.gelisio.CrashLog.take(ctx)) }
+    val t = text ?: return
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { text = null },
+        containerColor = com.omeronur.gelisio.ui.theme.Hue.surfaceHigh(),
+        title = { Text("Gelisio bir hata kaydetti", style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column {
+                Text("Uygulama kapandıysa sebebi aşağıda. Paylaş'a basıp bu kaydı gönder; satırına kadar bulunup düzeltilir.", style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(8.dp))
+                Text(t.take(1200), style = MaterialTheme.typography.labelSmall, color = G.textSecondary, maxLines = 14)
+            }
+        },
+        confirmButton = {
+            com.omeronur.gelisio.ui.components.TextAction("Hata kaydını paylaş", {
+                ctx.startActivity(android.content.Intent.createChooser(
+                    android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, t), "Hata kaydı",
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                text = null
+            })
+        },
+        dismissButton = { com.omeronur.gelisio.ui.components.TextAction("Kapat", { text = null }, color = G.textSecondary) },
+    )
+}
+
+/**
+ * Play Store dışından kurulan uygulamalarda Android "Kullanım erişimi"ni kısıtlı ayar olarak kilitler.
+ * Kilit, uygulama bilgisi ekranındaki ⋮ menüsünden "Kısıtlanmış ayarlara izin ver" ile açılır.
+ */
+@Composable
+private fun UsageAccessHelp() {
+    if (!Nav.usageHelp.value) return
+    val ctx = LocalContext.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { Nav.usageHelp.value = false },
+        containerColor = com.omeronur.gelisio.ui.theme.Hue.surfaceHigh(),
+        title = { Text("Kullanım erişimi", style = MaterialTheme.typography.titleLarge) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Android bu izni Play Store dışından kurulan uygulamalarda kilitler (\"Kısıtlanmış ayar\"). Bir kez açman yeterli:", style = MaterialTheme.typography.bodySmall)
+                Text("1. Aşağıdan Gelisio'nun uygulama bilgisini aç.", style = MaterialTheme.typography.bodyMedium)
+                Text("2. Sağ üstteki ⋮ menüsünden \"Kısıtlanmış ayarlara izin ver\" seç, parmak izi ya da şifreyle onayla.", style = MaterialTheme.typography.bodyMedium)
+                Text("3. Kullanım erişimi ekranını aç ve Gelisio'yu etkinleştir.", style = MaterialTheme.typography.bodyMedium)
+                Text("⋮ menüsü görünmüyorsa önce 3. adımı bir kez dene; Android menüyü ancak engelledikten sonra gösterir.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+            }
+        },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                com.omeronur.gelisio.ui.components.TextAction("1 · Uygulama bilgisi", {
+                    runCatching {
+                        ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }
+                })
+                com.omeronur.gelisio.ui.components.TextAction("3 · Kullanım erişimi", {
+                    runCatching { ctx.startActivity(com.omeronur.gelisio.focus.ScreenTime.settingsIntent()) }
+                    Nav.usageHelp.value = false
+                })
+            }
+        },
+        dismissButton = { com.omeronur.gelisio.ui.components.TextAction("Kapat", { Nav.usageHelp.value = false }, color = G.textSecondary) },
+    )
 }

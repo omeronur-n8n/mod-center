@@ -20,11 +20,12 @@ import com.omeronur.gelisio.R
 /** Gelisio tasarım tokenları (spec: Arayüz tablosu). */
 object G {
     // Premium vişne: koyu şarap zemin, vişne ana renk, gül kurusu ikincil.
-    val bgTop = Color(0xFF2A0C17)
-    val bgBottom = Color(0xFF0B0407)
-    val mint = Color(0xFFE5425E) // ana vurgu: vişne (eski adı korunur, tüm ekranlar buradan okur)
-    val lavender = Color(0xFFF4A7B9) // ikincil vurgu: gül kurusu
-    val cherryDeep = Color(0xFF9E1A3B)
+    // Renkler Hue'dan okunur: ton çaktırmadan sürekli kayar (bkz. Hue.kt).
+    val bgTop: Color get() = Hue.bgTop()
+    val bgBottom: Color get() = Hue.bgBottom()
+    val mint: Color get() = Hue.accent() // ana vurgu (eski adı korunur, tüm ekranlar buradan okur)
+    val lavender: Color get() = Hue.soft() // ikincil vurgu
+    val cherryDeep: Color get() = Hue.accentDeep()
     val warning = Color(0xFFFFC56B)
     val critical = Color(0xFFFF8A4C)
     val onAccent = Color(0xFFFFFFFF)
@@ -35,8 +36,8 @@ object G {
     val glassStrong = Color(0x1AFFFFFF)
     val stroke = Color(0x1AFFFFFF) // beyaz %10
     val strokeHighlight = Color(0x40FFFFFF)
-    val accent = Brush.linearGradient(listOf(mint, cherryDeep))
-    val accentH = Brush.horizontalGradient(listOf(Color(0xFFEF5470), cherryDeep))
+    val accent: Brush get() = Brush.linearGradient(listOf(mint, cherryDeep))
+    val accentH: Brush get() = Brush.horizontalGradient(listOf(Color.hsl(Hue.h.floatValue, 0.52f, 0.62f), cherryDeep))
 
     val cardRadius = 24.dp
     val buttonRadius = 16.dp
@@ -75,7 +76,7 @@ private val GelisioTypography = Typography(
     labelSmall = base.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp),
 )
 
-private val GelisioScheme = darkColorScheme(
+private fun gelisioScheme() = darkColorScheme(
     primary = G.mint,
     onPrimary = G.onAccent,
     secondary = G.lavender,
@@ -84,9 +85,9 @@ private val GelisioScheme = darkColorScheme(
     onBackground = G.text,
     surface = G.bgTop,
     onSurface = G.text,
-    surfaceVariant = Color(0xFF3A1622),
+    surfaceVariant = Hue.surfaceVariant(),
     onSurfaceVariant = G.textSecondary,
-    surfaceContainerHigh = Color(0xFF2A1019),
+    surfaceContainerHigh = Hue.surfaceHigh(),
     error = G.critical,
     onError = G.bgBottom,
     outline = G.stroke,
@@ -94,5 +95,5 @@ private val GelisioScheme = darkColorScheme(
 
 @Composable
 fun GelisioTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = GelisioScheme, typography = GelisioTypography, content = content)
+    MaterialTheme(colorScheme = gelisioScheme(), typography = GelisioTypography, content = content)
 }

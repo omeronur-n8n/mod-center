@@ -79,16 +79,34 @@ sealed interface Screen {
     data class MonthReport(val ym: String? = null) : Screen
     data class LangDetail(val key: String) : Screen
     data class Kpi(val tab: Int = 0) : Screen
+    data object Revenue : Screen
+    data object WeeklyBatch : Screen
+    data object Seasons : Screen
+    data object Strength : Screen
+    data object Brotherhood : Screen
+    data object Levels : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */
 data class HabitTemplate(val name: String, val full: String, val twoMin: String, val place: String = "")
+
+/** Alt çubuk sekmeleri (2.0 düzeni). */
+object Tab {
+    const val TODAY = 0
+    const val PANO = 1
+    const val WORK = 2
+    const val BODY = 3
+    const val GROWTH = 4
+    const val ME = 5
+}
 
 object Nav {
     val stack = mutableStateListOf<Screen>()
     val tab = mutableIntStateOf(0)
     val workSeg = mutableIntStateOf(0) // İş sekmesi: 0 = Hafta, 1 = Odak
     val toast = mutableStateOf<String?>(null)
+    /** Kullanım erişimi (kısıtlı ayar) yönergesini gösterir. */
+    val usageHelp = mutableStateOf(false)
 
     fun push(s: Screen) {
         stack.add(s)
@@ -182,5 +200,6 @@ fun WorkSwitch() {
     androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         com.omeronur.gelisio.ui.components.Chip("Hafta", Nav.workSeg.intValue == 0, { Nav.workSeg.intValue = 0 })
         com.omeronur.gelisio.ui.components.Chip("Odak", Nav.workSeg.intValue == 1, { Nav.workSeg.intValue = 1 })
+        com.omeronur.gelisio.ui.components.Chip("Gelir", Nav.workSeg.intValue == 2, { Nav.workSeg.intValue = 2 })
     }
 }

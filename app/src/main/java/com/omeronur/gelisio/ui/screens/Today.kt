@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -93,6 +94,10 @@ fun TodayTab() {
     val sidx by Store.stdIndex.collectAsState()
     val outfits by Store.outfits.collectAsState()
     val ctx = LocalContext.current
+    val settings by Store.settings.collectAsState()
+    val lv = { n: Int -> com.omeronur.gelisio.data.Ceo.shows(settings, n) }
+    val lifeIn = rememberLifeInputs()
+    var allHabits by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
 
     val active = habits.filter { !it.archived }
     val todays = active.filter { it.isScheduled(today) }
@@ -105,8 +110,11 @@ fun TodayTab() {
     }
 
     TabPage(title = "Bugün", subtitle = today.trLong(), actions = {
+        val l = com.omeronur.gelisio.data.Ceo.level(settings)
+        if (l != 0) com.omeronur.gelisio.ui.components.Chip("Seviye $l", false, { Nav.push(Screen.Levels) })
         IconGlassButton(GelisioIcons.add, { Nav.push(Screen.HabitWizard()) })
     }) {
+        DayModeBanner(lifeIn)
         // Günün tamamlanma halkası
         GlassCard(strong = true) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -130,7 +138,7 @@ fun TodayTab() {
         }
 
         // Goldilocks önerileri
-        active.forEach { h ->
+        if (lv(4)) active.forEach { h ->
             when (goldilocks(h, logs, today)) {
                 Goldilocks.LEVEL_UP -> GoldilocksCard(h, up = true)
                 Goldilocks.SHRINK -> GoldilocksCard(h, up = false)
@@ -139,7 +147,10 @@ fun TodayTab() {
         }
 
         PriorityCard()
-        DecisionsDueCard()
+        BottleneckCard(lifeIn)
+        RevenueTodayCard(lifeIn)
+        QuestionCard(lifeIn)
+        if (lv(3)) DecisionsDueCard()
         ClosingCard()
 
         SectionTitle("Alışkanlıklar", action = if (active.isNotEmpty()) "Skor kartı" else null, onAction = { Nav.push(Screen.Scorecard) })
@@ -154,12 +165,14 @@ fun TodayTab() {
             }
         } else {
             Text("Dokun: tam · Uzun bas: minimum · Sola kaydır: atla", style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
-            todays.forEach { h -> HabitRow(h, logs, today, active) }
+            val shown = if (lv(3) || allHabits) todays else todays.sortedBy { logs.status(it.id, today).isDone() }.take(3)
+            shown.forEach { h -> HabitRow(h, logs, today, active) }
+            if (shown.size < todays.size) TextAction("+${todays.size - shown.size} alışkanlık daha (Seviye 1'de ilk 3 gösterilir)", { allHabits = true }, color = G.textSecondary)
         }
 
         // O kişinin bugünkü standartları
-        if (dueStds.isNotEmpty()) {
-            SectionTitle("O kişi bugün", action = "Tümü", onAction = { Nav.tab.intValue = 5 })
+        if (dueStds.isNotEmpty() && lv(2)) {
+            SectionTitle("O kişi bugün", action = "Tümü", onAction = { Nav.tab.intValue = com.omeronur.gelisio.ui.Tab.ME })
             Text("Dokun: yaptım/tuttum · Uzun bas: yapamadım", style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
             dueStds.sortedWith(compareBy({ sidx[it.id]?.get(today) != null }, { it.time.ifBlank { "99" } })).forEach { st ->
                 StandardRow(st, sidx, today)
@@ -176,21 +189,21 @@ fun TodayTab() {
         val season = com.omeronur.gelisio.data.seasonOf(today)
         val list = com.omeronur.gelisio.data.StyleGuide.list(season)
         val oi = outfits[today]?.idx ?: com.omeronur.gelisio.data.suggestOutfit(season, list.size, outfits, today)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (lv(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTile(GelisioIcons.utensils, nextSlot?.second ?: "Öğünler tamam", nextMeal?.name ?: "4/4 yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
             val stepsNow by com.omeronur.gelisio.steps.Steps.today.collectAsState()
             SectionTile(GelisioIcons.walk, "Hareket", (if (stepsNow > 0) "${"%,d".format(stepsNow).replace(',', '.')} adım · " else "") + if ((bdT?.moves?.size ?: 0) > 0) "rutin ✓" else if (sessionDay) "seans günü" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (lv(2)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTile(GelisioIcons.bolt, "Boşta kaldım", "Su + 10 dk kalk", Modifier.weight(1f)) { Nav.push(Screen.Idle) }
-            SectionTile(GelisioIcons.shirt, "Kombin #${oi + 1}" + if (outfits[today] != null) " ✓" else "", list.getOrNull(oi)?.top ?: "", Modifier.weight(1f)) { Nav.tab.intValue = 2 }
+            SectionTile(GelisioIcons.shirt, "Kombin #${oi + 1}" + if (outfits[today] != null) " ✓" else "", list.getOrNull(oi)?.top ?: "", Modifier.weight(1f)) { Nav.push(Screen.Style) }
         }
         val langLogsT by Store.langLogs.collectAsState()
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (lv(3)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTile(GelisioIcons.quote, "Diller", "bugün ${com.omeronur.gelisio.data.langMinutes(langLogsT, null, today, today)} dk" + if (sessionDay) " · seansta 3 saat" else "", Modifier.weight(1f)) { Nav.push(Screen.Languages) }
             SectionTile(GelisioIcons.scoreboard, "Haftalık rapor", if (today.dayOfWeek.value == 7) "bugün hazır" else "haftanın gidişatı", Modifier.weight(1f)) { Nav.push(Screen.Report()) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (lv(4)) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             val lastDays = today.dayOfMonth > today.lengthOfMonth() - 3 || today.dayOfMonth <= 3
             SectionTile(GelisioIcons.check, "Hızlı giriş", "44 KPI · tikler ve 1–10 puan", Modifier.weight(1f)) { Nav.push(Screen.Kpi(0)) }
             SectionTile(GelisioIcons.levelUp, if (today.dayOfMonth == 1) "Ayın 1'i" else "Yaşam karnesi", when {

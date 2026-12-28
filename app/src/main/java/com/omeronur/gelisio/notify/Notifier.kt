@@ -1,5 +1,7 @@
 package com.omeronur.gelisio.notify
 
+import androidx.compose.ui.graphics.toArgb
+
 import android.Manifest
 import android.app.AlarmManager
 import android.app.NotificationChannel
@@ -395,7 +397,7 @@ object Notifier {
         val text = if (next == null) "Yarın aynı kişi ol." else "Sıradaki: ${listOf(next.time, next.name).filter { it.isNotBlank() }.joinToString(" · ")}"
         val n = NotificationCompat.Builder(ctx, CH_STICKY)
             .setSmallIcon(R.drawable.ic_stat_gelisio)
-            .setColor(0xFFE5425E.toInt())
+            .setColor(com.omeronur.gelisio.ui.theme.Hue.accent(com.omeronur.gelisio.ui.theme.Hue.saved(ctx)).toArgb())
             .setContentTitle(title)
             .setContentText(text)
             .setOngoing(true)
@@ -429,7 +431,7 @@ object Notifier {
     private fun base(ctx: Context, ch: String, title: String, text: String) =
         NotificationCompat.Builder(ctx, ch)
             .setSmallIcon(R.drawable.ic_stat_gelisio)
-            .setColor(0xFFE5425E.toInt())
+            .setColor(com.omeronur.gelisio.ui.theme.Hue.accent(com.omeronur.gelisio.ui.theme.Hue.saved(ctx)).toArgb())
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
@@ -654,7 +656,7 @@ class AlarmReceiver : BroadcastReceiver() {
             }
         }
         Handler(Looper.getMainLooper()).postDelayed(end, 9000)
-        Notifier.handleAlarm(context.applicationContext, intent, end)
+        try { Notifier.handleAlarm(context.applicationContext, intent, end) } catch (e: Throwable) { com.omeronur.gelisio.CrashLog.note(context, "alarm", e); end() }
     }
 }
 
@@ -669,7 +671,7 @@ class ActionReceiver : BroadcastReceiver() {
             }
         }
         Handler(Looper.getMainLooper()).postDelayed(end, 9000)
-        Notifier.handleAction(context.applicationContext, intent, end)
+        try { Notifier.handleAction(context.applicationContext, intent, end) } catch (e: Throwable) { com.omeronur.gelisio.CrashLog.note(context, "bildirim düğmesi", e); end() }
     }
 }
 
@@ -685,8 +687,10 @@ class BootReceiver : BroadcastReceiver() {
                 }
             }
             Handler(Looper.getMainLooper()).postDelayed(end, 9000)
-            Notifier.reschedule(context.applicationContext)
-            Notifier.refreshSurfaces(context.applicationContext, end)
+            try {
+                Notifier.reschedule(context.applicationContext)
+                Notifier.refreshSurfaces(context.applicationContext, end)
+            } catch (e: Throwable) { com.omeronur.gelisio.CrashLog.note(context, "açılış", e); end() }
         }
     }
 }

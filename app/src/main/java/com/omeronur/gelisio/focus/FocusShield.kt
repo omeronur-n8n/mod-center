@@ -30,7 +30,9 @@ class FocusShield : Service() {
     private var lastWarnPkg: String? = null
 
     private val tick = object : Runnable {
-        override fun run() {
+        override fun run() = try { runTick() } catch (e: Throwable) { com.omeronur.gelisio.CrashLog.note(this@FocusShield, "odak kalkanı tik", e); handler.postDelayed(this, 4_000); Unit }
+
+        private fun runTick() {
             val now = System.currentTimeMillis()
             if (now >= end) { stopSelf(); return }
             ScreenTime.recentDistraction(this@FocusShield, 6_000)?.let { pkg ->
@@ -50,10 +52,16 @@ class FocusShield : Service() {
         end = intent?.getLongExtra("end", 0L) ?: 0L
         title = intent?.getStringExtra("title").orEmpty().ifBlank { "Derin seans" }
         if (end <= System.currentTimeMillis()) { stopSelf(); return START_NOT_STICKY }
-        channels(this)
-        val n = ongoing()
-        if (Build.VERSION.SDK_INT >= 34) startForeground(ONGOING_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
-        else startForeground(ONGOING_ID, n)
+        try {
+            channels(this)
+            val n = ongoing()
+            if (Build.VERSION.SDK_INT >= 34) startForeground(ONGOING_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            else startForeground(ONGOING_ID, n)
+        } catch (e: Throwable) {
+            // Sistem arka planda yeniden başlatırsa ön plan izni verilmeyebilir: çökmek yerine dur.
+            com.omeronur.gelisio.CrashLog.note(this, "odak kalkanı", e)
+            stopSelf(); return START_NOT_STICKY
+        }
         dnd(this, true)
         handler.removeCallbacks(tick)
         handler.post(tick)

@@ -245,6 +245,13 @@ fun dayValue(key: String, d: LocalDate, i: LifeInputs): Double? {
     val m = i.life[d].orEmpty()
     m[key]?.let { return it }
     return when (key) {
+        // 44 KPI hızlı girişinde sorulanlar burada tekrar sorulmaz: oradan okunur.
+        "energy" -> m["k_h_enerji"]?.let { (it / 2).coerceIn(1.0, 5.0) }
+        "emotional" -> m["k_h_duygusal"]?.let { (it / 2).coerceIn(1.0, 5.0) }
+        "mental" -> m["k_h_mental"]?.let { (it / 2).coerceIn(1.0, 5.0) }
+        "worship" -> m["k_r_dini"]
+        "unwind" -> m["k_s_kafa"]
+        "morning" -> m["k_g_sabah"]
         "sleep_h" -> m["auto_sleep"]
         "steps" -> i.bodyDays[d]?.steps?.takeIf { it > 0 }?.toDouble()
         "deep" -> i.sessions.filter { it.kind == "deep" && it.date == d }.sumOf { it.minutes }.takeIf { it > 0 }?.toDouble()

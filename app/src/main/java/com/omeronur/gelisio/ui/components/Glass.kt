@@ -83,24 +83,24 @@ import dev.chrisbanes.haze.hazeChild
 val LocalHaze = staticCompositionLocalOf<HazeState?> { null }
 
 // Dark Glass Cherry: vişne tonlu buzlu cam
-private val glassStyle = HazeStyle(
+private val glassStyle: HazeStyle get() = HazeStyle(
     backgroundColor = G.bgBottom,
-    tint = HazeTint(Color(0x1AE5425E)),
+    tint = HazeTint(G.mint.copy(alpha = 0.10f)),
     blurRadius = 28.dp,
     noiseFactor = 0.07f,
-    fallbackTint = HazeTint(Color(0x26E5425E)),
+    fallbackTint = HazeTint(G.mint.copy(alpha = 0.15f)),
 )
 
-private val glassStrongStyle = HazeStyle(
+private val glassStrongStyle: HazeStyle get() = HazeStyle(
     backgroundColor = G.bgBottom,
-    tint = HazeTint(Color(0x2BEF5470)),
+    tint = HazeTint(G.mint.copy(alpha = 0.17f)),
     blurRadius = 34.dp,
     noiseFactor = 0.07f,
-    fallbackTint = HazeTint(Color(0x38EF5470)),
+    fallbackTint = HazeTint(G.mint.copy(alpha = 0.22f)),
 )
 
 /** Cam kenarı: üstte parlak, altta sönük — Apple tarzı ışık vurgusu. */
-private val rimBrush = Brush.verticalGradient(listOf(Color(0x66FFC2CF), Color(0x26E5425E), Color(0x0FFFFFFF)))
+private val rimBrush: Brush get() = Brush.verticalGradient(listOf(G.lavender.copy(alpha = 0.4f), G.mint.copy(alpha = 0.15f), Color(0x0FFFFFFF)))
 
 /** Liquid Glass yüzeyi: arka planı 24 dp bulanıklaştırır, %6 beyaz tint, 1 px ışıklı kenar. */
 fun Modifier.glass(shape: Shape, strong: Boolean = false): Modifier = composed {

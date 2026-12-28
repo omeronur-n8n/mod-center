@@ -78,9 +78,9 @@ private val P2 = ActionParameters.Key<String>("p2")
 private val P3 = ActionParameters.Key<String>("p3")
 
 // Premium vişne paleti
-private val BG = Color(0xF2140609)
-private val CHERRY = Color(0xFFE5425E)
-private val BLUSH = Color(0xFFF4A7B9)
+private val BG get() = com.omeronur.gelisio.ui.theme.Hue.bgBottom().copy(alpha = 0.95f)
+private val CHERRY get() = com.omeronur.gelisio.ui.theme.Hue.accent()
+private val BLUSH get() = com.omeronur.gelisio.ui.theme.Hue.soft()
 private val TXT = Color(0xFFF8EEF1)
 private val TXT2 = Color(0x99F8EEF1)
 private val TXT3 = Color(0x59F8EEF1)
