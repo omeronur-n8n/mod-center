@@ -2,6 +2,8 @@
 
 package com.omeronur.gelisio.ui.screens
 
+import androidx.lifecycle.repeatOnLifecycle
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -451,10 +453,13 @@ fun JustStartScreen(habitId: String?) {
     val quote = remember(custom) { Quotes.pick(ctx, PrincipleContext.NO_MOTIVATION, custom) }
     var startedAt by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(0L) }
     var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     androidx.compose.runtime.LaunchedEffect(startedAt) {
-        while (startedAt > 0) {
-            now = System.currentTimeMillis()
-            kotlinx.coroutines.delay(250)
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (startedAt > 0) {
+                now = System.currentTimeMillis()
+                kotlinx.coroutines.delay(500)
+            }
         }
     }
     val total = 5 * 60_000L

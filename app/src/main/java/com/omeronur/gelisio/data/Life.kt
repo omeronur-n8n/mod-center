@@ -82,6 +82,9 @@ val LIFE_CATS: List<LifeCat> = listOf(
         MetricDef("worship", "Dini ibadet", "", MKind.BOOL, MEval.RATE, 90.0, hint = "Kendi günlük ibadet hedefimi tamamladım"),
         MetricDef("spirit_read", "Manevi okuma / zikir", "dk", MKind.NUM, MEval.AVG, 15.0, step = 5.0, max = 300.0),
         MetricDef("passion", "Tutku alanları", "dk", MKind.NUM, MEval.AVG, 30.0, step = 10.0, max = 600.0),
+    ), listOf(
+        "work" to "İş hayatı bilgi ve yetenek hedefleri", "social" to "Sosyal hayat bilgi ve yetenek hedefleri",
+        "passion" to "Tutku bilgi ve yetenek hedefleri", "religion" to "Dini yaşam bilgi ve yetenek hedefleri",
     )),
     LifeCat("hobby", "Kafa dağıtma ve hobi", "🎨", "Dinlenmek de plana dahil.", listOf(
         MetricDef("unwind", "Kafa dağıtma aktivitesi", "", MKind.BOOL, MEval.RATE, 70.0, hint = "Ekransız: yürüyüş, sohbet, müzik, doğa"),
@@ -236,6 +239,7 @@ class LifeInputs(
     val kpiTargets: Map<String, Double> = emptyMap(),
     val split: Map<String, Double> = emptyMap(),
     val focus: Map<String, List<String>> = emptyMap(),
+    val valueAdd: Map<String, Any?> = emptyMap(),
 )
 
 fun target(def: MetricDef, t: Map<String, Double>) = t[def.key] ?: def.target
@@ -249,7 +253,6 @@ fun dayValue(key: String, d: LocalDate, i: LifeInputs): Double? {
         "energy" -> m["k_h_enerji"]?.let { (it / 2).coerceIn(1.0, 5.0) }
         "emotional" -> m["k_h_duygusal"]?.let { (it / 2).coerceIn(1.0, 5.0) }
         "mental" -> m["k_h_mental"]?.let { (it / 2).coerceIn(1.0, 5.0) }
-        "worship" -> m["k_r_dini"]
         "unwind" -> m["k_s_kafa"]
         "morning" -> m["k_g_sabah"]
         "sleep_h" -> m["auto_sleep"]
@@ -384,8 +387,9 @@ fun monthReport(ym: YearMonth, today: LocalDate, i: LifeInputs): MonthReport {
                     }
                     MRow(def.key, def.label, targetText(def, target(def, i.targets)), txt, ds.first, ds.second, ptxt.takeIf { pv != null }, better)
                 }
-                val scored = rows.mapNotNull { it.score }
-                CatReport(cat, rows, if (scored.isEmpty()) null else (scored.average() * 100).toInt())
+                val all = rows + if (cat.goalGroups.isNotEmpty()) goalReport(cat, ym, i).rows else emptyList()
+                val scored = all.mapNotNull { it.score }
+                CatReport(cat, all, if (scored.isEmpty()) null else (scored.average() * 100).toInt())
             }
         }
     }

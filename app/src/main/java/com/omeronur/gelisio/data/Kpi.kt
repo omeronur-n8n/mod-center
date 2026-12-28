@@ -24,6 +24,8 @@ enum class KType {
     GOALS,
     /** Kilo planındaki ilerleme. */
     WEIGHT,
+    /** Aylık tutar (₺), hedef = belirlenen aylık tutar. */
+    MONTHAMT,
 }
 
 data class KpiDef(
@@ -84,14 +86,14 @@ val KPIS: List<KpiDef> = listOf(
     KpiDef("m_give", 3, "Değer Katma", KType.MONEY, 5.0, "Bağış, sadaka, destek", source = "give_amt"),
     KpiDef("m_learning", 3, "Öğrenme", KType.MONEY, 10.0, "Kitap, kurs, eğitim", source = "growth_spend"),
     // 4 · Ruhsal / Maneviyat
-    KpiDef("r_is", 4, "İş", KType.SCORE, 8.0, "İşimde anlam ve ilerleme hissi (1–10)"),
-    KpiDef("r_sosyal", 4, "Sosyal", KType.SCORE, 7.0, "İlişkilerimin kalitesi (1–10)"),
-    KpiDef("r_tutku", 4, "Tutku", KType.TICK, 60.0, "Tutku alanıma zaman ayırdım"),
-    KpiDef("r_dini", 4, "Dini Yaşam Bilgisi", KType.TICK, 80.0, "Dini bilgi okuma / ders / ibadet hedefim"),
+    KpiDef("r_is", 4, "İş", KType.GOALS, 100.0, "İş hayatına ait yeni bir bilgi ve yetenek hedefi", source = "spirit:work"),
+    KpiDef("r_sosyal", 4, "Sosyal", KType.GOALS, 100.0, "Sosyal hayata ait yeni bir bilgi ve yetenek hedefi", source = "spirit:social"),
+    KpiDef("r_tutku", 4, "Tutku", KType.GOALS, 100.0, "Tutkularına ait yeni bir bilgi ve yetenek hedefi", source = "spirit:passion"),
+    KpiDef("r_dini", 4, "Dini Yaşam", KType.GOALS, 100.0, "Dini yaşama ait yeni bir bilgi ve yetenek hedefi", source = "spirit:religion"),
     // 5 · Değer Katma
-    KpiDef("d_alan", 5, "Alan", KType.TICK, 50.0, "Bilgimi paylaştım, birine yol gösterdim, içerik ürettim"),
-    KpiDef("d_para", 5, "Para", KType.COUNT, 1.0, "Bu ay maddi destek / bağış sayısı", unit = "kez"),
-    KpiDef("d_zaman", 5, "Zaman", KType.COUNT, 4.0, "Gönüllü / destek için ayrılan saat", unit = "saat"),
+    KpiDef("d_alan", 5, "Alan", KType.TICK, 50.0, "Belirlediğin alanda değer kattım"),
+    KpiDef("d_para", 5, "Para", KType.MONTHAMT, 0.0, "Belirlediğin aylık değer katma tutarı", source = "give_amt", unit = "₺"),
+    KpiDef("d_zaman", 5, "Zaman", KType.COUNT, 4.0, "Belirlediğin aylık değer katma saati", unit = "saat"),
     // 6 · Şarj Olma
     KpiDef("s_seyahat", 6, "Seyahat", KType.COUNT, 1.0, "Şehir dışı / yeni yer gezisi", unit = "kez"),
     KpiDef("s_spor", 6, "Spor", KType.TICK, 50.0, "Antrenman, yüzme, halı saha"),
@@ -106,7 +108,7 @@ val KPIS: List<KpiDef> = listOf(
     // 8 · Varlık
     KpiDef("v_yatirim", 8, "Yatırım", KType.GOALS, 100.0, source = "assets:invest"),
     KpiDef("v_birikim", 8, "Birikim", KType.GOALS, 100.0, source = "assets:save"),
-    KpiDef("v_pasif", 8, "Pasif Gelir", KType.GOALS, 100.0, source = "assets:passive"),
+    KpiDef("v_assets", 8, "Assets", KType.GOALS, 100.0, "Varlık ve pasif gelir hedefleri", source = "assets:asset|passive"),
     // 9 · Sağlık Geniş
     KpiDef("h_enerji", 9, "Enerji", KType.SCORE, 7.0, "Gün boyu enerjim (1–10)"),
     KpiDef("h_bagisiklik", 9, "Bağışıklık", KType.SCORE, 8.0, "Kendimi ne kadar sağlam hissettim (1–10)"),
@@ -153,7 +155,17 @@ object Kpi {
     fun key(id: String) = "k_$id"
 }
 
-fun kpiTarget(k: KpiDef, i: LifeInputs) = i.kpiTargets[k.id] ?: if (k.type == KType.MONEY) (i.split[k.id.removePrefix("m_")] ?: k.target) else k.target
+fun kpiTarget(k: KpiDef, i: LifeInputs) = when {
+    k.id == "d_para" -> (i.valueAdd["amount"] as? Number)?.toDouble() ?: i.kpiTargets[k.id] ?: k.target
+    k.id == "d_zaman" -> (i.valueAdd["hours"] as? Number)?.toDouble() ?: i.kpiTargets[k.id] ?: k.target
+    else -> i.kpiTargets[k.id] ?: if (k.type == KType.MONEY) (i.split[k.id.removePrefix("m_")] ?: k.target) else k.target
+}
+
+/** Değer katma: belirlenen alan, aylık tutar ve saat (settings "valueAdd"). */
+object ValueAdd {
+    fun get(s: Map<String, Any?>): Map<String, Any?> = (s["valueAdd"] as? Map<*, *>).orEmpty().mapKeys { it.key.toString() }
+    fun set(m: Map<String, Any?>) = Store.setSetting("valueAdd", m)
+}
 
 /** Bir günün KPI değeri: elle tik/puan > mevcut ölçümlerden otomatik. TICK: 1/0, SCORE: 1–10. */
 fun kpiDay(k: KpiDef, d: LocalDate, i: LifeInputs): Double? {
@@ -166,8 +178,6 @@ fun kpiDay(k: KpiDef, d: LocalDate, i: LifeInputs): Double? {
         "dusunme" -> listOfNotNull(v("unload"), v("deep")?.let { if (it >= 60) 1.0 else 0.0 }).maxOrNull()
         "uyku" -> v("sleep_h")?.let { yes(it >= 7.0) }
         "plan15" -> d.plusDays(1).let { tomorrow -> i.days[tomorrow]?.priority?.takeIf { it.isNotBlank() }?.let { 1.0 } }
-        "r_tutku" -> v("passion")?.let { yes(it > 0) }
-        "r_dini" -> v("worship")
         "s_spor" -> v("active_min")?.let { yes(it >= 30) }
         "s_kafa" -> v("unwind")
         "s_hobi" -> v("hobby_min")?.let { yes(it > 0) }
@@ -234,9 +244,15 @@ fun kpiResult(k: KpiDef, ym: YearMonth, today: LocalDate, i: LifeInputs): KpiRes
             val v = mm[Kpi.key(k.id)]
             KpiResult(k, v?.let { "${n0(it)} ${k.unit}" } ?: "—", "${n0(t)} ${k.unit}/ay", if (v == null || t <= 0) null else (v / t * 100).toInt().coerceIn(0, 100), if (v == null) 0 else 1)
         }
+        KType.MONTHAMT -> {
+            val v = mm[k.source]
+            KpiResult(k, v?.let { "${"%,d".format(it.toLong()).replace(',', '.')} ₺" } ?: "—", if (t > 0) "${"%,d".format(t.toLong()).replace(',', '.')} ₺/ay" else "tutar belirle",
+                if (v == null || t <= 0) null else (v / t * 100).toInt().coerceIn(0, 100), if (v == null) 0 else 1)
+        }
         KType.GOALS -> {
-            val (cat, group) = k.source.split(':')
-            val gs = i.goals.filter { it.cat == cat && it.group == group && !it.archived }
+            val (cat, groupStr) = k.source.split(':')
+            val groups = groupStr.split('|').toSet()
+            val gs = i.goals.filter { it.cat == cat && it.group in groups && !it.archived }
             val ps = gs.mapNotNull { g -> g.valueAt(ym.toString())?.let { v -> if (g.target > 0) (v / g.target * 100).coerceIn(0.0, 100.0) else null } }
             when {
                 gs.isEmpty() -> KpiResult(k, "hedef yok", "hedeflerin %${t.toInt()}'i", null, 0)

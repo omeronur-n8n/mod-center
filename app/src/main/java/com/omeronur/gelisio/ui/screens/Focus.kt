@@ -2,6 +2,8 @@
 
 package com.omeronur.gelisio.ui.screens
 
+import androidx.lifecycle.repeatOnLifecycle
+
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -318,10 +320,13 @@ fun DeepSessionScreen(projectId: String?) {
             view.keepScreenOn = true
             onDispose { view.keepScreenOn = false }
         }
+        val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
         LaunchedEffect(r.start) {
-            while (true) {
-                now = System.currentTimeMillis()
-                delay(500)
+            owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                while (true) {
+                    now = System.currentTimeMillis()
+                    delay(1000)
+                }
             }
         }
     }

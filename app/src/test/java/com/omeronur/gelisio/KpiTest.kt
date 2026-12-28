@@ -27,7 +27,7 @@ class KpiTest {
         val r = kpiReport(ym, today, i).flatMap { it.items }.associateBy { it.def.id }
         assertEquals(88, r["manifesto"]!!.pct) // 24/30=%80, hedef %90 → 88.9
         assertEquals(62, r["uyku"]!!.pct)      // 15/30=%50 / %80
-        assertEquals(87, r["r_is"]!!.pct)      // ort 7 / 8
+        assertNull(r["r_is"]!!.pct)            // hedef yok
         assertEquals(100, r["m_saving"]!!.pct) // %12 ≥ %10
         assertEquals(75, r["m_lifestyle"]!!.pct) // %20 > tavan %15 → 15/20
         assertEquals(100, r["s_seyahat"]!!.pct)

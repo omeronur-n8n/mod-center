@@ -1,5 +1,7 @@
 package com.omeronur.gelisio.ui
 
+import androidx.lifecycle.repeatOnLifecycle
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -92,10 +94,14 @@ import kotlinx.coroutines.delay
 @Composable
 fun GelisioApp() {
     val appCtx = LocalContext.current
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(4_000)
-            com.omeronur.gelisio.ui.theme.Hue.step(appCtx.applicationContext)
+    // Pil: renk yalnızca uygulama ekrandayken döner (arka planda, ekran kapalıyken durur).
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    LaunchedEffect(owner) {
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (true) {
+                kotlinx.coroutines.delay(10_000)
+                com.omeronur.gelisio.ui.theme.Hue.step(appCtx.applicationContext, 10f)
+            }
         }
     }
     GelisioTheme {

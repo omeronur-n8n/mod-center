@@ -2,6 +2,8 @@
 
 package com.omeronur.gelisio.ui.screens
 
+import androidx.lifecycle.repeatOnLifecycle
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -451,10 +453,13 @@ fun IdleScreen() {
     var startedAt by rememberSaveable { mutableLongStateOf(0L) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var answer by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     LaunchedEffect(startedAt) {
-        while (startedAt > 0) {
-            now = System.currentTimeMillis()
-            delay(500)
+        owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            while (startedAt > 0) {
+                now = System.currentTimeMillis()
+                delay(1000)
+            }
         }
     }
     fun finish(choice: String, kcal: Int = 0) {

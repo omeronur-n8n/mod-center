@@ -48,7 +48,6 @@ class CeoTest {
         val d = LocalDate.of(2026, 12, 20)
         val i = inputs(mapOf(d to mapOf("k_h_enerji" to 8.0, "k_r_dini" to 1.0)))
         assertEquals(4.0, dayValue("energy", d, i)!!, 0.0)
-        assertEquals(1.0, dayValue("worship", d, i)!!, 0.0)
         assertEquals(8.0, kpiDay(kpi("h_enerji"), d, i)!!, 0.0)
     }
 

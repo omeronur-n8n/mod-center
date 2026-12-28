@@ -143,7 +143,7 @@ private fun QuickRow(k: KpiDef, date: LocalDate, i: LifeInputs) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(k.label, style = MaterialTheme.typography.bodyLarge)
-                Text(k.hint + (auto?.let { " · otomatik: " + if (k.type == KType.SCORE) "${fmtNum(it)}/10" else if (it > 0) "✓" else "✗" } ?: ""),
+                Text(k.hint + (if (k.id == "d_alan") (i.valueAdd["area"] as? String)?.takeIf { it.isNotBlank() }?.let { ": $it" } ?: " (alanı 3. sekmede belirle)" else "") + (auto?.let { " · otomatik: " + if (k.type == KType.SCORE) "${fmtNum(it)}/10" else if (it > 0) "✓" else "✗" } ?: ""),
                     style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (k.type != KType.SCORE) {
@@ -250,6 +250,11 @@ private fun KpiEditDialog(k: KpiDef, ym: String, i: LifeInputs, onDismiss: () ->
                         Text("Aylık gelir (₺)", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
                         NumField(mm["income"], "₺") { Store.setLifeMonth(ym, "income", it) }
                     }
+                    KType.MONTHAMT -> {
+                        Text("Bu ay gerçekleşen tutar (₺)", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
+                        NumField(mm[k.source], "₺") { Store.setLifeMonth(ym, k.source, it) }
+                        Text("Para Yönetimi'ndeki Değer Katma kalemiyle aynı tutardır.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+                    }
                     KType.COUNT -> {
                         Text("Bu ay gerçekleşen (${k.unit})", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
                         NumField(mm[Kpi.key(k.id)], k.unit) { Store.setLifeMonth(ym, Kpi.key(k.id), it) }
@@ -267,10 +272,18 @@ private fun KpiEditDialog(k: KpiDef, ym: String, i: LifeInputs, onDismiss: () ->
                             KType.SCORE -> "Hedef: ortalama puan (1–10)"
                             KType.MONEY -> "Hedef: gelirin yüzdesi" + if (k.ceiling) " (tavan)" else ""
                             KType.COUNT -> "Hedef: aylık ${k.unit}"
+                            KType.MONTHAMT -> "Hedef: aylık tutar (₺)"
                             else -> "Hedef: ilerleme yüzdesi"
                         }, style = MaterialTheme.typography.labelMedium, color = G.textSecondary,
                     )
-                    NumField(kpiTarget(k, i), "") { v -> if (k.type == KType.MONEY) Kpi.setSplit(i.split + (k.id.removePrefix("m_") to (v ?: k.target))) else Kpi.setTarget(k.id, v) }
+                    NumField(kpiTarget(k, i), "") { v ->
+                        when {
+                            k.type == KType.MONEY -> Kpi.setSplit(i.split + (k.id.removePrefix("m_") to (v ?: k.target)))
+                            k.id == "d_para" -> com.omeronur.gelisio.data.ValueAdd.set(i.valueAdd + ("amount" to v))
+                            k.id == "d_zaman" -> com.omeronur.gelisio.data.ValueAdd.set(i.valueAdd + ("hours" to v))
+                            else -> Kpi.setTarget(k.id, v)
+                        }
+                    }
                 }
             }
         },
@@ -370,6 +383,24 @@ private fun MonthPlanning(i: LifeInputs) {
             }, Modifier.weight(1f), enabled = income != null && income > 0 && total == 100.0)
         }
         Text("Bütçe yap: hayati gider ve yaşam tarzı tavanları, öğrenme bütçesi ve birikim oranı hedefi Yaşam karnesine de yazılır.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+    }
+
+    SectionTitle("Değer katma · belirle")
+    GlassCard(padding = 14.dp) {
+        val va = i.valueAdd
+        var area by remember(va["area"]) { mutableStateOf(va["area"] as? String ?: "") }
+        Text("Alan: değer katacağın konu ya da topluluk", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
+        com.omeronur.gelisio.ui.components.GlassField(area, { area = it; com.omeronur.gelisio.data.ValueAdd.set(va + ("area" to it)) },
+            placeholder = "Örn. genç girişimcilere pazarlama mentorluğu", maxLength = 120)
+        Spacer(Modifier.height(8.dp))
+        Text("Para: her ay ayıracağın tutar (₺)", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
+        NumField((va["amount"] as? Number)?.toDouble(), "₺") { com.omeronur.gelisio.data.ValueAdd.set(va + ("amount" to it)) }
+        val inc = i.months[ym.toString()]?.get("income")
+        if (inc != null && inc > 0) Text("Gelir dağılımındaki %${fmtNum(i.split["give"] ?: 5.0)} = ${fmtNum(Math.round(inc * (i.split["give"] ?: 5.0) / 100).toDouble())} ₺",
+            style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+        Spacer(Modifier.height(8.dp))
+        Text("Zaman: her ay ayıracağın saat", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
+        NumField((va["hours"] as? Number)?.toDouble(), "saat") { com.omeronur.gelisio.data.ValueAdd.set(va + ("hours" to it)) }
     }
 
     SectionTitle("Ayın 3 odak KPI'ı")

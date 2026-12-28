@@ -261,4 +261,4 @@ object Ceo {
 }
 
 /** Yaşam karnesi ile 44 KPI'ın aynı şeyi iki kez sormaması için ortak değerler. */
-val SHARED_BY_KPI = mapOf("energy" to "h_enerji", "emotional" to "h_duygusal", "mental" to "h_mental", "worship" to "r_dini", "unwind" to "s_kafa", "morning" to "g_sabah")
+val SHARED_BY_KPI = mapOf("energy" to "h_enerji", "emotional" to "h_duygusal", "mental" to "h_mental", "unwind" to "s_kafa", "morning" to "g_sabah")

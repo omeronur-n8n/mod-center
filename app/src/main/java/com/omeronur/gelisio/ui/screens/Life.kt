@@ -132,6 +132,7 @@ fun rememberLifeInputs(): LifeInputs {
         com.omeronur.gelisio.steps.Steps.goal(ctx),
         Store.weeks.collectAsState().value, Store.weights.collectAsState().value, profile.startKg, profile.targetKg,
         com.omeronur.gelisio.data.Kpi.targets(settings), com.omeronur.gelisio.data.Kpi.split(settings), com.omeronur.gelisio.data.Kpi.focus(settings),
+        com.omeronur.gelisio.data.ValueAdd.get(settings),
     )
 }
 
@@ -243,7 +244,7 @@ fun LifeDailyScreen(cat: String?) {
                 }
             }
         }
-        Text("Otomatik ölçümler (adım, uyku, derin odak, ekran süresi, akşam kapanışı) kendiliğinden dolar; elle girersen seninki geçerli olur. Enerji, duygusal ve mental sağlık, ibadet, kafa dağıtma ve sabah planı yalnızca 44 KPI hızlı girişinde sorulur.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
+        Text("Otomatik ölçümler (adım, uyku, derin odak, ekran süresi, akşam kapanışı) kendiliğinden dolar; elle girersen seninki geçerli olur. Enerji, duygusal ve mental sağlık, kafa dağıtma ve sabah planı yalnızca 44 KPI hızlı girişinde sorulur.", style = MaterialTheme.typography.labelSmall, color = G.textTertiary)
         GlassButton("44 KPI hızlı girişi", { Nav.push(Screen.Kpi(0)) }, Modifier.fillMaxWidth(), color = G.lavender)
     }
 }
@@ -348,11 +349,14 @@ fun LifeMonthlyScreen(ymStr: String?) {
                 Text("Birikim oranı: %${(sav / inc * 100).toInt()} · hedef %${target(money.metrics.first { it.key == "save_rate" }, targets).toInt()}", style = MaterialTheme.typography.titleMedium, color = G.lavender)
             }
         }
-        listOf("career", "assets").forEach { ck ->
+        listOf("spirit", "career", "assets").forEach { ck ->
             val c = lifeCat(ck)
             SectionTitle("${c.emoji} ${c.title}", action = "Hedef ekle", onAction = { editGoal = LifeGoal(cat = ck, group = c.goalGroups.first().first) })
             val gs = goals.filter { it.cat == ck && !it.archived }
-            if (gs.isEmpty()) Text("Henüz hedef yok. Örn: \"Aylık ciro\" 100.000 ₺, \"Yeni müşteri\" 3 adet, \"Acil durum fonu\" 6 aylık gider.", style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
+            if (gs.isEmpty()) Text(when (ck) {
+                "spirit" -> "Henüz hedef yok. Örn: İş: \"Satış görüşmesi tekniği\" %100 · Sosyal: \"Topluluk önünde konuşma\" · Tutku: \"Hat sanatı temel kurs\" · Dini: \"Bir tefsir dersini bitir\". Birim % olursa her ay ilerlemeni yüzde girersin."
+                else -> "Henüz hedef yok. Örn: \"Aylık ciro\" 100.000 ₺, \"Yeni müşteri\" 3 adet, \"Acil durum fonu\" 6 aylık gider."
+            }, style = MaterialTheme.typography.bodySmall, color = G.textTertiary)
             c.goalGroups.forEach { (gk, gl) ->
                 val list = gs.filter { it.group == gk }
                 if (list.isEmpty()) return@forEach
@@ -384,7 +388,7 @@ fun LifeMonthlyScreen(ymStr: String?) {
 @Composable
 private fun GoalDialog(g: LifeGoal, onDismiss: () -> Unit) {
     var title by remember { mutableStateOf(g.title) }
-    var unit by remember { mutableStateOf(g.unit.ifBlank { "₺" }) }
+    var unit by remember { mutableStateOf(g.unit.ifBlank { if (g.cat == "spirit") "%" else "₺" }) }
     var target by remember { mutableStateOf(if (g.target > 0) fmtNum(g.target).replace(".", "") else "") }
     var group by remember { mutableStateOf(g.group) }
     var deadline by remember { mutableStateOf(g.deadline) }
