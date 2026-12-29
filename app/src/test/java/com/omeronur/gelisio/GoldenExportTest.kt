@@ -205,6 +205,7 @@ class GoldenExportTest {
         out["funnelTotals"] = Charts.funnelTotals(chartBuckets(ChartRange.W13, today).flatMap { it.dates }, i).map { it.second }
         out["summarize"] = listOf(listOf(1.0, 2.0, null, 4.0), listOf(null, null), listOf(3.0), listOf(5.0, null, 1.0, 2.0, 8.0)).map { s -> summarize(s).let { listOf(it.avg, it.last, it.trend) } }
 
+        File("build/golden.xlsx").outputStream().use { ExcelExport.write(it, i, today) }
         File("build/golden.json").also { it.parentFile.mkdirs() }.writeText(j(mapOf("today" to today, "inputs" to inputs, "out" to out)))
     }
 }
