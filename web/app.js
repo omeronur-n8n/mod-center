@@ -466,52 +466,66 @@ const statusButtons = (h, date) => {
 
 function viewToday() {
   const t = todayKey();
-  const hs = activeHabits().filter((h) => scheduled(h, t));
-  const doneN = hs.filter((h) => isDone(st(h.id, t))).length;
+  const hsAll = activeHabits().filter((h) => scheduled(h, t));
+  const lvl = CEO.Ceo.level(S.settings || {});
+  const lv = (n) => lvl === 0 || lvl >= n;
+  const hs = lv(3) || U.allHabits ? hsAll : hsAll.slice(0, 3);
+  const doneN = hsAll.filter((h) => isDone(st(h.id, t))).length;
   const missed = activeHabits().filter((h) => missedYesterday(h, t) && st(h.id, t) == null);
-  const nudges = activeHabits().map((h) => [h, goldilocks(h, t)]).filter((x) => x[1]);
+  const nudges = lv(4) ? activeHabits().map((h) => [h, goldilocks(h, t)]).filter((x) => x[1]) : [];
   const blocks = S.profile.deepBlocks.filter((b) => b.day === dow(t));
   const projName = (id) => S.projects.find((p) => p.id === id)?.title || "";
   const sc = scoreOf(t);
   const dueStds = S.standards.filter((s) => T.isDue(s, S.sidx, t))
     .sort((a, b) => (T.kept(S.sidx, a.id, t) !== undefined) - (T.kept(S.sidx, b.id, t) !== undefined) || (a.time || "99").localeCompare(b.time || "99"));
-  const season = T.seasonOf(t), olist = StyleGuide[season];
-  const oi = S.outfits[t]?.idx ?? T.suggestOutfit(season, olist.length, S.outfits, t);
+  const i = lifeInputs();
+  const V = V2.V;
+  const evening = new Date().getHours() >= 17;
+  const pri = S.days[t]?.priority || "";
+  const dueDecisions = (S.decisions || []).filter((d) => !d.outcome && d.reviewAt <= t);
+
+  const closingCard = () => { const c = S.days[t]?.closing || { good: "", bad: "", top: "" };
+    return `<form class="glass card" data-f="closing"><h2>Akşam kapanışı</h2><p class="muted">Günü kapat: bir iyi, bir kötü, yarının tek önceliği.</p>
+      <label class="field">Bugün iyi giden<input name="good" maxlength="140" value="${esc(c.good)}"></label>
+      <label class="field">Bugün kötü giden<input name="bad" maxlength="140" value="${esc(c.bad)}"></label>
+      <label class="field">Yarının tek önceliği<input name="top" maxlength="140" value="${esc(c.top)}"></label>
+      <button class="primary block" type="submit">Günü kapat</button></form>`; };
+  const more = `
+    ${V.bottleneckCard(i)}${V.questionCard(i)}${evening ? "" : closingCard()}
+    ${lv(3) && dueDecisions.length ? `<a class="glass card" href="#/decisions"><h2>Değerlendirme zamanı</h2><p class="muted">${dueDecisions.length} kararın sonucunu yaz: ${esc(dueDecisions.map((d) => d.title).join(", "))}</p></a>` : ""}
+    ${missed.length ? `<section class="section"><h3>Dün kaçırdın</h3>${missed.map((h) => `
+      <div class="glass card nudge"><div><h2>${esc(h.name)}</h2><p class="muted">${h.twoMinVersion ? esc(h.twoMinVersion) : "Bugün en küçük sürümünü yap."}</p></div>
+        <div class="seg-group" style="justify-self:start"><button class="seg" data-a="mark" data-id="${h.id}" data-s="min" data-d="${t}">2 dk sürümü yaptım</button></div></div>`).join("")}</section>` : ""}
+    ${nudges.length ? `<section class="section"><h3>Ayar önerisi</h3>${nudges.map(([h, dir]) => `
+      <div class="glass card nudge good"><div><h2>${esc(h.name)}</h2><p class="muted">${dir === "up"
+        ? "Son 14 günde %95 üstü tutarlılık. Zorluğu bir kademe artırmak için kabul et."
+        : "Son 14 günde %60 altı. Bu hafta 2 dakikalık sürüme in ve kabul et."}</p></div>
+        <div class="hr"><button class="ghost" data-a="accept" data-id="${h.id}" data-dir="${dir}">Kabul et</button></div></div>`).join("")}</section>` : ""}
+    ${blocks.length ? `<div class="glass card"><h3>Derin bloklar</h3><div class="checks">${blocks.map((b) =>
+      `<span class="tag mint">${esc(b.time)} · ${b.minutes} dk${b.projectId ? " · " + esc(projName(b.projectId)) : ""}</span>`).join("")}</div></div>` : ""}
+    <section class="section"><h3>Bölümler</h3>${sectionTiles(t)}
+      <div class="tiles" style="margin-top:12px"><a class="glass tile" href="#/langs"><span class="ico">🗣️</span><strong>Diller</strong><span class="faint">bugün ${T.langMinutes(S.langLogs, null, t, t)} dk${isSession(t) ? " · seansta 3 saat" : ""}</span></a>
+      <a class="glass tile" href="#/report"><span class="ico">📊</span><strong>Haftalık rapor</strong><span class="faint">${dow(t) === 7 ? "bugün hazır" : "haftanın gidişatı"}</span></a></div></section>`;
 
   return `
-  <header class="head"><div class="title-row">${logoSvg(44)}<div><p class="eyebrow">${esc(fmtLong(t))}</p><h1>Bugün</h1></div></div></header>
+  <header class="head"><div class="title-row">${logoSvg(44)}<div><p class="eyebrow">${esc(fmtLong(t))}</p><h1>Bugün</h1></div></div>
+    <a class="chip" href="#/levels">${lvl ? `Seviye ${lvl}` : "Tüm modüller"}</a></header>
   ${S.profile.mission ? `<p class="mission">${esc(S.profile.mission)}</p>` : ""}
-
-  <div class="glass card">
+  ${V.dayModeBanner(i)}
+  <div class="glass card strong" style="margin-top:12px">
     <div class="hr">
       <div><span class="big">${sc.pct == null ? "—" : Math.round(sc.pct * 100) + "%"} <span style="font-size:15px;color:var(--text2)">o kişi</span></span>
-        <span class="muted">${sc.done}/${sc.due} iş · ${doneN}/${hs.length} alışkanlık · ${dueStds.filter((s) => T.kept(S.sidx, s.id, t) === true).length}/${dueStds.length} standart</span>
+        <span class="muted">${sc.done}/${sc.due} iş · ${doneN}/${hsAll.length} alışkanlık · ${dueStds.filter((s) => T.kept(S.sidx, s.id, t) === true).length}/${dueStds.length} standart</span>
         ${S.profile.futureSelf ? `<p class="muted" style="color:var(--lavender)">Bugün de ${esc(S.profile.futureSelf)} ol.</p>` : ""}</div>
       <a class="ghost" href="#/habit/new">+ Alışkanlık</a>
     </div>
     ${bar(sc.pct || 0)}
-    ${blocks.length ? `<div><h3>Derin bloklar</h3><div class="checks">${blocks.map((b) =>
-      `<span class="tag mint">${esc(b.time)} · ${b.minutes} dk${b.projectId ? " · " + esc(projName(b.projectId)) : ""}</span>`).join("")}</div></div>` : ""}
   </div>
-
-  ${missed.length ? `<section class="section"><h3>Dün kaçırdın</h3>${missed.map((h) => `
-    <div class="glass card nudge">
-      <div><h2>${esc(h.name)}</h2><p class="muted">${h.twoMinVersion ? esc(h.twoMinVersion) : "Bugün en küçük sürümünü yap."}</p></div>
-      <div class="seg-group" style="justify-self:start">
-        <button class="seg" data-a="mark" data-id="${h.id}" data-s="min" data-d="${t}">2 dk sürümü yaptım</button>
-      </div>
-    </div>`).join("")}</section>` : ""}
-
-  ${nudges.length ? `<section class="section"><h3>Ayar önerisi</h3>${nudges.map(([h, dir]) => `
-    <div class="glass card nudge good">
-      <div><h2>${esc(h.name)}</h2><p class="muted">${dir === "up"
-        ? "Son 14 günde %95 üstü tutarlılık. Zorluğu bir kademe artırmak için kabul et."
-        : "Son 14 günde %60 altı. Bu hafta 2 dakikalık sürüme in ve kabul et."}</p></div>
-      <div class="hr"><button class="ghost" data-a="accept" data-id="${h.id}" data-dir="${dir}">Kabul et</button></div>
-    </div>`).join("")}</section>` : ""}
+  <form class="glass card" data-f="priority" style="margin-top:12px"><h3 style="margin:0">Bugünün tek önceliği</h3>
+    <div class="hr"><input name="p" maxlength="140" value="${esc(pri)}" placeholder="Bugün tek bir şey yapsan ne olurdu?"><button class="primary" type="submit">Kaydet</button></div></form>
 
   <section class="section">
-    <h3>Alışkanlıklar</h3>
+    <div class="hr"><h3 style="margin:0">Alışkanlıklar</h3><a class="linkish" href="#/scorecard">Skor kartı</a></div>
     ${hs.length ? hs.map((h) => `
       <div class="glass item" style="display:grid;gap:12px">
         <div class="hr">
@@ -522,12 +536,15 @@ function viewToday() {
         ${chain(h, t)}
       </div>`).join("")
       : `<div class="glass empty"><p class="muted">Bugün planlı alışkanlık yok.</p><a class="primary" href="#/habit/new">İlk alışkanlığını ekle</a></div>`}
+    ${hsAll.length > hs.length ? `<button class="linkish" data-a="allHabits">Tümünü göster (${hsAll.length})</button>` : ""}
   </section>
-  ${dueStds.length ? `<section class="section"><div class="hr"><h3 style="margin:0">O kişi bugün</h3><a class="linkish" href="#/transform">Tümü ›</a></div>
+  ${lv(2) && dueStds.length ? `<section class="section"><div class="hr"><h3 style="margin:0">O kişi bugün</h3><a class="linkish" href="#/transform">Tümü ›</a></div>
     ${dueStds.map((s) => stdRow(s, t)).join("")}</section>` : ""}
-  <section class="section"><h3>Bölümler</h3>${sectionTiles(t)}
-    <div class="tiles" style="margin-top:12px"><a class="glass tile" href="#/langs"><span class="ico">🗣️</span><strong>Diller</strong><span class="faint">bugün ${T.langMinutes(S.langLogs, null, t, t)} dk${isSession(t) ? " · seansta 3 saat" : ""}</span></a>
-    <a class="glass tile" href="#/report"><span class="ico">📊</span><strong>Haftalık rapor</strong><span class="faint">${dow(t) === 7 ? "bugün hazır" : "haftanın gidişatı"}</span></a></div></section>`;
+  <section class="section">${V.revenueTodayCard(i)}${evening ? closingCard() : ""}</section>
+
+  <section class="section"><button class="glass card" style="text-align:left;width:100%" data-a="todayMore">
+    <div class="hr"><div><strong>${U.more ? "Daha az göster" : "Daha fazla"}</strong><p class="muted">Darboğaz, günün sorusu, kısayollar, derin blok, ayar önerileri${evening ? "" : ", akşam kapanışı"}</p></div><span class="faint">${U.more ? "▾" : "›"}</span></div></button>
+    ${U.more ? more : ""}</section>`;
 }
 
 function viewHabits() {
@@ -817,7 +834,8 @@ function viewWeek() {
   hs.forEach((h) => days.forEach((d) => { if (d <= t && scheduled(h, d)) { sched++; if (isDone(st(h.id, d))) done++; } }));
   const deep = weekDeepMinutes(t);
   return `
-  <header class="head"><div><p class="eyebrow">${fmtShort(weekStartKey(t))} – ${fmtShort(addDays(weekStartKey(t), 6))}</p><h1>Hafta</h1></div></header>
+  <header class="head"><div><p class="eyebrow">${fmtShort(weekStartKey(t))} – ${fmtShort(addDays(weekStartKey(t), 6))}</p><h1>İş</h1></div>
+    <div class="chips"><a class="chip on" href="#/week">Hafta</a><a class="chip" href="#/focus">Odak</a><a class="chip" href="#/revenue">Gelir</a></div></header>
 
   <div class="stats">
     <div class="stat"><span class="faint">Derin saat</span><span class="big">${(deep / 60).toFixed(1)}</span></div>
@@ -1555,7 +1573,8 @@ function viewBodyTab() {
   <div class="glass card" style="margin-top:12px"><div class="hr"><span class="big">${(bd.steps || 0).toLocaleString("tr")}</span><span class="faint">adım (telefondan)</span></div>${bar((bd.steps || 0) / 6000)}</div>
   <section class="section"><div class="tiles">
     ${tile("#/meals", "🍽️", "Beslenme", `${(bd.eaten || []).length}/4 öğün yendi`)}${tile("#/moves", "🚶", "Hareket", (bd.moves || []).length ? "rutin ✓" : "10 dk rutin")}
-    ${tile("#/body", "⚖️", "Kilo planı", "Tartı, faz, rehber")}${tile("#/idle", "⚡", "Boşta kaldım", "Su + 10 dk kalk")}</div></section>
+    ${tile("#/body", "⚖️", "Kilo planı", "Tartı, faz, rehber")}${tile("#/idle", "⚡", "Boşta kaldım", "Su + 10 dk kalk")}
+    ${tile("#/style", "👔", "Stil", "Günün kombini, bakım")}${tile("#/strength", "💪", "Güç kartı", "Şınav, squat, plank")}</div></section>
   ${due.length ? `<section class="section"><h3>Beden · bugün</h3>${due.map((s) => stdRow(s, t)).join("")}</section>` : ""}`;
 }
 
@@ -1775,6 +1794,8 @@ document.addEventListener("focusout", () => {
 
 /* ---------- Eylemler ---------- */
 const A = {
+  todayMore: () => { U.more = !U.more; render(); },
+  allHabits: () => { U.allHabits = true; render(); },
   login: async () => { if (location.port === "47815") return desktopLogin(); await signInWithPopup(auth, new GoogleAuthProvider()); },
   logout: () => signOut(auth),
   mark: (el) => markHabit(el.dataset.id, el.dataset.s, el.dataset.d),
@@ -1992,6 +2013,8 @@ async function saveHabit(h) {
 
 /* ---------- Formlar ---------- */
 const F = {
+  priority: async (fd) => { await W.setPriority(todayKey(), String(fd.get("p") || "")); if (DEMO) { S.days = { ...S.days, [todayKey()]: { ...(S.days[todayKey()] || {}), priority: String(fd.get("p") || "") } }; } toast("Öncelik kaydedildi"); },
+  closing: async (fd) => { const c = { good: String(fd.get("good") || ""), bad: String(fd.get("bad") || ""), top: String(fd.get("top") || "") }; await W.setClosing(todayKey(), c); toast("Gün kapandı · yarının önceliği yazıldı"); },
   habit: async (fd) => {
     const name = (fd.get("name") || "").trim();
     if (!name) return toast("Alışkanlık adı gerekli");
