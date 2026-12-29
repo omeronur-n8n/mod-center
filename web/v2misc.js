@@ -265,3 +265,39 @@ export function installMisc(V) {
   A.jsDone = async (el) => { ui.jsEnd = 0; await ctx.markHabit(el.dataset.id, "min", todayKey()); toast("Minimum işaretlendi · zincir sürüyor"); location.hash = "#/today"; };
   setInterval(() => { const el = document.getElementById("jsClock"); if (!el || !ui.jsEnd) return; const l = Math.max(0, ui.jsEnd - Date.now()); el.textContent = `${String(trunc(l / 60000)).padStart(2, "0")}:${String(trunc(l / 1000) % 60).padStart(2, "0")}`; }, 500);
 }
+
+/* ---------------- Dil planı · 9 hafta (Android StudyPlan ile aynı) ---------------- */
+import * as SP from "./lib/studyplan.js";
+export function installPlan(V) {
+  const { ctx, A, R, ui } = V;
+  const { S, W, esc, todayKey } = ctx;
+  const { page, card, ring } = V.h;
+  const name = (l) => (l === "ru" ? "Rusça" : "İngilizce");
+  const span = (w) => `${ctx.fmtShort(w.from)} – ${ctx.fmtShort(w.to)}`;
+  const item = (it, dn) => `<button class="plan-item ${dn.has(it.id) ? "done" : ""}" data-a="planTick" data-id="${it.id}"><span class="box">${dn.has(it.id) ? "✓" : ""}</span><span>${esc(it.text)}</span></button>`;
+  A.planTick = (el) => { const dn = SP.doneSet(S.settings); const id = el.dataset.id; dn.has(id) ? dn.delete(id) : dn.add(id); W.setting(SP.KEY, [...dn].sort()); };
+  A.planWeek = (el) => { const n = Number(el.dataset.n); ui.planOpen ||= new Set(); ui.planOpen.has(n) ? ui.planOpen.delete(n) : ui.planOpen.add(n); ctx.render(); };
+  R.plan = () => {
+    const t = todayKey(), dn = SP.doneSet(S.settings), now = SP.weekNo(t);
+    ui.planOpen ||= new Set([Math.min(9, Math.max(1, now || 1))]);
+    const done = SP.ALL.filter((i) => dn.has(i.id)).length, total = SP.ALL.length, od = SP.overdue(S.settings, t);
+    const cnt = (l) => `${SP.ALL.filter((i) => i.lang === l && dn.has(i.id)).length}/${SP.ALL.filter((i) => i.lang === l).length}`;
+    const sub = now == null ? `${ctx.fmtShort(SP.START)}'da başlıyor` : now > 9 ? `Plan bitti · ${done}/${total}` : `${now}. hafta · ${done}/${total} madde`;
+    const body = card(`<div class="title-row">${ring(done / total, 64, `%${Math.round(done * 100 / total)}`)}<div><h2 style="margin:0">Rusça + İngilizce · KTO heyetine hazırlık</h2><p class="muted">Rusça ${cnt("ru")} · İngilizce ${cnt("en")}</p>${od ? `<p class="faint" style="color:var(--warning)">Önceki haftalardan ${od} madde geride</p>` : ""}</div></div>`, "strong")
+      + SP.PHASES.map((p) => `<section class="section"><h3>${p.n}. aşama · ${esc(p.title)}</h3><p class="muted">${esc(p.span)} · ${esc(p.focus)}</p>${p.weeks.map((w) => {
+        const c = w.items.filter((i) => dn.has(i.id)).length, open = ui.planOpen.has(w.n), isNow = now === w.n, late = now && w.n < now && c < w.items.length;
+        return `<div class="glass card ${isNow ? "strong" : ""}" style="margin-top:10px"><button class="hr plan-head" data-a="planWeek" data-n="${w.n}">${ring(c / w.items.length, 44, `${c}/${w.items.length}`)}<div class="grow" style="margin-left:12px"><strong>${w.n}. hafta</strong><p class="faint">${span(w)}</p></div>
+          ${isNow ? '<span class="tag mint">bu hafta</span>' : late ? `<span class="tag" style="color:var(--warning)">geride ${w.items.length - c}</span>` : c === w.items.length ? '<span class="tag mint">bitti</span>' : ""}<span class="faint">${open ? "▾" : "›"}</span></button>
+          ${open ? [["ru", "🇷🇺", p.ruTitle], ["en", "🇬🇧", p.enTitle]].map(([l, f, tt]) => `<p class="eyebrow" style="color:var(--lavender);margin-top:10px">${f} ${name(l)} · ${esc(tt)}</p>${w.items.filter((i) => i.lang === l).map((i) => item(i, dn)).join("")}`).join("") : ""}</div>`;
+      }).join("")}</section>`).join("")
+      + `<p class="faint">İşaretler hesabına kaydedilir; telefon ve bilgisayarda aynı görünür.</p>`;
+    return { active: "me", body: page("Dil planı · 9 hafta", sub, body, { back: "#/langs" }) };
+  };
+  V.studyPlanCard = () => {
+    const t = todayKey(), w = SP.current(t); if (!w) return "";
+    const dn = SP.doneSet(S.settings), c = w.items.filter((i) => dn.has(i.id)).length, od = SP.overdue(S.settings, t);
+    const open = w.items.filter((i) => !dn.has(i.id));
+    return `<div class="glass card"><a class="hr" href="#/plan"><div class="grow"><strong>Dil planı · ${w.n}. hafta</strong><p class="faint" style="${od ? "color:var(--warning)" : ""}">${span(w)} · ${c}/${w.items.length} tamam${od ? ` · ${od} geride` : ""}</p></div><span class="chev">›</span></a>
+      ${open.length ? open.slice(0, 3).map((i) => item(i, dn)).join("") + (open.length > 3 ? `<p class="faint">+${open.length - 3} madde daha</p>` : "") : `<p class="muted" style="color:var(--mint)">Bu haftanın maddeleri bitti ✓</p>`}</div>`;
+  };
+}

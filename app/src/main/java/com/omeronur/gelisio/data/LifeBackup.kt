@@ -7,7 +7,7 @@ import java.time.YearMonth
 
 /** Yaşam karnesi ve 44 KPI verisinin JSON yedeği ve CSV dökümü. */
 object LifeBackup {
-    private val SETTING_KEYS = listOf("lifeTargets", "lifeOff", "hobbies", "langPlans", "kpiTargets", "kpiFocus", "moneySplit")
+    private val SETTING_KEYS = listOf("lifeTargets", "lifeOff", "hobbies", "langPlans", "kpiTargets", "kpiFocus", "moneySplit", "studyPlanDone")
 
     fun export(): String {
         val o = JSONObject()

@@ -36,7 +36,7 @@ let DEMO_TODAY = null;
 const RULES_MSG = "Firestore kuralları erişimi engelliyor. Kuralları Firebase konsolunda Firestore → Kurallar bölümüne yapıştırıp yayınla.";
 const DIM = { physical: "Fiziksel", mental: "Zihinsel", spiritual: "Ruhsal", social: "Sosyal" };
 const PHIL = [["monastic", "Keşiş"], ["bimodal", "Çift modlu"], ["rhythmic", "Ritmik"], ["journalistic", "Gazeteci"]];
-const APP_VERSION = "2.4.0";
+const APP_VERSION = "2.5.0";
 const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const TABS = [
   { href: "#/today", label: "Bugün", id: "today", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
@@ -492,6 +492,7 @@ function viewToday() {
       <label class="field">Yarının tek önceliği<input name="top" maxlength="140" value="${esc(c.top)}"></label>
       <button class="primary block" type="submit">Günü kapat</button></form>`; };
   const more = `
+    ${V2.V.studyPlanCard()}
     ${V.bottleneckCard(i)}${V.questionCard(i)}${evening ? "" : closingCard()}
     ${lv(3) && dueDecisions.length ? `<a class="glass card" href="#/decisions"><h2>Değerlendirme zamanı</h2><p class="muted">${dueDecisions.length} kararın sonucunu yaz: ${esc(dueDecisions.map((d) => d.title).join(", "))}</p></a>` : ""}
     ${missed.length ? `<section class="section"><h3>Dün kaçırdın</h3>${missed.map((h) => `
@@ -1602,6 +1603,7 @@ function viewLangs() {
   const session = isSession(t), enCourse = T.langCfg(p, "en").courseDays.includes(dow(t));
   return `<a class="back" href="#/growth">‹ Gelişim</a>
   <header class="head"><div><p class="eyebrow">${T.langMinutes(logs, null, T.weekStart(t), t)} dk bu hafta · seri ${T.langStreak(logs, null, t)} gün</p><h1>Diller</h1></div></header>
+  ${V2.V.studyPlanCard() || `<a class="ghost block" href="#/plan">Dil planı · 9 hafta (Rusça + İngilizce)</a>`}
   ${session ? `<div class="glass card strong"><h2>Seans günü: 3 saat dil</h2><p class="muted">90 dk Rusça + 90 dk İngilizce. Seans bitince ikisini birden kaydet.</p>
     <button class="primary block" data-a="langSession">Seans dilini kaydet (2 × 90 dk)</button></div>` : ""}
   ${T.allLangs(p).map((L) => {

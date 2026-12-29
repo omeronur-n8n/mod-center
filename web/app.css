@@ -307,3 +307,9 @@ a.item:hover { background: var(--glassStrong); }
 .modal { max-width: 520px; width: 100%; max-height: 86vh; overflow: auto; background: var(--surface); }
 @media (min-width: 980px) { .tiles.wide { grid-template-columns: repeat(4, 1fr); } }
 .tabbar:empty { display: none; }
+
+.plan-item { display: flex; gap: 12px; align-items: flex-start; width: 100%; text-align: left; padding: 7px 0; background: none; border: 0; color: var(--text); font: inherit; cursor: pointer; }
+.plan-item .box { flex: 0 0 22px; height: 22px; border-radius: 7px; border: 1.5px solid var(--text3); display: grid; place-items: center; font-size: 13px; color: #fff; margin-top: 1px; }
+.plan-item.done .box { background: var(--mint); border-color: var(--mint); }
+.plan-item.done span:last-child { color: var(--text3); text-decoration: line-through; }
+.plan-head { width: 100%; text-align: left; background: none; border: 0; padding: 0; color: var(--text); font: inherit; cursor: pointer; }

@@ -330,6 +330,7 @@ private fun ScreenFor(s: Screen) {
         Screen.LifeTargets -> com.omeronur.gelisio.ui.screens.LifeTargetsScreen()
         Screen.Hobbies -> com.omeronur.gelisio.ui.screens.HobbiesScreen()
         is Screen.MonthReport -> com.omeronur.gelisio.ui.screens.MonthReportScreen(s.ym)
+        Screen.StudyPlan -> com.omeronur.gelisio.ui.screens.StudyPlanScreen()
         is Screen.LangDetail -> com.omeronur.gelisio.ui.screens.LangDetailScreen(s.key)
         is Screen.Kpi -> com.omeronur.gelisio.ui.screens.KpiScreen(s.tab)
         Screen.Revenue -> com.omeronur.gelisio.ui.screens.RevenueScreen()

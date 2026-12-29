@@ -228,6 +228,10 @@ class ScreensTest {
         com.omeronur.gelisio.ui.theme.Hue.h.floatValue = 200f
         Frame { com.omeronur.gelisio.ui.screens.LevelsScreen() }
     }
+    @Test fun v_plan() = paparazzi.snapshot {
+        Store.settings.value = Store.settings.value + mapOf("studyPlanDone" to listOf("w1ru1", "w1en1", "w2ru1"))
+        Frame { com.omeronur.gelisio.ui.screens.StudyPlanScreen() }
+    }
     @Test fun v_reports() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.ReportsScreen() } }
     @Test fun ch_1() = charts(setOf("disc", "scores", "money"))
     @Test fun ch_2() = charts(setOf("sleep", "mood", "social"))

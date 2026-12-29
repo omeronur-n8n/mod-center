@@ -184,6 +184,7 @@ fun TodayTab() {
             }
         }
         if (more) {
+            StudyPlanTodayCard()
             BottleneckCard(lifeIn)
             QuestionCard(lifeIn)
             if (!evening) ClosingCard()

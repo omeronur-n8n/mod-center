@@ -179,6 +179,8 @@ fun LanguagesScreen() {
                 }, Modifier.fillMaxWidth(), icon = GelisioIcons.check)
             }
         }
+        StudyPlanTodayCard()
+        if (com.omeronur.gelisio.data.StudyPlan.current(today) == null) GlassButton("Dil planı · 9 hafta (Rusça + İngilizce)", { Nav.push(Screen.StudyPlan) }, Modifier.fillMaxWidth(), color = G.lavender)
         allLangs(profile).forEach { def ->
             val cfg = langCfg(profile, def.key)
             val todayMin = langMinutes(logs, def.key, today, today)
