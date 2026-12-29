@@ -13,6 +13,8 @@ import * as KP from "./lib/kpi.js";
 import * as CEO from "./lib/ceo.js";
 import * as CH from "./lib/charts.js";
 import { LifeSettings, HOBBY_IDEAS } from "./lib/settings.js";
+import { Hue, logoSvg } from "./lib/hue.js";
+import { makeV2 } from "./v2.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBG2Uovxbp8xxTHPFJX2Tnxv8_1UjMcUEo",
@@ -37,10 +39,9 @@ const PHIL = [["monastic", "Keşiş"], ["bimodal", "Çift modlu"], ["rhythmic", 
 const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const TABS = [
   { href: "#/today", label: "Bugün", id: "today", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
-  { href: "#/bodytab", label: "Beden", id: "body", icon: "M12 5a2 2 0 100-4 2 2 0 000 4zM6 9h12M12 9v6M9 22l3-7 3 7" },
-  { href: "#/style", label: "Stil", id: "style", icon: "M8 3l4 3 4-3 5 4-3 4-2-1v11H8V10l-2 1-3-4z" },
-  { href: "#/growth", label: "Gelişim", id: "growth", icon: "M12 22V12M12 12c0-5 4-8 9-8 0 5-4 8-9 8zM12 14c0-4-3-6-7-6 0 4 3 6 7 6" },
+  { href: "#/pano", label: "Pano", id: "pano", icon: "M4 20V10M10 20V4M16 20v-7M22 20H2" },
   { href: "#/week", label: "İş", id: "work", icon: "M4 5h16v14H4zM4 10h16M9 5v14" },
+  { href: "#/bodytab", label: "Beden", id: "body", icon: "M12 5a2 2 0 100-4 2 2 0 000 4zM6 9h12M12 9v6M9 22l3-7 3 7" },
   { href: "#/me", label: "Ben", id: "me", icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6" },
 ];
 
@@ -478,7 +479,7 @@ function viewToday() {
   const oi = S.outfits[t]?.idx ?? T.suggestOutfit(season, olist.length, S.outfits, t);
 
   return `
-  <header class="head"><div><p class="eyebrow">${esc(fmtLong(t))}</p><h1>Bugün</h1></div></header>
+  <header class="head"><div class="title-row">${logoSvg(44)}<div><p class="eyebrow">${esc(fmtLong(t))}</p><h1>Bugün</h1></div></div></header>
   ${S.profile.mission ? `<p class="mission">${esc(S.profile.mission)}</p>` : ""}
 
   <div class="glass card">
@@ -1585,6 +1586,7 @@ function viewLangs() {
       ${bar(tm / Math.max(1, c.goalMin))}
       <div class="row2" style="grid-template-columns:repeat(3,1fr)">${[10, 20, 30].map((m) => `<button class="ghost" data-a="langAdd" data-l="${L.key}" data-m="${m}">+${m} dk</button>`).join("")}</div>
       <p class="faint">${esc(L.tip)}</p>
+      <a class="ghost block" href="#/lang/${L.key}">Seviye planı, beceriler, yol haritası ›</a>
       <details><summary class="linkish" style="cursor:pointer">Ayarlar</summary>
         <form class="stack" data-f="lang" style="margin-top:10px"><input type="hidden" name="key" value="${L.key}">
           <label class="inline-check"><input type="checkbox" name="active" ${c.active ? "checked" : ""}> Aktif</label>
@@ -1714,31 +1716,36 @@ function render() {
   let body;
   let active = "today";
   switch (a) {
-    case "habits": active = "growth"; body = viewHabits(); break;
+    case "habits": active = "me"; body = viewHabits(); break;
     case "habit":
-      active = "growth";
+      active = "me";
       body = b === "new" ? viewHabitForm(null) : c === "edit" ? viewHabitForm(b) : viewHabitDetail(b);
       break;
-    case "projects": active = "growth"; body = viewProjects(b === "hobby" ? "hobby" : "project"); break;
+    case "projects": active = "me"; body = viewProjects(b === "hobby" ? "hobby" : "project"); break;
     case "project":
-      active = "growth";
+      active = "me";
       body = b === "new" ? viewProjectForm(null, c) : c === "edit" ? viewProjectForm(b) : viewProjectDetail(b);
       break;
     case "week": active = "work"; body = viewWeek(); break;
     case "transform": active = "me"; body = viewTransform(); break;
     case "bodytab": active = "body"; body = viewBodyTab(); break;
-    case "growth": active = "growth"; body = viewGrowth(); break;
-    case "langs": active = "growth"; body = viewLangs(); break;
+    case "growth": active = "me"; body = `<a class="back" href="#/me">‹ Ben</a>` + viewGrowth(); break;
+    case "langs": active = "me"; body = viewLangs(); break;
     case "report": active = "me"; body = viewReport(); break;
     case "badges": active = "me"; body = viewBadges(); break;
     case "std": active = "me"; body = b === "new" ? viewStdForm(null, c) : viewStdForm(b); break;
     case "body": active = "body"; body = viewBody(); break;
     case "idle": active = "body"; body = viewIdle(); break;
-    case "style": active = "style"; body = viewStyle(); break;
+    case "style": active = "body"; body = viewStyle(); break;
     case "meals": active = "body"; body = viewMeals(); break;
     case "moves": active = "body"; body = viewMoves(); break;
-    case "me": active = "me"; body = viewTransform(true) + viewMe(); break;
-    default: body = viewToday();
+    case "me": active = "me"; body = viewTransform(true) + V2.viewMe2(); break;
+    case "identities": active = "me"; body = `<a class="back" href="#/me">‹ Ben</a>` + viewMe(); break;
+    case "today": case "": body = viewToday(); break;
+    default: {
+      const r = V2.route(a, b, c);
+      if (r) { active = r.active; body = r.body; } else body = viewToday();
+    }
   }
   const err = S.error ? `<p class="error" style="margin-bottom:14px">${esc(S.error)}</p>` : "";
   $("#app").innerHTML = `<main>${err}${runBar()}${body}</main>`;
@@ -2203,6 +2210,22 @@ document.addEventListener("change", (e) => {
   const el = e.target.closest?.('[data-a="mixSel"]');
   if (el) { U.mix = Number(el.value); render(); }
 });
+
+/* ---------- 2.x ekranları ---------- */
+function download(name, blob) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function addLangLog(lang, minutes, kind) {
+  const ref = doc(colRef("langLogs"));
+  const x = { lang, date: todayKey(), minutes, words: 0, kind };
+  if (DEMO) { S.langLogs = [{ id: ref.id, ...x }, ...S.langLogs]; scheduleRender(); return; }
+  await setDoc(ref, x);
+}
+const V2 = makeV2({ S, W, T, esc, toast, render: () => render(), scheduleRender, todayKey, lifeInputs, fmtLong, fmtShort, scoreOf, stepGoal, addDays, colRef, download, addLangLog, fail: (e) => fail(e) });
+Object.assign(A, V2.A);
+Object.assign(F, V2.F);
+Hue.start();
 
 /* ---------- Açılış ---------- */
 if (DEMO) {
