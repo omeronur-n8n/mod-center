@@ -71,11 +71,13 @@ app.userAgentFallback = app.userAgentFallback.replace(/ ?Electron\/\S+/, "").rep
 
 const AUTH_HOSTS = [/\.firebaseapp\.com$/, /^accounts\.google\.com$/, /\.googleapis\.com$/, /^localhost$/];
 
+const iconPath = (n) => path.join(ROOT, "icons", `icon_h${n}.png`);
+
 function createWindow(port) {
   const win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 380, minHeight: 600,
     backgroundColor: "#140509", title: "Gelisio", autoHideMenuBar: true,
-    icon: path.join(__dirname, "build", "icon.png"),
+    icon: iconPath(0),
     webPreferences: { contextIsolation: true, sandbox: true },
   });
   // Google giriş penceresine izin ver, diğer bağlantıları varsayılan tarayıcıda aç
@@ -88,6 +90,12 @@ function createWindow(port) {
     } catch {}
     shell.openExternal(url);
     return { action: "deny" };
+  });
+  // Simge temayla birlikte döner: sayfa favicon'u icons/icon_hN.png yapınca pencere ve tepsi simgesi de değişir
+  win.webContents.on("page-favicon-updated", (_e, urls) => {
+    const m = /icon_h(\d)\.png/.exec(urls[0] || "");
+    const n = m ? Number(m[1]) : 0;
+    try { const img = nativeImage.createFromPath(iconPath(n)); if (!img.isEmpty()) { win.setIcon(img); tray?.setImage(img.resize({ width: 22, height: 22 })); } } catch {}
   });
   win.loadURL(`http://localhost:${port}/`);
   return win;
@@ -109,7 +117,7 @@ function registerShortcuts() {
 let tray = null;
 function createTray() {
   try {
-    tray = new Tray(nativeImage.createFromPath(path.join(__dirname, "build", "icon.png")).resize({ width: 22, height: 22 }));
+    tray = new Tray(nativeImage.createFromPath(iconPath(0)).resize({ width: 22, height: 22 }));
     tray.setToolTip("Gelisio · Ctrl+Shift+G");
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: "Bugün  (Ctrl+Shift+G)", click: () => showAt("#/today") },

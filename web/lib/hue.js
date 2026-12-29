@@ -1,6 +1,7 @@
 // Çaktırmadan sürekli değişen tema rengi — Android ui/theme/Hue.kt ile aynı algoritma.
 // Ton ~20 dakikada bir tur atar; 21:00–06:00 arası sıcak bantta (5° ± 30°) kalır. Yalnızca pencere görünürken ilerler.
 export const START = 349;
+export const ICON_HUES = [349, 49, 109, 169, 229, 289];
 const KEY = "gelisio_theme";
 const norm = (x) => ((x % 360) + 360) % 360;
 function approach(a, b, max) { let d = norm(b - a); if (d > 180) d -= 360; return norm(a + Math.max(-max, Math.min(max, d))); }
@@ -38,6 +39,19 @@ export const Hue = {
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", hsl(h, 0.30, 0.035));
     for (const s of document.querySelectorAll("stop[data-hue]")) s.setAttribute("stop-color", s.dataset.hue === "deep" ? accentDeep(h) : s.dataset.hue === "soft" ? soft(h) : accent(h));
     for (const c of document.querySelectorAll("circle[data-hue='soft']")) c.setAttribute("fill", soft(h));
+    Hue.syncIcon();
+  },
+  /** Simge rengi (Android IconSwitcher gibi 6 tondan en yakını); kapalıysa temel kırmızı. */
+  iconIndex() {
+    if (!Hue.iconFollow) return 0;
+    let best = 0, bd = 999;
+    ICON_HUES.forEach((x, k) => { let d = Math.abs(norm(Hue.h - x)); if (d > 180) d = 360 - d; if (d < bd) { bd = d; best = k; } });
+    return best;
+  },
+  syncIcon() {
+    const n = Hue.iconIndex(), link = document.querySelector('link[rel="icon"]');
+    if (!link || link.dataset.n === String(n)) return;
+    link.dataset.n = String(n); link.href = `icons/icon_h${n}.png`;
   },
   start() {
     Hue.apply();

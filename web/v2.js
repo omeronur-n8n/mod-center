@@ -125,7 +125,7 @@ export function makeV2(ctx) {
   };
   A.setLevel = (el) => { const n = Number(el.dataset.n); W.setting("level", n); W.setting("levelSince", todayKey()); toast(n ? `Seviye ${n}` : "Tüm modüller açık"); };
   C.hueFrozen = (el) => { Hue.frozen = el.checked; Hue.save(); };
-  C.iconFollow = (el) => { Hue.iconFollow = el.checked; Hue.save(); ctx.syncIcon?.(true); };
+  C.iconFollow = (el) => { Hue.iconFollow = el.checked; Hue.save(); Hue.syncIcon(); };
   A.hueReset = () => { Hue.h = 349; Hue.save(); Hue.apply(); ctx.syncIcon?.(true); };
   C.stepGoal = (el) => { const v = toNumRaw(el.value); if (v && v > 0) { try { localStorage.setItem("gelisio_step_goal", String(Math.round(v))); } catch { /* */ } toast("Adım hedefi kaydedildi"); } };
 
