@@ -18,3 +18,9 @@ key.properties
 .kotlin/
 
 app/google-services.json
+
+# Masaüstü derleme betikleri (build/ kuralının istisnası)
+!desktop/build/
+desktop/node_modules/
+desktop/app-web/
+desktop/dist/

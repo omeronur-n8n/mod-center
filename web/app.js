@@ -4,10 +4,15 @@ import { initializeApp } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/app
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut, onAuthStateChanged } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/auth/+esm";
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp, deleteField,
+  collection, doc, onSnapshot, setDoc as fsSetDoc, deleteDoc as fsDeleteDoc, serverTimestamp, deleteField,
 } from "https://cdn.jsdelivr.net/npm/firebase@10.14.1/firestore/+esm";
 import { StyleGuide, BodyGuide, seedBody, seedStyle, seedMoves, seedLangs, suggestions } from "./guides.js";
 import * as T from "./transform.js";
+import * as LF from "./lib/life.js";
+import * as KP from "./lib/kpi.js";
+import * as CEO from "./lib/ceo.js";
+import * as CH from "./lib/charts.js";
+import { LifeSettings, HOBBY_IDEAS } from "./lib/settings.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBG2Uovxbp8xxTHPFJX2Tnxv8_1UjMcUEo",
@@ -19,6 +24,12 @@ const app = initializeApp({
 });
 const auth = getAuth(app);
 const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+/* Deneme modu: yalnızca yerelde (localhost) ?demo ile; örnek veri, Firebase'e hiç yazmaz. */
+const DEMO = /[?&]demo\b/.test(location.search) && ["localhost", "127.0.0.1"].includes(location.hostname);
+const setDoc = (...a) => (DEMO ? Promise.resolve() : fsSetDoc(...a));
+const deleteDoc = (...a) => (DEMO ? Promise.resolve() : fsDeleteDoc(...a));
+let DEMO_TODAY = null;
 
 const RULES_MSG = "Firestore kuralları erişimi engelliyor. Kuralları Firebase konsolunda Firestore → Kurallar bölümüne yapıştırıp yayınla.";
 const DIM = { physical: "Fiziksel", mental: "Zihinsel", spiritual: "Ruhsal", social: "Sosyal" };
@@ -37,6 +48,9 @@ const TABS = [
 const S = {
   user: null, profile: {}, identities: [], habits: [], logs: {}, projects: [], sessions: [], outputs: [], weeks: {}, error: null,
   standards: [], sidx: {}, weights: [], bodyDays: {}, outfits: {}, loaded: false, cat: null, langLogs: [],
+  // 2.x: yaşam karnesi, 44 KPI, CEO ve diğerleri (Android Store.kt ile aynı koleksiyonlar)
+  life: {}, lifeMonths: {}, lifeGoals: [], settings: {}, days: {}, decisions: [], goals: [], words: [], quotes: [], scorecard: [], pitches: [],
+  serverSynced: false, syncIssue: null, pendingWrites: false,
 };
 
 /* İçerik kataloğu: internetten (GitHub), olmazsa bu klasördeki kopya. */
@@ -60,7 +74,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const pad = (n) => String(n).padStart(2, "0");
 const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const parse = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
-const todayKey = () => key(new Date());
+const todayKey = () => DEMO_TODAY || key(new Date());
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return key(d); };
 const diffDays = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
 const dow = (s) => ((parse(s).getDay() + 6) % 7) + 1; // ISO: 1=Pzt … 7=Paz
@@ -293,7 +307,75 @@ function startListening(uid) {
       .filter((l) => l.date).sort((a, b) => b.date.localeCompare(a.date));
   });
   on(col("outputs"), (s) => { S.outputs = s.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || "")); });
+  // ---- 2.x koleksiyonları ----
+  const numsOf = (x) => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => typeof v === "number"));
+  const isDay = (id) => /^\d{4}-\d{2}-\d{2}$/.test(id);
+  on(col("life"), (s) => { const L = {}; s.docs.forEach((d) => { if (isDay(d.id)) L[d.id] = numsOf(d.data()); }); S.life = L; });
+  on(col("lifeMonths"), (s) => { const L = {}; s.docs.forEach((d) => { L[d.id] = numsOf(d.data()); }); S.lifeMonths = L; });
+  on(col("lifeGoals"), (s) => {
+    S.lifeGoals = s.docs.map((d) => { const x = d.data(); return { id: d.id, cat: x.cat || "career", group: x.group || "fin", title: x.title || "", unit: x.unit || "",
+      target: typeof x.target === "number" ? x.target : 0, deadline: typeof x.deadline === "string" ? x.deadline : null, progress: numsOf(x.progress), archived: !!x.archived }; })
+      .sort((a, b) => a.title.localeCompare(b.title, "tr"));
+  });
+  on(doc(db, "users", uid, "settings", "app"), (s) => { S.settings = s.data() || {}; });
+  on(col("days"), (s) => {
+    const D = {}; s.docs.forEach((d) => { if (!isDay(d.id)) return; const x = d.data(); const c = x.closing || {};
+      D[d.id] = { renewal: x.renewal || [], closing: { good: c.good || "", bad: c.bad || "", top: c.top || "" }, priority: x.priority || "" }; });
+    S.days = D;
+  });
+  on(col("decisions"), (s) => { S.decisions = s.docs.map((d) => { const x = d.data(); return { id: d.id, date: x.date || todayKey(), title: x.title || "", why: x.why || "", expect: x.expect || "", reviewAt: x.reviewAt || todayKey(), outcome: x.outcome || "", lesson: x.lesson || "" }; }).sort((a, b) => b.date.localeCompare(a.date)); });
+  on(col("pitches"), (s) => { S.pitches = s.docs.map((d) => { const x = d.data(); return { id: d.id, date: x.date || todayKey(), who: x.who || "", result: x.result || "pending" }; }).sort((a, b) => b.date.localeCompare(a.date)); });
+  on(col("goals"), (s) => { S.goals = s.docs.map((d) => { const x = d.data(); return { id: d.id, title: x.title || "", quarter: x.quarter || "", role: x.role || "", leadMeasure: { unit: x.leadMeasure?.unit || "derin saat", weeklyTarget: Number(x.leadMeasure?.weeklyTarget ?? 10) }, valueCheck: { reality: x.valueCheck?.reality !== false, constructive: x.valueCheck?.constructive !== false, controllable: x.valueCheck?.controllable !== false } }; }); });
+  on(col("words"), (s) => { S.words = s.docs.map((d) => { const x = d.data(); return { id: d.id, lang: x.lang || "", front: x.front || "", back: x.back || "", due: x.due || todayKey(), interval: Number(x.interval) || 0, reps: Number(x.reps) || 0, lapses: Number(x.lapses) || 0, createdAt: x.createdAt || todayKey() }; }).filter((w) => w.front.trim()); });
+  on(col("quotes"), (s) => { S.quotes = s.docs.map((d) => ({ id: d.id, context: d.data().context || "", text: d.data().text || "" })); });
+  on(col("scorecard"), (s) => { S.scorecard = s.docs.map((d) => ({ id: d.id, text: d.data().text || "", mark: d.data().mark || "=", order: Number(d.data().order) || 0 })).sort((a, b) => a.order - b.order); });
 }
+
+/* ---------- 2.x yazmaları (Android Store.kt ile aynı belge biçimi) ---------- */
+const settingsRef = () => doc(db, "users", S.user.uid, "settings", "app");
+const W = {
+  setting(key, value) { S.settings = { ...S.settings, [key]: value }; scheduleRender(); return setDoc(settingsRef(), { [key]: value }, { merge: true }); },
+  setLife(date, k, v) {
+    const cur = { ...(S.life[date] || {}) }; if (v == null) delete cur[k]; else cur[k] = v;
+    S.life = { ...S.life, [date]: cur }; scheduleRender();
+    return setDoc(doc(colRef("life"), date), { [k]: v == null ? deleteField() : v }, { merge: true });
+  },
+  putLifeDay(date, values) {
+    if (!Object.keys(values).length) return;
+    S.life = { ...S.life, [date]: { ...(S.life[date] || {}), ...values } }; scheduleRender();
+    return setDoc(doc(colRef("life"), date), values, { merge: true });
+  },
+  setLifeMonth(ym, k, v) {
+    const cur = { ...(S.lifeMonths[ym] || {}) }; if (v == null) delete cur[k]; else cur[k] = v;
+    S.lifeMonths = { ...S.lifeMonths, [ym]: cur }; scheduleRender();
+    return setDoc(doc(colRef("lifeMonths"), ym), { [k]: v == null ? deleteField() : v }, { merge: true });
+  },
+  putLifeMonth(ym, values) {
+    if (!Object.keys(values).length) return;
+    S.lifeMonths = { ...S.lifeMonths, [ym]: { ...(S.lifeMonths[ym] || {}), ...values } }; scheduleRender();
+    return setDoc(doc(colRef("lifeMonths"), ym), values, { merge: true });
+  },
+  saveLifeGoal(g) {
+    const ref = g.id ? doc(colRef("lifeGoals"), g.id) : doc(colRef("lifeGoals"));
+    setDoc(ref, { cat: g.cat, group: g.group, title: g.title, unit: g.unit, target: g.target, deadline: g.deadline || null, progress: g.progress || {}, archived: !!g.archived });
+    return ref.id;
+  },
+  deleteLifeGoal: (id) => deleteDoc(doc(colRef("lifeGoals"), id)),
+  setPriority: (date, text) => setDoc(doc(colRef("days"), date), { priority: text.trim() }, { merge: true }),
+  setClosing(date, c) {
+    setDoc(doc(colRef("days"), date), { closing: { good: c.good.trim(), bad: c.bad.trim(), top: c.top.trim() } }, { merge: true });
+    return setDoc(doc(colRef("days"), addDays(date, 1)), { priority: c.top.trim() }, { merge: true });
+  },
+  setRenewal: (date, dims) => setDoc(doc(colRef("days"), date), { renewal: dims }, { merge: true }),
+  save(colName, obj) {
+    const { id, ...rest } = obj;
+    const ref = id ? doc(colRef(colName), id) : doc(colRef(colName));
+    setDoc(ref, rest);
+    return ref.id;
+  },
+  remove: (colName, id) => deleteDoc(doc(colRef(colName), id)),
+};
+window.__W = W;
 
 /* ---------- Yazmalar ---------- */
 async function setLog(hid, date, status) {
@@ -868,6 +950,32 @@ function strongStreak(today) {
   for (let i = 1; i <= 365; i++) { const p = scoreOf(addDays(today, -i)).pct; if (p == null) continue; if (p >= 0.8) n++; else break; }
   return n;
 }
+
+/* ---------- 2.x hesap girdileri (Android rememberLifeInputs ile aynı) ---------- */
+const STEP_KEY = "gelisio_step_goal";
+const stepGoal = () => { try { return Number(localStorage.getItem(STEP_KEY)) || 6000; } catch { return 6000; } };
+function allLangs() {
+  const custom = Object.entries(S.profile.langs || {}).filter(([, c]) => c && c.custom).sort((a, b) => a[0].localeCompare(b[0]));
+  return T.LANGS.map((l) => ({ key: l.key, label: l.label, flag: l.flag, tip: l.tip })).concat(custom.map(([k, c]) => ({ key: k, label: c.label || k, flag: c.flag || "🌐", tip: T.CUSTOM_TIP })));
+}
+let inputsCache = null;
+function lifeInputs() {
+  const st = S.settings || {};
+  const deps = [S.life, S.lifeMonths, S.lifeGoals, st, S.bodyDays, S.sessions, S.projects, S.days, S.habits, S.logs, S.standards, S.sidx, S.langLogs, S.words, S.profile, S.weeks, S.weights];
+  if (inputsCache && inputsCache.deps.every((d, k) => d === deps[k]) && inputsCache.day === todayKey()) return inputsCache.i;
+  const pctMemo = new Map();
+  const i = {
+    life: S.life, months: S.lifeMonths, goals: S.lifeGoals, targets: LifeSettings.targets(st), off: LifeSettings.off(st),
+    bodyDays: S.bodyDays, sessions: S.sessions.map((x) => ({ ...x, date: sessDate(x) })), projects: S.projects, days: S.days,
+    dayPct: (d) => { if (!pctMemo.has(d)) pctMemo.set(d, scoreOf(d).pct ?? null); return pctMemo.get(d); },
+    langLogs: S.langLogs, words: S.words, langs: allLangs(), langCfg: (k) => T.langCfg(S.profile, k), stepGoal: stepGoal(),
+    weeks: S.weeks, weights: S.weights, startKg: S.profile.startKg || 0, targetKg: S.profile.targetKg || 0,
+    kpiTargets: KP.Kpi.targets(st), split: KP.Kpi.split(st), focus: KP.Kpi.focus(st), valueAdd: KP.valueAddOf(st),
+  };
+  inputsCache = { deps, day: todayKey(), i };
+  return i;
+}
+window.__lifeInputs = lifeInputs;
 
 function scheduleText(s) {
   const days = s.days.length === 7 ? "" : [...s.days].sort().map((d) => DAYS[d - 1]).join(" ");
@@ -2097,7 +2205,13 @@ document.addEventListener("change", (e) => {
 });
 
 /* ---------- Açılış ---------- */
-onAuthStateChanged(auth, (user) => {
+if (DEMO) {
+  fetch("test/demo.json").then((r) => r.json()).then((d) => {
+    DEMO_TODAY = d.today;
+    Object.assign(S, d.S, { user: { uid: "demo", email: "deneme@gelisio", displayName: "Deneme" }, loaded: true, serverSynced: true });
+    render();
+  });
+} else onAuthStateChanged(auth, (user) => {
   S.user = user;
   if (user) {
     startListening(user.uid);
