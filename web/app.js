@@ -36,6 +36,7 @@ let DEMO_TODAY = null;
 const RULES_MSG = "Firestore kuralları erişimi engelliyor. Kuralları Firebase konsolunda Firestore → Kurallar bölümüne yapıştırıp yayınla.";
 const DIM = { physical: "Fiziksel", mental: "Zihinsel", spiritual: "Ruhsal", social: "Sosyal" };
 const PHIL = [["monastic", "Keşiş"], ["bimodal", "Çift modlu"], ["rhythmic", "Ritmik"], ["journalistic", "Gazeteci"]];
+const APP_VERSION = "2.4.0";
 const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const TABS = [
   { href: "#/today", label: "Bugün", id: "today", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
@@ -494,7 +495,7 @@ function viewToday() {
     ${V.bottleneckCard(i)}${V.questionCard(i)}${evening ? "" : closingCard()}
     ${lv(3) && dueDecisions.length ? `<a class="glass card" href="#/decisions"><h2>Değerlendirme zamanı</h2><p class="muted">${dueDecisions.length} kararın sonucunu yaz: ${esc(dueDecisions.map((d) => d.title).join(", "))}</p></a>` : ""}
     ${missed.length ? `<section class="section"><h3>Dün kaçırdın</h3>${missed.map((h) => `
-      <div class="glass card nudge"><div><h2>${esc(h.name)}</h2><p class="muted">${h.twoMinVersion ? esc(h.twoMinVersion) : "Bugün en küçük sürümünü yap."}</p></div>
+      <div class="glass card nudge"><div><h2>${esc(h.name)}</h2><p class="muted">${h.twoMinVersion ? esc(h.twoMinVersion) : "Bugün en küçük sürümünü yap."}</p><a class="linkish" href="#/juststart/${h.id}">Sadece başla · 2 dk ›</a></div>
         <div class="seg-group" style="justify-self:start"><button class="seg" data-a="mark" data-id="${h.id}" data-s="min" data-d="${t}">2 dk sürümü yaptım</button></div></div>`).join("")}</section>` : ""}
     ${nudges.length ? `<section class="section"><h3>Ayar önerisi</h3>${nudges.map(([h, dir]) => `
       <div class="glass card nudge good"><div><h2>${esc(h.name)}</h2><p class="muted">${dir === "up"
@@ -852,10 +853,10 @@ function viewWeek() {
     }).join("") || `<p class="muted">Henüz proje yok.</p>`}
   </section>
 
-  <section class="section"><h3>Derin bloklar</h3>
+  <section class="section"><div class="hr"><h3 style="margin:0">Derin bloklar</h3><a class="linkish" href="#/deepblocks">Düzenle ›</a></div>
     <div class="glass card">${S.profile.deepBlocks.length ? S.profile.deepBlocks.map((b) =>
       `<div class="hr"><span>${DAYS[b.day - 1] || ""} · ${esc(b.time)}</span><span class="muted">${b.minutes} dk</span></div>`).join("")
-      : `<p class="muted">Derin blok şablonu Android uygulamasında düzenleniyor.</p>`}</div>
+      : `<a class="ghost block" href="#/deepblocks">Derin blok ekle</a>`}</div>
   </section>
 
   <section class="section"><h3>Haftalık gözden geçirme · ${wk}</h3>
@@ -866,6 +867,30 @@ function viewWeek() {
       <button class="primary block" type="submit">Kaydet</button>
     </form>
   </section>`;
+}
+
+function viewNotifications() {
+  const p = S.profile;
+  return `  <section class="section">
+    <div class="glass card">
+      <p class="muted">Tarayıcı bildirimleri sadece Gelisio açıkken (sekme ya da kurulu uygulama) gelir. Telefon kapalıyken dürtmeyi Android yapar.</p>
+      ${typeof Notification === "undefined" ? `<p class="muted">Bu tarayıcı bildirim desteklemiyor.</p>`
+        : Notification.permission === "granted" ? `<span class="tag mint">Tarayıcı bildirimi açık</span>`
+        : `<button class="primary block" data-a="notifPerm">Tarayıcı bildirimlerini aç</button>`}
+      <button class="ghost block" data-a="notifTest">Dürtme dene</button>
+    </div>
+    <form class="glass card" data-f="notify">
+      <div class="field">Yoğunluk<div class="checks">${Object.entries(T.LEVELS).map(([k, v]) => `<label><input type="radio" name="nagLevel" value="${k}" ${(p.nagLevel || "brutal") === k ? "checked" : ""}>${v.label}</label>`).join("")}</div></div>
+      <p class="faint">Acımasız: saatli iş 30 dk arayla 8 kez daha, günde 8 tarama, boşta kalma uyarıları. Israrcı: 60 dk arayla 3 kez, 4 tarama. Sakin: tek hatırlatma.</p>
+      <div class="row2"><label class="field">Sabah brifingi<input type="time" name="wakeTime" value="${esc(p.wakeTime || "07:30")}"></label>
+        <label class="field">Sessiz başlangıç<input type="time" name="quietStart" value="${esc(p.quietStart || "23:30")}"></label></div>
+      <label class="field">Sessiz bitiş<input type="time" name="quietEnd" value="${esc(p.quietEnd || "07:00")}"></label>
+      <div class="field">Seans günleri<div class="checks">${DAYS.map((d, i) => `<label><input type="checkbox" name="dialysisDays" value="${i + 1}" ${(p.dialysisDays || []).includes(i + 1) ? "checked" : ""}>${d}</label>`).join("")}</div></div>
+      <button class="ghost block" type="submit">Kaydet</button>
+    </form>
+  </section>
+
+`;
 }
 
 function viewMe() {
@@ -903,24 +928,7 @@ function viewMe() {
     </form>
   </section>
 
-  <section class="section"><h3>Bildirimler</h3>
-    <div class="glass card">
-      <p class="muted">Tarayıcı bildirimleri sadece Gelisio açıkken (sekme ya da kurulu uygulama) gelir. Telefon kapalıyken dürtmeyi Android yapar.</p>
-      ${typeof Notification === "undefined" ? `<p class="muted">Bu tarayıcı bildirim desteklemiyor.</p>`
-        : Notification.permission === "granted" ? `<span class="tag mint">Tarayıcı bildirimi açık</span>`
-        : `<button class="primary block" data-a="notifPerm">Tarayıcı bildirimlerini aç</button>`}
-      <button class="ghost block" data-a="notifTest">Dürtme dene</button>
-    </div>
-    <form class="glass card" data-f="notify">
-      <div class="field">Yoğunluk<div class="checks">${Object.entries(T.LEVELS).map(([k, v]) => `<label><input type="radio" name="nagLevel" value="${k}" ${(p.nagLevel || "brutal") === k ? "checked" : ""}>${v.label}</label>`).join("")}</div></div>
-      <p class="faint">Acımasız: saatli iş 30 dk arayla 8 kez daha, günde 8 tarama, boşta kalma uyarıları. Israrcı: 60 dk arayla 3 kez, 4 tarama. Sakin: tek hatırlatma.</p>
-      <div class="row2"><label class="field">Sabah brifingi<input type="time" name="wakeTime" value="${esc(p.wakeTime || "07:30")}"></label>
-        <label class="field">Sessiz başlangıç<input type="time" name="quietStart" value="${esc(p.quietStart || "23:30")}"></label></div>
-      <label class="field">Sessiz bitiş<input type="time" name="quietEnd" value="${esc(p.quietEnd || "07:00")}"></label>
-      <div class="field">Seans günleri<div class="checks">${DAYS.map((d, i) => `<label><input type="checkbox" name="dialysisDays" value="${i + 1}" ${(p.dialysisDays || []).includes(i + 1) ? "checked" : ""}>${d}</label>`).join("")}</div></div>
-      <button class="ghost block" type="submit">Kaydet</button>
-    </form>
-  </section>
+${viewNotifications()}
 
   <section class="section">
     <button class="ghost block" data-a="logout">Çıkış yap</button>
@@ -1605,7 +1613,7 @@ function viewLangs() {
       ${bar(tm / Math.max(1, c.goalMin))}
       <div class="row2" style="grid-template-columns:repeat(3,1fr)">${[10, 20, 30].map((m) => `<button class="ghost" data-a="langAdd" data-l="${L.key}" data-m="${m}">+${m} dk</button>`).join("")}</div>
       <p class="faint">${esc(L.tip)}</p>
-      <a class="ghost block" href="#/lang/${L.key}">Seviye planı, beceriler, yol haritası ›</a>
+      <div class="row2"><a class="ghost block" href="#/lang/${L.key}">Seviye planı ›</a><a class="ghost block" href="#/vocab/${L.key}">Kartlar (${(S.words || []).filter((w) => w.lang === L.key && w.due <= t).length} tekrar) ›</a></div>${L.key === "ot" ? `<a class="ghost block" href="#/ottoman">Harf alıştırması ›</a>` : ""}
       <details><summary class="linkish" style="cursor:pointer">Ayarlar</summary>
         <form class="stack" data-f="lang" style="margin-top:10px"><input type="hidden" name="key" value="${L.key}">
           <label class="inline-check"><input type="checkbox" name="active" ${c.active ? "checked" : ""}> Aktif</label>
@@ -2245,7 +2253,12 @@ async function addLangLog(lang, minutes, kind) {
   if (DEMO) { S.langLogs = [{ id: ref.id, ...x }, ...S.langLogs]; scheduleRender(); return; }
   await setDoc(ref, x);
 }
-const V2 = makeV2({ S, W, T, esc, toast, render: () => render(), scheduleRender, todayKey, lifeInputs, fmtLong, fmtShort, scoreOf, stepGoal, addDays, colRef, download, addLangLog, fail: (e) => fail(e) });
+const V2 = makeV2({ S, W, T, esc, toast, render: () => render(), scheduleRender, todayKey, lifeInputs, fmtLong, fmtShort, scoreOf, stepGoal, addDays, colRef, download, addLangLog, fail: (e) => fail(e),
+  version: APP_VERSION, sessDate, weekReport, getRun, markHabit: (id, s, d) => markHabit(id, s, d), allLangs, viewNotifications,
+  saveProfile: (patch) => { S.profile = { ...S.profile, ...patch }; scheduleRender(); if (DEMO) return; return setDoc(userRef(), { ...patch, updatedAt: serverTimestamp() }, { merge: true }).catch(fail); },
+  saveDoc: (col, obj) => { const { id, ...rest } = obj; const ref = id ? doc(colRef(col), id) : doc(colRef(col)); const arr = S[col] || []; const x = { id: ref.id, ...rest };
+    S[col] = arr.some((y) => y.id === ref.id) ? arr.map((y) => (y.id === ref.id ? x : y)) : [x, ...arr]; scheduleRender(); if (!DEMO) setDoc(ref, rest).catch(fail); return ref.id; },
+  removeDoc: (col, id) => { S[col] = (S[col] || []).filter((y) => y.id !== id); scheduleRender(); if (!DEMO) deleteDoc(doc(colRef(col), id)).catch(fail); } });
 Object.assign(A, V2.A);
 Object.assign(F, V2.F);
 Hue.start();

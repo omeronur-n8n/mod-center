@@ -11,6 +11,7 @@ import { installLife } from "./v2life.js";
 import { installKpi } from "./v2kpi.js";
 import { installCeo } from "./v2ceo.js";
 import { installCharts } from "./v2charts.js";
+import { installMisc } from "./v2misc.js";
 import { ymOf, ymAdd, monthDates, weekStart, addDays, trunc, lastMonths, parse, thousands, one } from "./lib/dates.js";
 
 export function makeV2(ctx) {
@@ -136,7 +137,7 @@ export function makeV2(ctx) {
       <text x="50" y="57" text-anchor="middle" font-size="24" font-weight="700" fill="var(--text)">${esc(inner)}</text></svg>`;
   };
   const V = { ctx, A, F, C, R, ui, st, lv, h: { page, section, card, navRow, group, chip, pctBar, light, pctTxt, numIn, tl, n1, ymLabel, toNum, toNumRaw, openModal, back, ring, modal } };
-  for (const m of [installLife, installKpi, installCeo, installCharts]) m(V);
+  for (const m of [installLife, installKpi, installCeo, installCharts, installMisc]) m(V);
 
   /* ---------------- Yönlendirme ---------------- */
   function route(a, b, c) {
