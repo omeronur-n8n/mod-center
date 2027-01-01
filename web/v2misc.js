@@ -266,7 +266,7 @@ export function installMisc(V) {
   setInterval(() => { const el = document.getElementById("jsClock"); if (!el || !ui.jsEnd) return; const l = Math.max(0, ui.jsEnd - Date.now()); el.textContent = `${String(trunc(l / 60000)).padStart(2, "0")}:${String(trunc(l / 1000) % 60).padStart(2, "0")}`; }, 500);
 }
 
-/* ---------------- Dil planı · 9 hafta (Android StudyPlan ile aynı) ---------------- */
+/* ---------------- Dil planı (Android StudyPlan ile aynı) ---------------- */
 import * as SP from "./lib/studyplan.js";
 export function installPlan(V) {
   const { ctx, A, R, ui } = V;
@@ -279,10 +279,10 @@ export function installPlan(V) {
   A.planWeek = (el) => { const n = Number(el.dataset.n); ui.planOpen ||= new Set(); ui.planOpen.has(n) ? ui.planOpen.delete(n) : ui.planOpen.add(n); ctx.render(); };
   R.plan = () => {
     const t = todayKey(), dn = SP.doneSet(S.settings), now = SP.weekNo(t);
-    ui.planOpen ||= new Set([Math.min(9, Math.max(1, now || 1))]);
+    ui.planOpen ||= new Set([Math.min(SP.WEEKS.length, Math.max(1, now || 1))]);
     const done = SP.ALL.filter((i) => dn.has(i.id)).length, total = SP.ALL.length, od = SP.overdue(S.settings, t);
     const cnt = (l) => `${SP.ALL.filter((i) => i.lang === l && dn.has(i.id)).length}/${SP.ALL.filter((i) => i.lang === l).length}`;
-    const sub = now == null ? `${ctx.fmtShort(SP.START)}'da başlıyor` : now > 9 ? `Plan bitti · ${done}/${total}` : `${now}. hafta · ${done}/${total} madde`;
+    const sub = now == null ? `${ctx.fmtShort(SP.START)}'da başlıyor` : now > SP.WEEKS.length ? `Plan bitti · ${done}/${total}` : `${now}. hafta · ${done}/${total} madde`;
     const body = card(`<div class="title-row">${ring(done / total, 64, `%${Math.round(done * 100 / total)}`)}<div><h2 style="margin:0">Rusça + İngilizce · KTO heyetine hazırlık</h2><p class="muted">Rusça ${cnt("ru")} · İngilizce ${cnt("en")}</p>${od ? `<p class="faint" style="color:var(--warning)">Önceki haftalardan ${od} madde geride</p>` : ""}</div></div>`, "strong")
       + SP.PHASES.map((p) => `<section class="section"><h3>${p.n}. aşama · ${esc(p.title)}</h3><p class="muted">${esc(p.span)} · ${esc(p.focus)}</p>${p.weeks.map((w) => {
         const c = w.items.filter((i) => dn.has(i.id)).length, open = ui.planOpen.has(w.n), isNow = now === w.n, late = now && w.n < now && c < w.items.length;
@@ -291,7 +291,7 @@ export function installPlan(V) {
           ${open ? [["ru", "🇷🇺", p.ruTitle], ["en", "🇬🇧", p.enTitle]].map(([l, f, tt]) => `<p class="eyebrow" style="color:var(--lavender);margin-top:10px">${f} ${name(l)} · ${esc(tt)}</p>${w.items.filter((i) => i.lang === l).map((i) => item(i, dn)).join("")}`).join("") : ""}</div>`;
       }).join("")}</section>`).join("")
       + `<p class="faint">İşaretler hesabına kaydedilir; telefon ve bilgisayarda aynı görünür.</p>`;
-    return { active: "me", body: page("Dil planı · 9 hafta", sub, body, { back: "#/langs" }) };
+    return { active: "me", body: page(`Dil planı · ${SP.WEEKS.length} hafta`, sub, body, { back: "#/langs" }) };
   };
   V.studyPlanCard = () => {
     const t = todayKey(), w = SP.current(t); if (!w) return "";
@@ -300,4 +300,110 @@ export function installPlan(V) {
     return `<div class="glass card"><a class="hr" href="#/plan"><div class="grow"><strong>Dil planı · ${w.n}. hafta</strong><p class="faint" style="${od ? "color:var(--warning)" : ""}">${span(w)} · ${c}/${w.items.length} tamam${od ? ` · ${od} geride` : ""}</p></div><span class="chev">›</span></a>
       ${open.length ? open.slice(0, 3).map((i) => item(i, dn)).join("") + (open.length > 3 ? `<p class="faint">+${open.length - 3} madde daha</p>` : "") : `<p class="muted" style="color:var(--mint)">Bu haftanın maddeleri bitti ✓</p>`}</div>`;
   };
+}
+
+/* ---------------- Aylık sağlık planı (Android HealthPlanScreen ile aynı) ---------------- */
+import * as HP from "./lib/healthplan.js";
+import { dayValue } from "./lib/life.js";
+export function installHealth(V) {
+  const { ctx, A, F, R, ui } = V;
+  const { S, W, esc, todayKey, toast } = ctx;
+  const { page, card, openModal } = V.h;
+  const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+  const MONTHS = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+  const ymName = (ym) => `${MONTHS[+ym.slice(5) - 1]} ${ym.slice(0, 4)}`;
+  const ymAdd = (ym, n) => { const d = new Date(+ym.slice(0, 4), +ym.slice(5) - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+  const k1 = (x) => String(Math.round(x * 10) / 10).replace(".", ",");
+  const save = (p) => { const cur = { ...(S.settings?.[HP.KEY] || {}) }; cur[p.ym] = HP.toMap(p); W.setting(HP.KEY, cur); };
+  const del = (ym) => { const cur = { ...(S.settings?.[HP.KEY] || {}) }; delete cur[ym]; W.setting(HP.KEY, cur); };
+  const bodyDay = (t) => { const b = S.bodyDays[t] || {}; return { idle: b.idle || [], snackKcal: b.snackKcal || 0, offPlan: b.offPlan || 0, treat: !!b.treat, meals: { ...(b.meals || {}) }, eaten: [...(b.eaten || [])], moves: [...(b.moves || [])], steps: b.steps || 0 }; };
+  const tick = (k, m, bd) => { const id = HP.moveId(k), done = bd.moves.includes(id);
+    return `<button class="plan-item ${done ? "done" : ""}" data-a="hpMove" data-id="${id}"><span class="box">${done ? "✓" : ""}</span><span class="grow">${esc(m.name)}<br><span class="faint">${esc(m.dose)} · ${esc(m.place)}</span></span></button>`; };
+  A.hpMove = (el) => { const t = todayKey(), bd = bodyDay(t), id = el.dataset.id; bd.moves = bd.moves.includes(id) ? bd.moves.filter((x) => x !== id) : [...bd.moves, id]; return ctx.saveBodyDay(t, bd); };
+  A.hpOpen = () => { ui.hpOpen = !ui.hpOpen; ctx.render(); };
+  V.healthTodayCard = (all = false) => {
+    const t = todayKey(), p = HP.active(S.settings, t); if (!p) return "";
+    const bd = bodyDay(t), due = p.moves.map((m, k) => [k, m]).filter(([, m]) => HP.dueOn(m, t)); if (!due.length) return "";
+    const done = due.filter(([k]) => bd.moves.includes(HP.moveId(k))).length, open = all || ui.hpOpen;
+    return `<div class="glass card" style="margin-top:12px"><button class="hr plan-head" data-a="hpOpen"><div class="grow"><strong>Bugünün sporu</strong><p class="faint">${done}/${due.length} hareket · ${ymName(t.slice(0, 7))} planı</p></div>${done === due.length ? '<span class="tag mint">bitti</span>' : ""}<span class="faint">${open ? "▾" : "›"}</span></button>
+      ${open ? due.map(([k, m]) => tick(k, m, bd)).join("") : ""}</div>`;
+  };
+  V.healthPlanCard = () => { const t = todayKey(), p = HP.active(S.settings, t); if (!p) return "";
+    return `<a class="glass card" href="#/health" style="margin-top:12px"><div class="hr"><div class="grow"><strong>Sağlık planı · ${ymName(t.slice(0, 7))}</strong><p class="faint">${p.kcalMin}–${p.kcalMax} kcal · ${p.protein} g protein · ay hedefi ${k1(p.targetKg)} kg</p></div><span class="chev">›</span></div></a>`; };
+
+  R.health = (ymArg) => {
+    const t = todayKey(), ym = ymArg || t.slice(0, 7), own = HP.of(S.settings, ym), act = own || HP.active(S.settings, `${ym}-28`);
+    const nav = `<div class="row2"><a class="ghost block" href="#/health/${ymAdd(ym, -1)}">‹ ${ymName(ymAdd(ym, -1))}</a><a class="ghost block" href="#/health/${ymAdd(ym, 1)}">${ymName(ymAdd(ym, 1))} ›</a></div>`;
+    if (!act) return { active: "body", body: page("Sağlık planı", ymName(ym), nav + card(`<p class="muted">Bu ay ve öncesi için plan yok.</p>`), { back: "#/bodytab" }) };
+    const p = own || act, ed = !!own;
+    let b = nav;
+    if (!own) b += card(`<h2>${ymName(ym)} planı henüz yok</h2><p class="muted">${ymName(act.ym)} planı kullanılıyor. Kopyala, sonra kilo, kalori ve sporu bu aya göre güncelle.</p><button class="primary block" data-a="hpCopy" data-ym="${ym}" data-from="${act.ym}">${ymName(act.ym)} planından kopyala</button>`, "strong");
+    if (ym <= t.slice(0, 7)) {
+      const li = ctx.lifeInputs(), r = HP.report(p, ym, t, S.bodyDays, S.weights, (d) => dayValue("sleep_h", d, li));
+      const row = (a, v) => `<div class="hr"><span class="faint">${a}</span><span>${v}</span></div>`;
+      b += `<section class="section"><h3>${ym === t.slice(0, 7) ? "Bu ay · plan ve gerçek" : "Ay karnesi"}</h3>${card(`<div class="stats"><div class="stat"><span class="big" style="${r.avgKcal != null && r.avgKcal >= p.kcalMin && r.avgKcal <= p.kcalMax ? "color:var(--mint)" : ""}">${r.avgKcal ?? "—"}</span><span class="faint">ort. kcal</span></div>
+        <div class="stat"><span class="big" style="${(r.avgProtein || 0) >= p.protein ? "color:var(--mint)" : ""}">${r.avgProtein != null ? r.avgProtein + " g" : "—"}</span><span class="faint">ort. protein</span></div><div class="stat"><span class="big">${r.sportDays}</span><span class="faint">spor günü</span></div></div>
+        ${row("Kalori hedefinde gün", `${r.inRangeDays}/${r.mealDays} (hedef ${p.kcalMin}–${p.kcalMax})`)}${row("Adım ortalaması", r.avgSteps != null ? `${r.avgSteps} · hedef ${p.steps}` : "veri yok")}
+        ${row("Uyku ortalaması", r.avgSleep != null ? `${k1(r.avgSleep)} sa · hedef ${k1(p.sleepMin)}–${k1(p.sleepMax)}` : "veri yok")}
+        ${row("Kilo", r.kgFirst != null ? `${k1(r.kgFirst)} → ${k1(r.kgLast)} kg · hedef ${k1(p.targetKg)}` : `tartı yok · hedef ${k1(p.targetKg)}`)}${row("Hareket işareti", `${r.movesDone} (${r.days} günde)`)}
+        ${r.kgLast != null && r.kgLast <= p.targetKg ? '<p style="color:var(--mint)">Ay hedefine ulaştın ✓</p>' : ""}<p class="faint">Tartıyı diyaliz sonrası gir; karşılaştırma yalnızca girilen tartılarla yapılır.</p>`, "strong")}</section>`;
+    }
+    if (ym === t.slice(0, 7)) b += V.healthTodayCard(true);
+    const lim = (x) => (x ? `<br><span class="faint">${esc(x)}</span>` : "");
+    const mrow = (a, v, l) => `<div class="hr"><strong>${a}</strong><span style="text-align:right">${v}${lim(l)}</span></div>`;
+    const head = (title, act2) => `<div class="hr" style="margin-top:22px"><h3 style="margin:0">${title}</h3>${ed && act2 ? act2 : ""}</div>`;
+    b += head("Beslenme", `<button class="linkish" data-a="hpEdit" data-ym="${ym}">Düzenle</button>`) + card(mrow("Kalori", `${p.kcalMin}–${p.kcalMax} kcal`, p.limits.kcal) + mrow("Protein", `${p.protein} g`, p.limits.protein) + mrow("Sağlıklı yağ", `${p.fat} g`, p.limits.fat)
+      + mrow("Karbonhidrat", `${p.carb} g`, p.limits.carb) + mrow("Lif", `${p.fiber} g`, p.limits.fiber) + (p.fluidMl > 0 ? mrow("Sıvı", `≤ ${p.fluidMl} ml`, "Nefroloji sınırı") : "")
+      + (HP.macroKcal(p) > p.kcalMax + 30 ? `<p style="color:var(--warning)">Makrolar ≈ ${HP.macroKcal(p)} kcal ediyor; kalori üst sınırının (${p.kcalMax}) üstünde.</p>` : ""));
+    b += head("Kilo ve uyku", `<button class="linkish" data-a="hpEdit" data-ym="${ym}">Düzenle</button>`) + card(`<div class="stats"><div class="stat"><span class="big">${k1(p.startKg)}</span><span class="faint">ay başı kg</span></div><div class="stat"><span class="big" style="color:var(--mint)">${k1(p.targetKg)}</span><span class="faint">ay hedefi</span></div><div class="stat"><span class="big">${k1(p.longKg)}</span><span class="faint">uzun vade</span></div></div>
+      <p>Uyku ${k1(p.sleepMin)}–${k1(p.sleepMax)} saat · yatış ${esc(p.bed)} · kalkış ${esc(p.wake)}</p><p class="faint">Adım hedefi ${p.steps}</p>`);
+    b += head("Egzersiz ve spor", `<button class="linkish" data-a="hpMoveEdit" data-ym="${ym}" data-k="new">Ekle</button>`) + card(p.moves.map((m, k) => `<button class="hr plan-head" ${ed ? `data-a="hpMoveEdit" data-ym="${ym}" data-k="${k}"` : ""} style="padding:6px 0"><span class="grow">${esc(m.name)}<br><span class="faint">${m.days.length ? m.days.map((d) => DAYS[d - 1]).join(" ") : "her gün"}</span></span><span>${esc(m.dose)}</span><span class="tag ${/ev/i.test(m.place) ? "" : "mint"}" style="margin-left:8px">${esc(m.place)}</span></button>`).join("") || `<p class="muted">Hareket yok.</p>`);
+    b += head("Duygusal ve enerji", `<button class="linkish" data-a="hpEmoEdit" data-ym="${ym}" data-k="new">Ekle</button>`) + card(p.emo.map((e, k) => `<button class="plan-head" ${ed ? `data-a="hpEmoEdit" data-ym="${ym}" data-k="${k}"` : ""} style="padding:6px 0;display:block"><div class="hr"><strong>${esc(e.name)}</strong><span style="color:var(--mint)">${esc(e.target)}</span></div>${e.limit ? `<span class="faint">${esc(e.limit)}</span>` : ""}</button>`).join(""));
+    b += `<section class="section"><h3>Öğünler · ${HP.vardiyas(p)} vardiya</h3><p class="muted">Günler sırayla döner; bugün ${HP.vardiyaOf(p, t)}. vardiya. Yediğini Beslenme ekranında işaretlersin.</p>${HP.SLOTS.map(([slot, label]) => card(`<p class="eyebrow" style="color:var(--lavender)">${label}</p>${(p.meals[slot] || []).map((m, k) => `<button class="plan-head" ${ed ? `data-a="hpMealEdit" data-ym="${ym}" data-slot="${slot}" data-k="${k}"` : ""} style="display:block;padding:6px 0"><div class="hr"><strong>${k + 1}. ${esc(m.name)}</strong><span class="faint">~${m.kcal} kcal · ${m.protein} g</span></div><span class="faint">${esc(m.items.join(" · "))}</span></button>`).join("")}${ed ? `<button class="linkish" data-a="hpMealEdit" data-ym="${ym}" data-slot="${slot}" data-k="new">+ Seçenek ekle</button>` : ""}`)).join("")}</section>`;
+    if (ed && own.ym !== "2027-01") b += `<button class="linkish" style="color:var(--critical)" data-a="hpDelete" data-ym="${ym}">${ymName(ym)} planını sil</button>`;
+    return { active: "body", body: page("Sağlık planı", ymName(ym) + (!own ? ` · ${ymName(act.ym)} planı geçerli` : ""), b, { back: "#/bodytab" }) };
+  };
+  const planOf = (el) => HP.of(S.settings, el.dataset.ym || el.get?.("ym"));
+  A.hpCopy = (el) => { const from = HP.of(S.settings, el.dataset.from), last = S.weights[S.weights.length - 1]; save({ ...from, ym: el.dataset.ym, startKg: last ? last.kg : from.startKg }); toast(`${ymName(el.dataset.ym)} planı oluşturuldu`); };
+  A.hpDelete = (el) => { if (!confirm("Bu ayın planı silinsin mi?")) return; del(el.dataset.ym); };
+  const inp = (n, l, v, type = "text") => `<label class="field">${l}<input name="${n}" value="${esc(String(v ?? ""))}" ${type === "num" ? 'inputmode="decimal"' : ""}></label>`;
+  const num = (x, d) => { const v = Number(String(x ?? "").replace(",", ".")); return Number.isFinite(v) && String(x).trim() !== "" ? v : d; };
+  A.hpEdit = (el) => { const p = planOf(el);
+    openModal(`<form data-f="hpTargets" class="stack"><h2>${ymName(p.ym)} · hedefler</h2><input type="hidden" name="ym" value="${p.ym}">
+      <div class="row2">${inp("kcalMin", "Kalori en az", p.kcalMin, "num")}${inp("kcalMax", "Kalori en çok", p.kcalMax, "num")}</div>${inp("lim_kcal", "Kalori · kritik sınır", p.limits.kcal)}
+      <div class="row2">${inp("protein", "Protein g", p.protein, "num")}${inp("fat", "Yağ g", p.fat, "num")}</div><div class="row2">${inp("carb", "Karbonhidrat g", p.carb, "num")}${inp("fiber", "Lif g", p.fiber, "num")}</div>
+      ${inp("lim_protein", "Protein · kritik sınır", p.limits.protein)}${inp("lim_fat", "Yağ · kritik sınır", p.limits.fat)}${inp("lim_carb", "Karbonhidrat · kritik sınır", p.limits.carb)}${inp("lim_fiber", "Lif · kritik sınır", p.limits.fiber)}
+      <div class="row2">${inp("startKg", "Ay başı kg", k1(p.startKg), "num")}${inp("targetKg", "Ay hedefi kg", k1(p.targetKg), "num")}</div><div class="row2">${inp("longKg", "Uzun vade kg", k1(p.longKg), "num")}${inp("steps", "Adım", p.steps, "num")}</div>
+      <div class="row2">${inp("sleepMin", "Uyku en az sa", k1(p.sleepMin), "num")}${inp("sleepMax", "Uyku en çok sa", k1(p.sleepMax), "num")}</div><div class="row2">${inp("bed", "Yatış", p.bed)}${inp("wake", "Kalkış", p.wake)}</div>
+      ${inp("fluidMl", "Günlük sıvı sınırı ml (yoksa 0)", p.fluidMl, "num")}<button class="primary block">Kaydet</button></form>`); };
+  F.hpTargets = (fd) => { const p = HP.of(S.settings, fd.get("ym")), g = (k, d) => num(fd.get(k), d);
+    save({ ...p, kcalMin: g("kcalMin", p.kcalMin), kcalMax: g("kcalMax", p.kcalMax), protein: g("protein", p.protein), fat: g("fat", p.fat), carb: g("carb", p.carb), fiber: g("fiber", p.fiber),
+      startKg: g("startKg", p.startKg), targetKg: g("targetKg", p.targetKg), longKg: g("longKg", p.longKg), steps: g("steps", p.steps), sleepMin: g("sleepMin", p.sleepMin), sleepMax: g("sleepMax", p.sleepMax),
+      bed: String(fd.get("bed") || ""), wake: String(fd.get("wake") || ""), fluidMl: g("fluidMl", 0), limits: Object.fromEntries(["kcal", "protein", "fat", "carb", "fiber"].map((k) => [k, String(fd.get(`lim_${k}`) || "")])) });
+    V.closeModal(); toast("Plan güncellendi"); };
+  A.hpMoveEdit = (el) => { const p = planOf(el), k = el.dataset.k, m = k === "new" ? { name: "", dose: "3 × 10", place: "Ev", days: [] } : p.moves[+k];
+    openModal(`<form data-f="hpMove" class="stack"><h2>${k === "new" ? "Hareket ekle" : "Hareketi düzenle"}</h2><input type="hidden" name="ym" value="${p.ym}"><input type="hidden" name="k" value="${k}">
+      ${inp("name", "Hareket", m.name)}<div class="row2">${inp("dose", "Set × tekrar", m.dose)}${inp("place", "Yer", m.place)}</div>
+      <p class="muted">Günler (hiçbiri seçili değilse her gün)</p><div class="checks">${DAYS.map((d, i) => `<label><input type="checkbox" name="d${i + 1}" ${m.days.includes(i + 1) ? "checked" : ""}>${d}</label>`).join("")}</div>
+      <div class="row2">${k !== "new" ? `<button type="button" class="ghost" data-a="hpMoveDel" data-ym="${p.ym}" data-k="${k}">Sil</button>` : ""}<button class="primary">Kaydet</button></div></form>`); };
+  F.hpMove = (fd) => { const p = HP.of(S.settings, fd.get("ym")), k = fd.get("k"), name = String(fd.get("name") || "").trim(); if (!name) return;
+    const m = { name, dose: String(fd.get("dose") || "").trim(), place: String(fd.get("place") || "").trim(), days: [1, 2, 3, 4, 5, 6, 7].filter((d) => fd.get(`d${d}`)) };
+    const moves = [...p.moves]; if (k === "new") moves.push(m); else moves[+k] = m; save({ ...p, moves }); V.closeModal(); };
+  A.hpMoveDel = (el) => { const p = planOf(el); save({ ...p, moves: p.moves.filter((_, i) => i !== +el.dataset.k) }); V.closeModal(); };
+  A.hpEmoEdit = (el) => { const p = planOf(el), k = el.dataset.k, e = k === "new" ? { name: "", target: "", limit: "" } : p.emo[+k];
+    openModal(`<form data-f="hpEmo" class="stack"><h2>${k === "new" ? "Gösterge ekle" : "Göstergeyi düzenle"}</h2><input type="hidden" name="ym" value="${p.ym}"><input type="hidden" name="k" value="${k}">
+      ${inp("name", "Gösterge", e.name)}${inp("target", "Hedef aralık", e.target)}${inp("limit", "Kritik sınır", e.limit)}
+      <div class="row2">${k !== "new" ? `<button type="button" class="ghost" data-a="hpEmoDel" data-ym="${p.ym}" data-k="${k}">Sil</button>` : ""}<button class="primary">Kaydet</button></div></form>`); };
+  F.hpEmo = (fd) => { const p = HP.of(S.settings, fd.get("ym")), k = fd.get("k"), name = String(fd.get("name") || "").trim(); if (!name) return;
+    const e = { name, target: String(fd.get("target") || "").trim(), limit: String(fd.get("limit") || "").trim() }, emo = [...p.emo]; if (k === "new") emo.push(e); else emo[+k] = e; save({ ...p, emo }); V.closeModal(); };
+  A.hpEmoDel = (el) => { const p = planOf(el); save({ ...p, emo: p.emo.filter((_, i) => i !== +el.dataset.k) }); V.closeModal(); };
+  A.hpMealEdit = (el) => { const p = planOf(el), slot = el.dataset.slot, k = el.dataset.k, list = p.meals[slot] || [], m = k === "new" ? { name: "", items: [], kcal: "", protein: "" } : list[+k];
+    openModal(`<form data-f="hpMeal" class="stack"><h2>${HP.SLOTS.find((x) => x[0] === slot)[1]} · ${k === "new" ? "seçenek ekle" : `${+k + 1}. vardiya`}</h2><input type="hidden" name="ym" value="${p.ym}"><input type="hidden" name="slot" value="${slot}"><input type="hidden" name="k" value="${k}">
+      ${inp("name", "Öğün adı", m.name)}<label class="field">İçerik (her satır bir madde)<textarea name="items" style="min-height:120px">${esc(m.items.join("\n"))}</textarea></label>
+      <div class="row2">${inp("kcal", "kcal", m.kcal, "num")}${inp("protein", "Protein g", m.protein, "num")}</div>
+      <div class="row2">${k !== "new" && list.length > 1 ? `<button type="button" class="ghost" data-a="hpMealDel" data-ym="${p.ym}" data-slot="${slot}" data-k="${k}">Sil</button>` : ""}<button class="primary">Kaydet</button></div></form>`); };
+  F.hpMeal = (fd) => { const p = HP.of(S.settings, fd.get("ym")), slot = fd.get("slot"), k = fd.get("k"), name = String(fd.get("name") || "").trim(); if (!name) return;
+    const m = { name, items: String(fd.get("items") || "").split("\n").map((x) => x.replace(/^•/, "").trim()).filter(Boolean), kcal: Math.trunc(num(fd.get("kcal"), 0)), protein: Math.trunc(num(fd.get("protein"), 0)) };
+    const list = [...(p.meals[slot] || [])]; if (k === "new") list.push(m); else list[+k] = m; save({ ...p, meals: { ...p.meals, [slot]: list } }); V.closeModal(); };
+  A.hpMealDel = (el) => { const p = planOf(el), slot = el.dataset.slot; save({ ...p, meals: { ...p.meals, [slot]: p.meals[slot].filter((_, i) => i !== +el.dataset.k) } }); V.closeModal(); };
 }

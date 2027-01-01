@@ -89,6 +89,7 @@ sealed interface Screen {
     data object Brotherhood : Screen
     data object Levels : Screen
     data object StudyPlan : Screen
+    data object HealthPlan : Screen
 }
 
 /** Gönüllü yalnızlık ve benzeri hazır şablonlar alışkanlık sihirbazını önceden doldurur. */

@@ -180,7 +180,7 @@ fun LanguagesScreen() {
             }
         }
         StudyPlanTodayCard()
-        if (com.omeronur.gelisio.data.StudyPlan.current(today) == null) GlassButton("Dil planı · 9 hafta (Rusça + İngilizce)", { Nav.push(Screen.StudyPlan) }, Modifier.fillMaxWidth(), color = G.lavender)
+        if (com.omeronur.gelisio.data.StudyPlan.current(today) == null) GlassButton("Dil planı · 13 hafta (Rusça + İngilizce)", { Nav.push(Screen.StudyPlan) }, Modifier.fillMaxWidth(), color = G.lavender)
         allLangs(profile).forEach { def ->
             val cfg = langCfg(profile, def.key)
             val todayMin = langMinutes(logs, def.key, today, today)

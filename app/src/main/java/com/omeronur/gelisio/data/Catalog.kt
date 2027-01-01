@@ -97,6 +97,7 @@ object Catalog {
 }
 
 const val PROTEIN_TARGET = 130
+val proteinTarget: Int get() = HealthPlans.active()?.protein ?: PROTEIN_TARGET
 private val MIN_PROTEIN = mapOf("breakfast" to 30, "lunch" to 35, "snack" to 12, "dinner" to 35)
 
 /**
@@ -105,6 +106,17 @@ private val MIN_PROTEIN = mapOf("breakfast" to 30, "lunch" to 35, "snack" to 12,
  * Toplam protein hedefin altında kalırsa en çok kazandıran öğün yükseltilir (kullanıcının seçtiğine dokunulmaz).
  */
 fun dayPlan(date: LocalDate, cat: CatalogData, day: BodyDay?, sessionDay: Boolean): Map<String, Meal> {
+    // Aylık sağlık planı varsa öğünler onun vardiyalarından gelir: tüm gün aynı vardiya, günler sırayla döner
+    HealthPlans.active(date)?.let { hp ->
+        val v = hp.vardiyaOf(date) - 1
+        return linkedMapOf<String, Meal>().apply {
+            MEAL_SLOTS.forEach { (slot, _) ->
+                val opts = hp.options(slot)
+                if (opts.isEmpty()) return@forEach
+                this[slot] = day?.meals?.get(slot)?.let { id -> opts.firstOrNull { it.id == id } } ?: opts[v % opts.size]
+            }
+        }
+    }
     val plan = linkedMapOf<String, Meal>()
     val fixed = mutableSetOf<String>()
     MEAL_SLOTS.forEachIndexed { offset, (slot, _) ->
@@ -138,8 +150,8 @@ fun mealFor(slot: String, date: LocalDate, cat: CatalogData, day: BodyDay?, sess
     dayPlan(date, cat, day, sessionDay)[slot]
 
 /** Bir sonraki seçenek (Değiştir düğmesi). */
-fun nextMeal(slot: String, current: Meal?, cat: CatalogData): Meal? {
-    val list = cat.meals[slot].orEmpty()
+fun nextMeal(slot: String, current: Meal?, cat: CatalogData, date: LocalDate = LocalDate.now()): Meal? {
+    val list = HealthPlans.active(date)?.options(slot) ?: cat.meals[slot].orEmpty()
     if (list.isEmpty()) return null
     val i = list.indexOfFirst { it.id == current?.id }
     return list[(i + 1).mod(list.size)]

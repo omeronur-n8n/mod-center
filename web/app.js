@@ -15,6 +15,7 @@ import * as CH from "./lib/charts.js";
 import { LifeSettings, HOBBY_IDEAS } from "./lib/settings.js";
 import { Hue, logoSvg } from "./lib/hue.js";
 import { makeV2 } from "./v2.js";
+import * as HP from "./lib/healthplan.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyBG2Uovxbp8xxTHPFJX2Tnxv8_1UjMcUEo",
@@ -36,7 +37,7 @@ let DEMO_TODAY = null;
 const RULES_MSG = "Firestore kuralları erişimi engelliyor. Kuralları Firebase konsolunda Firestore → Kurallar bölümüne yapıştırıp yayınla.";
 const DIM = { physical: "Fiziksel", mental: "Zihinsel", spiritual: "Ruhsal", social: "Sosyal" };
 const PHIL = [["monastic", "Keşiş"], ["bimodal", "Çift modlu"], ["rhythmic", "Ritmik"], ["journalistic", "Gazeteci"]];
-const APP_VERSION = "2.5.0";
+const APP_VERSION = "2.6.0";
 const DAYS = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 const TABS = [
   { href: "#/today", label: "Bugün", id: "today", icon: "M3 12l9-8 9 8M5 10v10h14V10" },
@@ -1469,18 +1470,19 @@ function viewMeals() {
   const kcal = Object.values(plan).reduce((a, m) => a + m.kcal, 0);
   const prot = Object.values(plan).reduce((a, m) => a + m.protein, 0);
   const ate = T.MEAL_SLOTS.filter(([s]) => eaten.includes(s)).reduce((a, [s]) => a + (plan[s]?.protein || 0), 0);
-  return `<a class="back" href="#/transform">‹ Dönüşüm</a>
-  <header class="head"><div><p class="eyebrow">${isSession(t) ? "Seans günü · taşınabilir seçenekler önde" : "Bugünün 4 öğünü"}</p><h1>Beslenme</h1></div></header>
+  const hp = HP.active(S.settings, t), pt = hp ? hp.protein : T.PROTEIN_TARGET;
+  return `<a class="back" href="#/bodytab">‹ Beden</a>
+  <header class="head"><div><p class="eyebrow">${hp ? `Sağlık planı · ${HP.vardiyaOf(hp, t)}. vardiya · hedef ${hp.kcalMin}–${hp.kcalMax} kcal` : isSession(t) ? "Seans günü · taşınabilir seçenekler önde" : "Bugünün 4 öğünü"}</p><h1>Beslenme</h1></div></header>
   <div class="glass card strong"><div class="stats">
     <div class="stat"><span class="faint">Plan</span><span class="big">${kcal}</span><span class="faint">kcal</span></div>
-    <div class="stat"><span class="faint">Protein</span><span class="big" style="${prot >= T.PROTEIN_TARGET ? "color:var(--mint)" : ""}">${prot} g</span></div>
+    <div class="stat"><span class="faint">Protein</span><span class="big" style="${prot >= pt ? "color:var(--mint)" : ""}">${prot} g</span></div>
     <div class="stat"><span class="faint">Yendi</span><span class="big">${eaten.length}/4</span></div></div>
-    <p class="faint">Yenen protein: ${ate} g / hedef ${T.PROTEIN_TARGET} g</p></div>
+    <p class="faint">Yenen protein: ${ate} g / hedef ${pt} g</p></div>
   ${T.MEAL_SLOTS.map(([slot, label]) => {
     const m = plan[slot]; if (!m) return "";
     const done = eaten.includes(slot);
     return `<section class="section"><div class="glass card meal ${done ? "strong" : ""}">
-      <div class="hr"><p class="eyebrow" style="color:var(--lavender)">${label}</p>${saltTag(m.salt)}</div>
+      <div class="hr"><p class="eyebrow" style="color:var(--lavender)">${label}</p>${m.salt ? saltTag(m.salt) : (m.tags || []).includes("plan") ? `<span class="tag">${(m.tags.find((x) => /^v\d$/.test(x)) || "v1").slice(1)}. vardiya</span>` : ""}</div>
       <h2 style="font-size:21px">${esc(m.name)}</h2>
       <ul>${m.items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
       <p class="faint">~${m.kcal} kcal · ${m.protein} g protein</p>
@@ -1489,8 +1491,8 @@ function viewMeals() {
       ${m.url ? `<a class="linkish" style="color:var(--mint)" href="${esc(m.url)}" target="_blank" rel="noopener">Tarifi aç · ${esc(new URL(m.url).host.replace(/^www\./, ""))} ›</a>` : ""}
       ${slot === "snack" ? "" : `<button class="linkish" style="color:var(--lavender)" data-a="recipeFor" data-q="${esc(T.recipeQueryFor(m))}" data-slot="${slot}">${U.recipeSlot === slot ? "Tarifleri kapat" : `Tarif bul · ${T.RECIPE_NAME}`}</button>
       ${U.recipeSlot === slot ? recipeList(T.recipeQueryFor(m), 4) : ""}`}
-      <button class="linkish" data-a="mealPick" data-slot="${slot}">${U.mealPick === slot ? "Seçenekleri kapat" : `Tüm seçenekler (${S.cat.meals[slot].length})`}</button>
-      ${U.mealPick === slot ? S.cat.meals[slot].map((o) => `<button class="glass item" style="width:100%;text-align:left" data-a="mealSet" data-slot="${slot}" data-id="${o.id}">
+      <button class="linkish" data-a="mealPick" data-slot="${slot}">${U.mealPick === slot ? "Seçenekleri kapat" : `Tüm seçenekler (${T.mealOptions(slot, t, S.cat).length})`}</button>
+      ${U.mealPick === slot ? T.mealOptions(slot, t, S.cat).map((o) => `<button class="glass item" style="width:100%;text-align:left" data-a="mealSet" data-slot="${slot}" data-id="${o.id}">
         <span class="grow"><strong style="${o.id === m.id ? "color:var(--mint)" : ""}">${esc(o.name)}</strong><br><span class="faint">${esc(o.items.join(" · "))}</span></span><span class="faint">${o.protein} g</span></button>`).join("") : ""}
     </div></section>`;
   }).join("")}
@@ -1579,7 +1581,8 @@ function viewBodyTab() {
   return `<header class="head"><div><p class="eyebrow">${BodyGuide.phases[T.phaseIndex(p.bodyStart, t)][0]}</p><h1>Beden</h1></div></header>
   <a class="glass card strong" href="#/body"><div class="hr"><span class="big">${fmtKg(cur)} <span class="faint">kg</span></span>
     <span class="muted">${fmtKg(Math.max(0, cur - p.targetKg))} kg kaldı · hedef ${fmtKg(p.targetKg)}</span></div>${bar((p.startKg - cur) / Math.max(0.1, p.startKg - p.targetKg))}</a>
-  <div class="glass card" style="margin-top:12px"><div class="hr"><span class="big">${(bd.steps || 0).toLocaleString("tr")}</span><span class="faint">adım (telefondan)</span></div>${bar((bd.steps || 0) / 6000)}</div>
+  <div class="glass card" style="margin-top:12px"><div class="hr"><span class="big">${(bd.steps || 0).toLocaleString("tr")}</span><span class="faint">adım (telefondan)</span></div>${bar((bd.steps || 0) / (HP.active(S.settings, t)?.steps || 6000))}</div>
+  ${V2.V.healthTodayCard()}${V2.V.healthPlanCard()}
   <section class="section"><div class="tiles">
     ${tile("#/meals", "🍽️", "Beslenme", `${(bd.eaten || []).length}/4 öğün yendi`)}${tile("#/moves", "🚶", "Hareket", (bd.moves || []).length ? "rutin ✓" : "10 dk rutin")}
     ${tile("#/body", "⚖️", "Kilo planı", "Tartı, faz, rehber")}${tile("#/idle", "⚡", "Boşta kaldım", "Su + 10 dk kalk")}
@@ -1603,7 +1606,7 @@ function viewLangs() {
   const session = isSession(t), enCourse = T.langCfg(p, "en").courseDays.includes(dow(t));
   return `<a class="back" href="#/growth">‹ Gelişim</a>
   <header class="head"><div><p class="eyebrow">${T.langMinutes(logs, null, T.weekStart(t), t)} dk bu hafta · seri ${T.langStreak(logs, null, t)} gün</p><h1>Diller</h1></div></header>
-  ${V2.V.studyPlanCard() || `<a class="ghost block" href="#/plan">Dil planı · 9 hafta (Rusça + İngilizce)</a>`}
+  ${V2.V.studyPlanCard() || `<a class="ghost block" href="#/plan">Dil planı · 13 hafta (Rusça + İngilizce)</a>`}
   ${session ? `<div class="glass card strong"><h2>Seans günü: 3 saat dil</h2><p class="muted">90 dk Rusça + 90 dk İngilizce. Seans bitince ikisini birden kaydet.</p>
     <button class="primary block" data-a="langSession">Seans dilini kaydet (2 × 90 dk)</button></div>` : ""}
   ${T.allLangs(p).map((L) => {
@@ -1903,7 +1906,7 @@ const A = {
   },
   mealSet: (el) => { const bd = bodyDay(); bd.meals[el.dataset.slot] = el.dataset.id; U.mealPick = null; return saveBodyDay(bd); },
   mealSwap: (el) => {
-    const list = S.cat.meals[el.dataset.slot], i = list.findIndex((m) => m.id === el.dataset.id);
+    const list = T.mealOptions(el.dataset.slot, todayKey(), S.cat), i = list.findIndex((m) => m.id === el.dataset.id);
     const bd = bodyDay(); bd.meals[el.dataset.slot] = list[(i + 1) % list.length].id; return saveBodyDay(bd);
   },
   recipeFor: (el) => { U.recipeSlot = U.recipeSlot === el.dataset.slot ? null : el.dataset.slot; render(); },
@@ -2255,8 +2258,12 @@ async function addLangLog(lang, minutes, kind) {
   if (DEMO) { S.langLogs = [{ id: ref.id, ...x }, ...S.langLogs]; scheduleRender(); return; }
   await setDoc(ref, x);
 }
+T.setPlanHook({
+  day: (d, bd) => { const p = HP.active(S.settings, d); return p ? HP.dayMeals(p, d, bd) : null; },
+  options: (slot, d) => { const p = HP.active(S.settings, d); return p ? HP.options(p, slot) : null; },
+});
 const V2 = makeV2({ S, W, T, esc, toast, render: () => render(), scheduleRender, todayKey, lifeInputs, fmtLong, fmtShort, scoreOf, stepGoal, addDays, colRef, download, addLangLog, fail: (e) => fail(e),
-  version: APP_VERSION, sessDate, weekReport, getRun, markHabit: (id, s, d) => markHabit(id, s, d), allLangs, viewNotifications,
+  version: APP_VERSION, sessDate, saveBodyDay: (t, bd) => { S.bodyDays = { ...S.bodyDays, [t]: bd }; scheduleRender(); return setDoc(doc(colRef("bodyDays"), t), bd).catch(fail); }, weekReport, getRun, markHabit: (id, s, d) => markHabit(id, s, d), allLangs, viewNotifications,
   saveProfile: (patch) => { S.profile = { ...S.profile, ...patch }; scheduleRender(); if (DEMO) return; return setDoc(userRef(), { ...patch, updatedAt: serverTimestamp() }, { merge: true }).catch(fail); },
   saveDoc: (col, obj) => { const { id, ...rest } = obj; const ref = id ? doc(colRef(col), id) : doc(colRef(col)); const arr = S[col] || []; const x = { id: ref.id, ...rest };
     S[col] = arr.some((y) => y.id === ref.id) ? arr.map((y) => (y.id === ref.id ? x : y)) : [x, ...arr]; scheduleRender(); if (!DEMO) setDoc(ref, rest).catch(fail); return ref.id; },

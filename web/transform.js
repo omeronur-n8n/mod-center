@@ -129,7 +129,12 @@ const MIN_P = { breakfast: 30, lunch: 35, snack: 12, dinner: 35 };
 const epochDay = (d) => Math.round((Date.UTC(...d.split("-").map((x, i) => (i === 1 ? x - 1 : +x)))) / 86400000);
 
 /** Android'deki dayPlan ile aynı: döngü + protein hedefi; kullanıcının seçtiğine dokunmaz. */
+let planHook = null;
+/** Aylık sağlık planı varsa öğünler ondan gelir (app.js kurar). */
+export const setPlanHook = (f) => { planHook = f; };
+export function mealOptions(slot, date, cat) { return (planHook && planHook.options(slot, date)) || cat?.meals?.[slot] || []; }
 export function dayPlan(date, cat, bd, session) {
+  if (planHook) { const r = planHook.day(date, bd); if (r) return r; }
   const plan = {}, fixed = new Set();
   const pref = (slot, list) => (session && (slot === "breakfast" || slot === "snack") ? (list.filter((m) => m.tags.includes("seans")).length ? list.filter((m) => m.tags.includes("seans")) : list) : list);
   MEAL_SLOTS.forEach(([slot], off) => {

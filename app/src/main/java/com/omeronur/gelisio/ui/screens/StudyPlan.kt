@@ -102,15 +102,15 @@ fun StudyPlanScreen() {
     val settings by Store.settings.collectAsState()
     val dn = StudyPlan.done(settings)
     val now = StudyPlan.weekNo(today)
-    var opened by rememberSaveable { mutableStateOf(setOf((now ?: 1).coerceIn(1, 9))) }
+    var opened by rememberSaveable { mutableStateOf(setOf((now ?: 1).coerceIn(1, StudyPlan.WEEKS.size))) }
     val total = StudyPlan.ALL.size
     val doneN = StudyPlan.ALL.count { it.id in dn }
     val sub = when {
         now == null -> "${StudyPlan.START.trShort()}'da başlıyor"
-        now > 9 -> "Plan bitti · $doneN/$total"
+        now > StudyPlan.WEEKS.size -> "Plan bitti · $doneN/$total"
         else -> "$now. hafta · $doneN/$total madde"
     }
-    SubPage("Dil planı · 9 hafta", subtitle = sub) {
+    SubPage("Dil planı · ${StudyPlan.WEEKS.size} hafta", subtitle = sub) {
         GlassCard(strong = true) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ProgressRing(doneN.toFloat() / total, diameter = 64.dp, strokeWidth = 6.dp) {

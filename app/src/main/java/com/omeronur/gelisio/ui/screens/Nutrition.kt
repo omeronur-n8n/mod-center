@@ -43,7 +43,8 @@ import com.omeronur.gelisio.data.MEAL_SLOTS
 import com.omeronur.gelisio.data.Meal
 import com.omeronur.gelisio.data.Move
 import com.omeronur.gelisio.data.Store
-import com.omeronur.gelisio.data.PROTEIN_TARGET
+import com.omeronur.gelisio.data.proteinTarget
+import com.omeronur.gelisio.data.HealthPlans
 import com.omeronur.gelisio.data.dayPlan
 import com.omeronur.gelisio.data.nextMeal
 import com.omeronur.gelisio.data.routineFor
@@ -85,21 +86,23 @@ fun NutritionScreen() {
     val profile by Store.profile.collectAsState()
     val bd = bodyDays[today] ?: BodyDay(today)
     val sessionDay = today.dayOfWeek.value in profile.dialysisDays
+    val settingsS by Store.settings.collectAsState()
+    val hp = HealthPlans.active(settingsS, today)
     val plan = dayPlan(today, cat, bd, sessionDay)
     val chosen = MEAL_SLOTS.map { (slot, label) -> Triple(slot, label, plan[slot]) }
     val kcal = chosen.sumOf { it.third?.kcal ?: 0 }
     val protein = chosen.sumOf { it.third?.protein ?: 0 }
     val eatenProtein = chosen.filter { it.first in bd.eaten }.sumOf { it.third?.protein ?: 0 }
 
-    SubPage("Beslenme", subtitle = if (sessionDay) "Seans günü · taşınabilir seçenekler önde" else "Bugünün 4 öğünü") {
+    SubPage("Beslenme", subtitle = if (hp != null) "Sağlık planı · ${hp.vardiyaOf(today)}. vardiya · hedef ${hp.kcalMin}–${hp.kcalMax} kcal" else if (sessionDay) "Seans günü · taşınabilir seçenekler önde" else "Bugünün 4 öğünü") {
         GlassCard(strong = true) {
             Row {
                 BigNumber("$kcal", "kcal plan", Modifier.weight(1f))
-                BigNumber("$protein g", "protein plan", Modifier.weight(1f), color = if (protein >= PROTEIN_TARGET) G.mint else G.text)
+                BigNumber("$protein g", "protein plan", Modifier.weight(1f), color = if (protein >= proteinTarget) G.mint else G.text)
                 BigNumber("${bd.eaten.size}/4", "öğün yendi", Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
-            Text("Yenen proteinler: $eatenProtein g / hedef $PROTEIN_TARGET g", style = MaterialTheme.typography.bodySmall)
+            Text("Yenen proteinler: $eatenProtein g / hedef $proteinTarget g", style = MaterialTheme.typography.bodySmall)
         }
 
         chosen.forEach { (slot, label, meal) ->
@@ -134,11 +137,13 @@ fun NutritionScreen() {
 private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd: BodyDay, today: LocalDate) {
     val cat = Catalog.data.value
     var pick by rememberSaveable(slot) { mutableStateOf(false) }
+    val opts = HealthPlans.active(today)?.options(slot) ?: cat.meals[slot].orEmpty()
     var recipe by rememberSaveable(slot) { mutableStateOf(false) }
     GlassCard(strong = eaten) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label.uppercase(com.omeronur.gelisio.ui.components.TR), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = G.lavender)
-            Tag("tuz: ${meal.salt}", saltColor(meal.salt))
+            if (meal.salt.isNotBlank()) Tag("tuz: ${meal.salt}", saltColor(meal.salt))
+            meal.tags.firstOrNull { it.startsWith("v") && it.length <= 3 }?.let { Tag("${it.drop(1)}. vardiya", G.lavender) }
         }
         Spacer(Modifier.height(6.dp))
         Text(meal.name, style = MaterialTheme.typography.titleLarge)
@@ -165,7 +170,7 @@ private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd
                 }, Modifier.weight(1f), icon = GelisioIcons.check)
             }
             GlassButton("Değiştir", {
-                nextMeal(slot, meal, cat)?.let { Store.saveBodyDay(bd.copy(meals = bd.meals + (slot to it.id))) }
+                nextMeal(slot, meal, cat, today)?.let { Store.saveBodyDay(bd.copy(meals = bd.meals + (slot to it.id))) }
             }, Modifier.weight(1f), icon = GelisioIcons.review)
         }
         if (meal.url.isNotBlank()) {
@@ -176,10 +181,10 @@ private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd
             TextAction(if (recipe) "Tarifleri kapat" else "Tarif bul · ${Recipes.NAME}", { recipe = !recipe }, color = G.lavender)
             AnimatedVisibility(recipe) { RecipeResults(Recipes.queryFor(meal), max = 4) }
         }
-        TextAction(if (pick) "Seçenekleri kapat" else "Tüm seçenekler (${cat.meals[slot].orEmpty().size})", { pick = !pick }, color = G.textSecondary)
+        TextAction(if (pick) "Seçenekleri kapat" else "Tüm seçenekler (${opts.size})", { pick = !pick }, color = G.textSecondary)
         AnimatedVisibility(pick) {
             Column {
-                cat.meals[slot].orEmpty().forEachIndexed { i, m ->
+                opts.forEachIndexed { i, m ->
                     Row(
                         Modifier.fillMaxWidth().pressable({
                             Store.saveBodyDay(bd.copy(meals = bd.meals + (slot to m.id)))
@@ -194,7 +199,7 @@ private fun MealCard(slot: String, label: String, meal: Meal, eaten: Boolean, bd
                         Spacer(Modifier.width(8.dp))
                         Text("${m.protein} g", style = MaterialTheme.typography.labelMedium, color = G.textSecondary)
                     }
-                    if (i < cat.meals[slot].orEmpty().lastIndex) Divider()
+                    if (i < opts.lastIndex) Divider()
                 }
             }
         }

@@ -577,6 +577,21 @@ fun BodyTab() {
             }
         }
         StepsCard()
+        HealthTodayCard()
+        run {
+            val hp = com.omeronur.gelisio.data.HealthPlans.active(today)
+            if (hp != null) GlassCard(onClick = { Nav.push(Screen.HealthPlan) }) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(GelisioIcons.physical, G.mint)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Sağlık planı · ${ymName(java.time.YearMonth.from(today))}", style = MaterialTheme.typography.titleMedium)
+                        Text("${hp.kcalMin}–${hp.kcalMax} kcal · ${hp.protein} g protein · ay hedefi ${"%.1f".format(hp.targetKg).replace('.', ',')} kg", style = MaterialTheme.typography.bodySmall)
+                    }
+                    GIcon(GelisioIcons.forward, size = 16.sp, color = G.textSecondary)
+                }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             SectionTile(GelisioIcons.utensils, "Beslenme", "${bd?.eaten?.size ?: 0}/4 öğün yendi", Modifier.weight(1f)) { Nav.push(Screen.Nutrition) }
             SectionTile(GelisioIcons.walk, "Hareket", if ((bd?.moves?.size ?: 0) > 0) "rutin ✓" else "10 dk rutin", Modifier.weight(1f)) { Nav.push(Screen.Moves) }

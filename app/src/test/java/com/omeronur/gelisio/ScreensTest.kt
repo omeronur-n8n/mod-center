@@ -232,6 +232,8 @@ class ScreensTest {
         Store.settings.value = Store.settings.value + mapOf("studyPlanDone" to listOf("w1ru1", "w1en1", "w2ru1"))
         Frame { com.omeronur.gelisio.ui.screens.StudyPlanScreen() }
     }
+    @Test fun v_health() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.HealthPlanScreen() } }
+    @Test fun v_nutrition() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.NutritionScreen() } }
     @Test fun v_reports() = paparazzi.snapshot { Frame { com.omeronur.gelisio.ui.screens.ReportsScreen() } }
     @Test fun ch_1() = charts(setOf("disc", "scores", "money"))
     @Test fun ch_2() = charts(setOf("sleep", "mood", "social"))

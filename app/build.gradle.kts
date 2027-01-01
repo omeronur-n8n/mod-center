@@ -20,8 +20,8 @@ android {
         applicationId = "com.plan.gelisio"
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "2.5.0"
+        versionCode = 24
+        versionName = "2.6.0"
     }
 
     // Yerelde app/gelisio.keystore varsa debug ve release onunla imzalanır (repoya girmez).
